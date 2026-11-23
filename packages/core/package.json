@@ -1,0 +1,24 @@
+{
+  "name": "@codewarden/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Scanner adapters, SARIF parsing, the shared finding model, Claude triage prompts and schemas, and secret redaction.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "codewarden-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.6.0",
+    "@types/sarif": "2.1.7",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  }
+}

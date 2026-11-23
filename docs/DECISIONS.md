@@ -1,0 +1,227 @@
+# Decisions
+
+ADR-lite log. Newest entries go at the bottom. Each entry gives the date, the decision, the
+alternatives considered, and why. Don't change a decision without adding a new entry that
+supersedes it.
+
+---
+
+## D1. TypeScript (strict) on Node 24, npm workspaces monorepo
+
+- **Date:** 2026-11-23
+- **Decision:** One repo, npm workspaces: `packages/core`, `packages/cli`, `packages/mcp-server`,
+  `apps/github-app`, `apps/worker`, `evals`. Node 24 (`.nvmrc` pins 24.22.1). ESM only
+  (`"type": "module"`).
+- **Alternatives:** pnpm or Turborepo/Nx workspaces; separate repos per component; Python for
+  the security tooling.
+- **Why:** pnpm is not installed on the dev machine and npm workspaces are enough for six packages.
+  One language across CLI, MCP server, GitHub App and worker lets the finding model, prompts and
+  schemas live once in `core`. The Anthropic TypeScript SDK, Octokit, Temporal and the MCP SDK are
+  all first-class in TypeScript.
+
+## D2. TypeScript 6.0.3, not 7.0.2
+
+- **Date:** 2026-11-23
+- **Decision:** Pin `typescript@6.0.3`.
+- **Alternatives:** `typescript@7.0.2` (the native Go compiler, published 2026-07-08).
+- **Why:** `typescript-eslint@8.72.1` (newest allowed by the 14-day rule) declares the peer range
+  `typescript >=4.8.4 <6.1.0`. Typed linting is part of the quality bar, so the compiler follows
+  the linter. Revisit when typescript-eslint supports TS 7.
+
+## D3. Build with project references; typecheck and test from source
+
+- **Date:** 2026-11-23
+- **Decision:**
+  - `npm run build` runs `tsc -b tsconfig.build.json`. Each package has a composite
+    `tsconfig.build.json` (src only, tests excluded) that references its workspace dependencies.
+  - Each package's `exports` lists a custom condition `"codewarden-source": "./src/index.ts"`
+    before `types`/`default`. The root `tsconfig.json` (noEmit) sets
+    `customConditions: ["codewarden-source"]` and typechecks every source, test and config file in
+    one pass without building first.
+  - Vitest aliases `@codewarden/core` to its source. `npm run dev:cli` runs
+    `tsx --conditions=codewarden-source`, so dev runs need no build either.
+  - Node at runtime ignores the unknown condition and loads `dist/`.
+- **Alternatives:** tsup/tsdown bundling; TS path aliases; building before every test run.
+- **Why:** No bundler to configure or trust, tests typechecked alongside code, no stale `dist/`
+  during development, and the published shape (`dist/` + `.d.ts`) is what plain `tsc` emits.
+
+## D4. Claude via the official TypeScript SDK; model defaults and configurability
+
+- **Date:** 2026-11-23
+- **Decision:** `@anthropic-ai/sdk@1.6.0`. Defaults, all overridable by environment variables
+  (`packages/core/src/config.ts`) and therefore by the eval harness:
+  - Triage: `claude-opus-5-5` (the most capable current Opus; $4 / $20 per million input/output
+    tokens) at `output_config.effort: "high"`. Opus 5.5 defaults to `medium` when effort is unset,
+    so codewarden always sets it explicitly.
+  - Fast model: `claude-haiku-5-5` for PR summaries and cascade experiments.
+  - Judge model: `claude-sonnet-5-5` for rubric grading of suggested fixes in evals.
+- **Alternatives:** raw HTTP; an OpenAI-compatible shim; LangChain-style frameworks; Fable 5.2
+  (more capable but $8 / $40, and only worth it if evals show a gain).
+- **Why:** The SDK provides typed errors, retries, `messages.parse` with zod, prompt caching,
+  batches and token counting. Making every model choice configurable is what lets the eval
+  harness report precision against cost per model. SDK 1.x sends API version `2026-10-21`, where
+  sampling parameters (`temperature` etc.) are rejected, so evals must handle non-determinism by
+  repetition rather than temperature 0.
+
+## D5. Structured output with `messages.parse` + zod, never forced tool use
+
+- **Date:** 2026-11-23
+- **Decision:** Triage verdicts come back through `client.messages.parse` with
+  `output_config.format = zodOutputFormat(TriageVerdictSchema)` (from
+  `@anthropic-ai/sdk/helpers/zod`), then pass a second zod validation of our own limits.
+- **Alternatives:** forced `tool_choice`; free-text JSON with regex extraction.
+- **Why:** Forced `tool_choice` (`any`/`tool`) returns a 400 on Claude Opus 5.5 and Sonnet 5.5.
+  Structured outputs constrain the response to the schema. The second validation enforces limits
+  the API schema subset may not express (lengths, patch scope). Verify in M2 which JSON Schema
+  constraints the API enforces and which the SDK helper strips.
+
+## D6. The triage model gets no tools
+
+- **Date:** 2026-11-23
+- **Decision:** Triage requests declare no tools and no server tools. Every action (posting
+  comments, check runs, labels) is a deterministic code path that consumes validated verdicts.
+- **Alternatives:** an agentic triager that can read more files or run code.
+- **Why:** Repo content is attacker-controlled. If the model can't act, a prompt injection can at
+  worst change a verdict, and verdicts are bounded by schema and policy (see ARCHITECTURE.md §8).
+  More context, if evals show it helps, is fetched deterministically before the call.
+
+## D7. One request per finding, with a two-level cache layout
+
+- **Date:** 2026-11-23
+- **Decision:** Triage each finding in its own request. Cache breakpoint 1 covers the frozen system
+  prompt (instructions, rubric, examples; must be at least 512 tokens to cache on Opus 5.5).
+  Breakpoint 2 covers the PR-level context shared by all findings of that PR. The finding itself
+  comes after the last breakpoint.
+- **Alternatives:** one request for all findings in a PR.
+- **Why:** Isolation (an injection planted near one finding cannot steer verdicts on the others),
+  simpler retries, and parallelism. Caching recovers most of the repeated-prefix cost. The eval
+  harness will compare it with a batched-per-PR prompt variant on cost and F1.
+
+## D8. Refusals are an expected outcome
+
+- **Date:** 2026-11-23
+- **Decision:** Check `stop_reason === "refusal"` before reading content. On the Claude API, opt into
+  server-side fallback (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`). Findings
+  whose triage is refused become `needs_human`, never silently dropped. Refusal rate is an eval
+  metric. The Batch API can't use `fallbacks`, so refused batch items are re-run synchronously.
+- **Why:** Security analysis can trip the cyber safety classifiers. Haiku 5.5 has no server-side
+  fallback. Verify in M2 that SDK 1.6.0 exposes `fallbacks` on the call path we use.
+
+## D9. CI eval gate replays recorded responses
+
+- **Date:** 2026-11-23
+- **Decision:** Recordings live in `evals/recordings/`, keyed by a hash of (model, effort, prompt
+  version, rendered request). `npm run eval` replays them offline and fails on a missing recording
+  or a metric below `evals/baseline.json`. `npm run eval -- --live` makes paid calls;
+  `--live --record` refreshes recordings; `--live --batch` uses the Message Batches API (50% cost).
+- **Alternatives:** live calls in CI with a key; no gate.
+- **Why:** CI must not spend money or hold an API key. A replay gate catches regressions in
+  parsing, prompt construction and metric code, and forces a deliberate re-record whenever a prompt
+  changes. Honest limit: it can't detect model drift; scheduled live runs do that.
+
+## D10. zod 4 for every boundary
+
+- **Date:** 2026-11-23
+- **Decision:** `zod@4.6.7` validates environment config, SARIF input, LLM output, MCP tool inputs,
+  webhook payload subsets and eval datasets.
+- **Why:** One validation library across packages; the Anthropic SDK's zod helper accepts zod
+  `^3.25 || ^4`.
+
+## D11. commander for the CLI
+
+- **Date:** 2026-11-23
+- **Decision:** `commander@15.1.0`.
+- **Alternatives:** yargs, citty, cac, clipanion, oclif.
+- **Why:** Zero runtime dependencies, mature, typed, supports subcommands, custom argument parsers
+  and `exitOverride()` for testing. oclif is too heavy for one or two commands.
+
+## D12. SARIF types from @types/sarif plus runtime validation
+
+- **Date:** 2026-11-23
+- **Decision:** `@types/sarif@2.1.7` for static types; a zod schema validates the subset of SARIF
+  2.1.0 we read at runtime.
+- **Why:** It is the maintained DefinitelyTyped package (DefinitelyTyped metadata updated
+  2026-10). Its last publish was 2023-11-07, which is fine because SARIF 2.1.0 is a frozen OASIS
+  standard. Scanner output is untrusted input, so types alone are not enough.
+
+## D13. pino with redaction
+
+- **Date:** 2026-11-23
+- **Decision:** `pino@10.4.0`, created through `createLogger()` in core with redact paths for keys,
+  tokens and secrets. Log metadata (model, tokens, cost, latency, finding ID), never code or
+  prompt content.
+- **Why:** Fast structured JSON logs, and the redaction is defence in depth for a tool that
+  handles secrets.
+
+## D14. Tooling versions
+
+- **Date:** 2026-11-23
+- **Decision:** `eslint@10.14.0` (flat config via `defineConfig`), `@eslint/js@10.0.1`,
+  `typescript-eslint@8.72.1` with `strictTypeChecked` + `stylisticTypeChecked`,
+  `prettier@3.9.10`, `vitest@5.1.0` (installs `vite@8.3.6`), `tsx@4.23.15`,
+  `@types/node@24.19.2` (matches the Node 24 runtime, not the newer `@types/node@26`).
+- **Why:** Newest versions allowed by the 14-day rule that are mutually compatible.
+  `tseslint.config()` is deprecated in favour of ESLint's `defineConfig()`.
+
+## D15. Supply-chain posture for codewarden itself
+
+- **Date:** 2026-11-23
+- **Decision:** `.npmrc` sets `save-exact=true` and `ignore-scripts=true`. Every install passes
+  `--before=<today minus 14 days>`. The lockfile is committed and CI uses `npm ci`. Root `overrides`
+  pins `minimatch@11.0.5`, because eslint 10.14.0 and typescript-eslint 8.72.1 pull
+  `minimatch@10.2.6`, which is affected by GHSA-g3hv-75wg-m249 (DoS, fixed in 11.0.1). The
+  upstream fixes (eslint 10.15.0, typescript-eslint 8.73.0) are newer than 14 days. Remove the
+  override once those versions are allowed.
+- **Why:** A security reviewer must not be the weak link. No current dependency needs an install
+  script (esbuild and rolldown ship platform binaries as optional dependencies).
+
+## D16. Write our own unified-diff parser (M1)
+
+- **Date:** 2026-11-23
+- **Decision:** `core` will parse unified diffs itself; only file paths and added/changed line
+  ranges are needed.
+- **Alternatives:** `parse-diff`, `gitdiff-parser`.
+- **Why:** Small, well-specified format; fewer dependencies in a security tool; we need exact
+  control over renames, CRLF and malformed input. Revisit if edge cases pile up.
+
+## D17. Scanners: Semgrep CE, gitleaks, OSV-Scanner, run in a Docker sandbox
+
+- **Date:** 2026-11-23
+- **Decision:** Semgrep 1.184.0 (official `semgrep/semgrep:<v>-nonroot` image), gitleaks v8.30.1
+  and OSV-Scanner v2.7.0 (built from source with Go 1.27.3 in a builder stage). Scanners are
+  parsers, never executors: no `npm install`, no builds, no git hooks. Production requires the
+  Docker sandbox (no network, read-only filesystem, non-root, CPU/memory/PID/time limits). A
+  local-exec mode exists for development and the worker config refuses it when
+  `NODE_ENV=production`.
+- **Alternatives:** Opengrep (open fork of Semgrep CE, v1.33.1); CodeQL (heavier, licence limits
+  on private repos); Trivy for dependencies; gVisor or Firecracker for isolation.
+- **Why:** These three cover SAST, vulnerable dependencies and secrets, all emit SARIF, and all are
+  free. Docker isolation is enough for parse-only tools. Open question: Semgrep registry rule
+  licensing for a hosted service (see ARCHITECTURE.md §12).
+
+## D18. Temporal for the review workflow (M4)
+
+- **Date:** 2026-11-23
+- **Decision:** Temporal TypeScript SDK worker with a `reviewPullRequest` workflow. The workflow
+  ID is `review:{repoId}:{prNumber}:{headSha}`.
+- **Alternatives:** Inngest (Jagrat has used it in MeetAI), BullMQ on Redis, a plain queue.
+- **Why:** Durable execution, per-activity timeouts and retries, idempotent workflow IDs (webhook
+  redelivery can't double-review) and a UI to inspect stuck reviews. It needs a Temporal server
+  (dev server locally, Temporal Cloud or self-hosted in production).
+
+## D19. Hono, Octokit, Drizzle and Postgres (M4)
+
+- **Date:** 2026-11-23
+- **Decision:** Hono on Node for the webhook receiver; `@octokit/app` + `@octokit/webhooks` for
+  auth and signature verification; Drizzle ORM on Postgres (Neon in production,
+  docker-compose locally). Installed when M4 starts, so the versions are fresh.
+- **Why:** Hono is small and gives raw-body access for HMAC verification. Octokit is GitHub's
+  official SDK. Drizzle keeps SQL visible and typed. Neon is already in use.
+
+## D20. Deferred dependencies
+
+- **Date:** 2026-11-23
+- **Decision:** Install at the start of their milestone, under the 14-day rule: Octokit, Hono,
+  Temporal, Drizzle and the Postgres driver (M4); `@modelcontextprotocol/sdk` (M5); Next.js (M7,
+  optional). See PLAN.md.
+- **Why:** Installing them now would make them stale by the time they're used.

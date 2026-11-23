@@ -1,0 +1,22 @@
+{
+  "name": "@codewarden/worker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Temporal worker running the durable pull-request review workflow.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "codewarden-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@codewarden/core": "0.0.0",
+    "zod": "4.6.7"
+  }
+}

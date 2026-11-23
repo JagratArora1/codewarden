@@ -1,0 +1,42 @@
+# Local development services. Requires Docker Desktop (not needed for `npm run check`).
+#   docker compose up -d postgres temporal
+#   docker compose build scanners
+# Image tags were current releases at least 14 days old on 2026-11-23; pin digests in M6.
+name: codewarden
+
+services:
+  postgres:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_USER: codewarden
+      # Local-only throwaway password; production uses Neon via DATABASE_URL.
+      POSTGRES_PASSWORD: codewarden-local-dev
+      POSTGRES_DB: codewarden
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U codewarden -d codewarden']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  temporal:
+    # Temporal CLI image running the single-binary dev server (verify the command in M4).
+    image: temporalio/temporal:1.10.0
+    command: ['server', 'start-dev', '--ip', '0.0.0.0', '--namespace', 'default']
+    ports:
+      - '127.0.0.1:7233:7233' # gRPC frontend
+      - '127.0.0.1:8233:8233' # Web UI
+
+  scanners:
+    # Build-only service: the worker runs this image per scan with --network none (M6).
+    build:
+      context: .
+      dockerfile: docker/scanners.Dockerfile
+    image: codewarden-scanners:local
+    profiles: ['build']
+
+volumes:
+  pgdata:

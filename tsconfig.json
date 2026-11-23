@@ -1,0 +1,14 @@
+{
+  // Typecheck-only config for the whole monorepo (sources, tests and tool configs).
+  // `customConditions` makes `@codewarden/*` imports resolve to each package's src/ via the
+  // "codewarden-source" export condition, so no build is needed before typechecking.
+  // Builds use tsconfig.build.json (project references) instead.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "customConditions": ["codewarden-source"]
+  },
+  "include": ["packages/*/src", "apps/*/src", "evals/src", "vitest.config.ts"],
+  // Fixture projects are deliberately vulnerable sample code, not part of codewarden.
+  "exclude": ["**/fixtures/**", "**/dist/**", "**/node_modules/**"]
+}

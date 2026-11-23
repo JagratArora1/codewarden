@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+coverage/
+
+# Environment: never commit secrets. Only the example file is tracked.
+.env*
+!.env.example
+
+# Eval output from local runs (curated results are committed under evals/results/published/)
+evals/results/*
+!evals/results/.gitkeep
+!evals/results/published/
+
+# Scanner scratch space (checked-out PRs, raw tool output)
+.codewarden/
+*.sarif.tmp
+
+# Logs and OS/editor noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

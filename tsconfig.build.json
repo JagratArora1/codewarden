@@ -1,0 +1,12 @@
+{
+  // Solution file for `tsc -b`: builds every workspace in dependency order into its dist/.
+  "files": [],
+  "references": [
+    { "path": "packages/core/tsconfig.build.json" },
+    { "path": "packages/cli/tsconfig.build.json" },
+    { "path": "packages/mcp-server/tsconfig.build.json" },
+    { "path": "apps/github-app/tsconfig.build.json" },
+    { "path": "apps/worker/tsconfig.build.json" },
+    { "path": "evals/tsconfig.build.json" }
+  ]
+}

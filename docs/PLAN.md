@@ -1,0 +1,215 @@
+# codewarden plan
+
+Each task is sized for one session (1 to 3 hours). Work through the current milestone in order.
+Tick a box only when the code, its tests and `npm run check` are all done. Acceptance criteria
+are what the milestone must demonstrably do before it is marked complete in STATUS.md.
+
+Before installing any dependency listed under "Dependencies to install", apply the 14-day rule
+(`npm install --before=<today minus 14 days>`; see CLAUDE.md) and record versions in DECISIONS.md.
+
+---
+
+## M0: Setup ✅
+
+**Goal:** a monorepo any session can build on, with every check green from a fresh clone.
+
+- [x] npm workspaces: `packages/core`, `packages/cli`, `packages/mcp-server`, `apps/github-app`, `apps/worker`, `evals`
+- [x] TypeScript 6 strict; project-reference build; source-condition typecheck; Vitest alias
+- [x] ESLint 10 flat config with typed `strictTypeChecked` rules; Prettier; `.editorconfig`; `.gitattributes`
+- [x] Smoke tests per package (config loaders, logger redaction, CLI parsing, MCP tool schemas and path allow-list, webhook event filter, sandbox config, P/R/F1 metrics)
+- [x] CI workflow running the full check on Node 24
+- [x] `docker/scanners.Dockerfile` skeleton and `docker-compose.yml` (Postgres, Temporal dev server)
+- [x] M1 and M2 dependencies installed: `@anthropic-ai/sdk`, `zod`, `@types/sarif`, `commander`, `pino`
+- [x] README, CLAUDE.md, PLAN, ARCHITECTURE, DECISIONS, STATUS, `.env.example`, LICENSE
+
+**Acceptance:** `npm ci && npm run check` passes in a fresh clone and in CI. ✅
+
+---
+
+## M1: Scanner adapters, SARIF, finding model, CLI `scan`
+
+**Goal:** `codewarden scan <path|diff> --no-triage` prints normalised findings from Semgrep,
+gitleaks and OSV-Scanner, and every adapter is unit-tested from fixture SARIF (no scanner install
+needed for tests).
+
+- [ ] 1.1 Finding model in `core/src/finding.ts`: zod schema and types (ARCHITECTURE §4.1), stable fingerprint, severity mapping table. Tests.
+- [ ] 1.2 SARIF reader: zod schema for the SARIF 2.1.0 subset we read, typed against `@types/sarif`; malformed results are skipped and counted, never crash the run. Tests with valid and malformed SARIF.
+- [ ] 1.3 Fixture project and fixture SARIF: a tiny deliberately vulnerable project in `packages/core/src/fixtures/vulnerable-app/` (SQL injection, command injection, a planted fake secret assembled to look real only on disk, a vulnerable dependency pin). Install gitleaks v8.30.1 and OSV-Scanner v2.7.0 with `go install`, and Semgrep 1.184.0 if it runs on Windows (otherwise WSL or Docker, or hand-author the Semgrep SARIF and say so). Commit the real SARIF outputs and the exact commands used.
+- [ ] 1.4 Semgrep adapter: argument builder (`--sarif`, `--metrics=off`, vendored config path; verify flags for 1.184.0) and SARIF → Finding mapping including CWE and OWASP tags. Tests.
+- [ ] 1.5 gitleaks adapter: argument builder (verify `dir` vs `detect` and `--redact` for v8.30.1), mapping to secret findings that keep only a redacted match and a fingerprint. Tests prove the raw fixture secret never appears in a Finding.
+- [ ] 1.6 OSV-Scanner adapter: choose SARIF or JSON output (JSON carries fixed versions; record the choice in DECISIONS), mapping to dependency findings. Tests.
+- [ ] 1.7 `ScannerRunner` interface and the local-exec runner: `execFile` without a shell, timeout, output byte cap, minimal environment. Tests using a fake scanner script.
+- [ ] 1.8 Unified diff parser (DECISIONS D16): changed files and added-line ranges; renames, deletions, binary files, CRLF, `\ No newline at end of file`. `inDiff` filtering. Tests.
+- [ ] 1.9 Secret redaction module (ARCHITECTURE §8.4): gitleaks matches plus generic detectors; idempotent. Tests with runtime-assembled fake secrets.
+- [ ] 1.10 CLI `scan`: wire runner, adapters, diff filter and redaction; `--format text|json|sarif`; `--fail-on <severity>`; exit codes 0 (clean), 1 (findings at or above threshold), 2 (error). End-to-end test with fake scanners.
+
+**Acceptance**
+
+- `npm run check` green; each adapter has fixture-SARIF tests.
+- With the scanners installed, `npm run dev:cli -- scan packages/core/src/fixtures/vulnerable-app --no-triage` lists findings from all three tools, and `--format sarif` output validates against the SARIF zod schema.
+- A test proves the planted secret appears in no output format.
+
+**Dependencies to install:** none expected (Node built-ins cover process execution and hashing).
+
+---
+
+## M2: Claude triage with structured output, prompt caching and cost tracking
+
+**Goal:** every finding gets a schema-valid verdict, with cost, cache use and latency recorded.
+
+- [ ] 2.1 Triage schema (ARCHITECTURE §4.2) and the post-validation policy (patch scope, undismissable findings). Tests.
+- [ ] 2.2 Prompt builder: frozen system prompt (role, rubric, severity definitions, injection policy, worked examples; at least 512 tokens so it caches on Opus 5.5), untrusted-data envelopes, code window extraction, `PROMPT_VERSION` hash. Tests: byte-stability and envelope escaping.
+- [ ] 2.3 Anthropic client wrapper: `client.messages.parse` with `zodOutputFormat`, explicit `output_config.effort`, `max_tokens`, two `cache_control` breakpoints, refusal handling, `fallbacks: "default"` (verify the SDK 1.6.0 call path), typed error mapping (`Anthropic.RateLimitError` etc.). Tests with a mocked client; no network.
+- [ ] 2.4 Pricing and cost tracker: dated per-model rate table (re-check live pricing), usage → USD including cache reads and writes, batch discount, Haiku 5.5 long-prompt tier, attribution to the served model. Per-PR budget guard. Tests.
+- [ ] 2.5 Latency and usage logging through `createLogger`: model, tokens, cache hit ratio, cost, latency, finding ID. Never prompt or code content. Test that a log line contains no snippet text.
+- [ ] 2.6 Triage orchestrator: concurrency limit, per-finding isolation, `maxFindingsPerPr`, budget stop, `needs_human` on refusal or validation failure. Tests.
+- [ ] 2.7 Output sanitiser for any LLM text that reaches users: escape HTML and Markdown, strip links and images, neutralise `@mentions` and `#refs`, cap lengths. Tests with hostile strings.
+- [ ] 2.8 CLI: triage on by default when credentials are present; `--model`, `--effort`; a cost and latency summary line. Tests with the mocked client.
+- [ ] 2.9 Manual live run on the fixture project (needs an API key; costs a few cents). Record observed cost, latency and cache hits in STATUS.md, not in the README yet.
+
+**Acceptance**
+
+- All triage tests run offline.
+- A live run returns schema-valid verdicts for every fixture finding and logs cost and latency;
+  `cache_read_input_tokens > 0` from the second finding onward.
+- Hostile-string tests show no unsanitised LLM text reaches any output.
+
+**Dependencies to install:** none expected (`@anthropic-ai/sdk` and `zod` are already installed).
+
+---
+
+## M3: Eval dataset, harness and baseline numbers
+
+**Goal:** reproducible measurement of triage quality, cost and latency, with a baseline in the README.
+
+- [ ] 3.1 Eval case schema (ARCHITECTURE §4.4), loader and `npm run eval:validate`.
+- [ ] 3.2 Source pinning: `evals/dataset/sources.json` with OWASP Juice Shop and OWASP NodeGoat commit SHAs; a script that shallow-fetches them into `.codewarden/eval-sources/` (gitignored).
+- [ ] 3.3a Run the scanners on Juice Shop and label findings (TP/FP, expected severity, notes, labeller). Record the method in the dataset README section of ARCHITECTURE.
+- [ ] 3.3b Same for NodeGoat. Target across both: at least 150 labelled findings, both classes at 30% or more; assign a fixed `test` split.
+- [ ] 3.4 Hand-made PR diffs: at least 20 cases, including at least 8 prompt-injection cases each paired with a clean twin.
+- [ ] 3.5 Runner: `replay` (default), `--live`, `--live --record`; recordings keyed by request hash; `npm run eval` and `npm run eval -- --live`; `--model`, `--effort`, `--prompt`, `--repeat`.
+- [ ] 3.6 Metrics: extend `evals/src/metrics.ts` with per-category P/R/F1, severity accuracy, refusal rate, injection resistance, cost per finding and per PR, latency p50 and p95; JSON and Markdown reports.
+- [ ] 3.7 Fix acceptability: apply the patch to the pinned checkout and re-run the rule; compile check where applicable; LLM-judge rubric with the judge model, calibrated against 20 hand-graded fixes.
+- [ ] 3.8 `--live --batch` via the Message Batches API (results keyed by `custom_id`; refused items re-run synchronously).
+- [ ] 3.9 Comparison runs: `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` × effort low/medium/high, plus a prompt variant (per-PR batched). Record the spend.
+- [ ] 3.10 CI gate: `npm run eval` (replay) added to `npm run check` with thresholds in `evals/baseline.json`.
+- [ ] 3.11 README results table: real precision, recall, F1, cost per PR, latency p50/p95 for at least two models, with dataset size, split, date and model IDs.
+
+**Acceptance**
+
+- `npm run eval` runs offline in under 60 s and is part of CI.
+- `npm run eval -- --live` reproduces the published numbers within the reported range.
+- The README shows measured numbers only, each traceable to a file in `evals/results/published/`.
+
+**Dependencies to install:** probably none; add a YAML or CSV parser only if the dataset format needs one.
+
+---
+
+## M4: GitHub App, Temporal workflow, PR review comments and check run
+
+**Goal:** opening or updating a PR on a repo with the App installed produces a check run and inline review comments.
+
+**Dependencies to install:** `hono`, `@hono/node-server`, `@octokit/app`, `@octokit/webhooks`, `@temporalio/client`, `@temporalio/worker`, `@temporalio/workflow`, `@temporalio/activity`, `@temporalio/testing`, `drizzle-orm`, `drizzle-kit`, and a Postgres driver (`postgres` or `pg`; decide in DECISIONS).
+
+- [ ] 4.1 GitHub App registration guide in `docs/` (permissions: contents read, pull requests write, checks write; events: pull_request, installation, installation_repositories, pull_request_review_comment). Jagrat registers the App.
+- [ ] 4.2 Hono receiver: raw-body signature verification before parsing, delivery dedupe, `GET /healthz`, 202 fast acknowledgement. Tests with signed and forged fixtures.
+- [ ] 4.3 Drizzle schema and migrations (ARCHITECTURE §4.3), append-only audit role. Integration tests run when `DATABASE_URL` is set and are skipped otherwise.
+- [ ] 4.4 `reviewPullRequest` workflow and activity stubs with timeouts and retry policies; tests with `@temporalio/testing`.
+- [ ] 4.5 Checkout activity: shallow fetch with the token in a header, no hooks, submodules or LFS, size limits, cleanup.
+- [ ] 4.6 Scan and triage activities wired to `core` (local runner until M6).
+- [ ] 4.7 Post-review activity: check run lifecycle, inline comments on changed lines only, idempotency markers, summary from the fast model.
+- [ ] 4.8 Per-installation rate limit and daily budget from `usage_ledger`; audit log writes everywhere.
+- [ ] 4.9 Local end-to-end with `docker compose up postgres temporal` and webhook forwarding (smee.io or `gh webhook forward`; verify) on a throwaway test repo.
+
+**Acceptance**
+
+- A PR on the test repo gets a check run and inline comments; a redelivered webhook creates no duplicate.
+- A forged signature gets 401 and an audit row.
+- Killing the worker mid-review and restarting it completes the review.
+
+---
+
+## M5: MCP server
+
+**Goal:** Claude Code and Cursor can call `scan_repo`, `scan_diff` and `explain_finding`.
+
+**Dependencies to install:** `@modelcontextprotocol/sdk` (check how its current version takes zod schemas).
+
+- [ ] 5.1 stdio server registering `TOOL_DEFINITIONS`; allowed roots from `CODEWARDEN_MCP_ALLOWED_ROOTS` with realpath symlink checks.
+- [ ] 5.2 Per-session findings cache for `explain_finding`.
+- [ ] 5.3 Tests through the SDK's in-memory transport or client.
+- [ ] 5.4 Setup docs for Claude Code and Cursor (verify the current `claude mcp add` syntax).
+
+**Acceptance:** from Claude Code, `scan_diff` on a local repo returns triaged findings; traversal outside the allowed roots is refused (tested).
+
+---
+
+## M6: Sandbox hardening
+
+**Goal:** prove scanners can't reach the network, write outside `/tmp` or exceed their limits.
+
+- [ ] 6.1 Finish `docker/scanners.Dockerfile`: digests, vendored Semgrep rules (after the licence decision), OSV offline database, verified flags.
+- [ ] 6.2 Docker runner in core: the `docker run` hardening flags (ARCHITECTURE §8.2), kill on timeout, output cap. Unit tests on argument construction.
+- [ ] 6.3 Integration tests (skipped without Docker): egress attempt fails, write to `/src` fails, memory and time limits fire.
+- [ ] 6.4 Hostile repo fixtures: symlink to host files, huge files, deep trees, odd file names.
+- [ ] 6.5 CI job that builds the image and runs the integration tests on GitHub's Linux runners.
+- [ ] 6.6 Threat-model review: update ARCHITECTURE §8 and run codewarden on its own repo.
+
+**Acceptance:** the integration suite passes in CI and demonstrates each isolation property.
+
+**Prerequisite for Jagrat:** Docker Desktop installed locally to run the integration tests outside CI.
+
+---
+
+## M7: Feedback loop and optional dashboard
+
+**Goal:** reviewer feedback on PR comments becomes labelled eval data after human confirmation.
+
+- [ ] 7.1 Reply commands (`/codewarden fp|tp <reason>`) through `pull_request_review_comment`.
+- [ ] 7.2 Reaction polling workflow for codewarden comments (confirm no reaction webhook exists).
+- [ ] 7.3 `npm run eval:import-feedback`: candidate cases for human review; they join the dev split only, never test.
+- [ ] 7.4 Feedback metrics per rule and per model in the eval report.
+- [ ] 7.5 (Optional) `apps/dashboard` in Next.js: reviews, cost per installation, eval history. Install `next` and `react` then. Optional integration: sign-in through latchkey.
+
+**Acceptance:** a thumbs-down or `/codewarden fp` reply produces a candidate case, and a confirmed case appears in the next eval run.
+
+---
+
+## M8: Deploy, dogfood and publish
+
+**Goal:** codewarden runs on real repos and the results are public.
+
+- [ ] 8.1 Hosting decision in DECISIONS: webhook receiver and worker on Fly.io or Railway (or a small VM with Docker, given the sandbox needs a container runtime; see ARCHITECTURE §12.7); Temporal Cloud (trial credits) or self-hosted Temporal on the same VM; Postgres on Neon's free tier. Check every free tier's current terms at the time.
+- [ ] 8.2 Deploy both services with platform-managed secrets and health checks.
+- [ ] 8.3 Install the App on Jagrat's repos (meetai, ai-saas-platform) and collect a week of reviews and feedback.
+- [ ] 8.4 Final eval on the test split (k = 3) and README results refresh.
+- [ ] 8.5 Blog post in `C:\Users\hp\Downloads\Jagrat_Portfolio\content\blog\<slug>.md` with front matter `title`, `description`, `date`, `topic`, using the real eval numbers.
+- [ ] 8.6 Portfolio card: add codewarden to the `projects` array in `Jagrat_Portfolio/src/constants/index.js` with `type: "personal"`; deploy that repo with `npx vercel@latest deploy --prod --yes` (pushing does not deploy).
+- [ ] 8.7 Record the demo video (script below) and link it in the README.
+- [ ] 8.8 `SECURITY.md` (private vulnerability reporting through GitHub) and a v0.1.0 changelog.
+
+**Acceptance:** the App reviews PRs on real repos, the README has the eval table and demo link, and the blog post is live.
+
+### Demo video script (2 to 3 minutes)
+
+1. (0:00) The problem: scanners flood PRs with false positives, so teams ignore them.
+2. (0:20) Open a PR on meetai that adds a SQL query built from user input and a test fixture that only looks like a secret.
+3. (0:45) The check run appears; inline comments show one true positive with an exploit scenario and a suggested fix, and the fixture marked as a likely false positive (still visible).
+4. (1:20) Click "Commit suggestion"; the next run is clean.
+5. (1:40) Terminal: `codewarden scan` on a diff, then the same tool from Claude Code over MCP.
+6. (2:05) The eval table: precision, recall, cost per PR per model, and the prompt-injection cases.
+7. (2:30) The sandbox and threat-model diagram in one slide; link to the repo.
+
+### Blog post outline
+
+- Why scanner noise is a security problem, not just an annoyance.
+- Architecture: scanners in a sandbox, Claude as a triager with no tools, Temporal for durability.
+- How the evals work, and the real numbers (precision, recall, F1, cost per PR, latency, refusal rate) across models.
+- Prompt-injection defences and the injection test cases.
+- What didn't work, and what's next.
+
+### Optional integrations with Jagrat's other projects
+
+- **tracehive:** export worker traces and latency metrics to tracehive.
+- **latchkey:** sign-in for the optional dashboard.
+- **knitpad, ferrokv, tracehive, latchkey:** install codewarden on their repos as extra dogfooding targets.

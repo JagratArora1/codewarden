@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+package-lock.json
+*.tsbuildinfo
+# Recorded LLM responses and fixture SARIF are byte-for-byte data; never reformat them.
+evals/recordings/
+evals/results/
+**/fixtures/
