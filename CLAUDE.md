@@ -53,6 +53,8 @@ HTTP-server code.
 
 ## Commands
 
+On a new computer, set up the tools, logins and secrets first: see [docs/SETUP.md](docs/SETUP.md).
+
 Run everything from the repo root.
 
 | Purpose                                        | Command                                                                         |

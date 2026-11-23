@@ -92,6 +92,8 @@ docs/                 PLAN, ARCHITECTURE, DECISIONS, STATUS
 
 ## Prerequisites
 
+Setting up a new computer? [docs/SETUP.md](docs/SETUP.md) lists every tool, login and secret to set up again, and what already lives on GitHub and Vercel.
+
 - Node.js 24 (`.nvmrc` pins 24.22.1) and npm.
 - For real scans from M1: gitleaks and OSV-Scanner (`go install`, Go 1.27) and Semgrep.
 - For live triage and live evals from M2: an Anthropic API key (or an `ant auth login` profile).
