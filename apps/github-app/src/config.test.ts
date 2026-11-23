@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ConfigError } from '@codewarden/core';
-import { loadGitHubAppConfig } from './config.js';
+import { GITHUB_APP_CREDENTIAL_VARS, loadGitHubAppConfig, loadReceiverConfig } from './config.js';
 import { shouldReview } from './events.js';
 
 // Test-only key material: a PEM envelope around junk, not a real key. The armour lines are
@@ -52,6 +52,48 @@ describe('loadGitHubAppConfig', () => {
       expect(String(error)).toContain('GITHUB_APP_PRIVATE_KEY');
       expect(String(error)).not.toContain('not-a-pem-but-still-secret-value');
     }
+  });
+});
+
+describe('loadReceiverConfig', () => {
+  it('switches webhooks off when no App credential is set', () => {
+    expect(loadReceiverConfig({})).toEqual({ webhooks: 'not-configured' });
+    // Empty values (`FOO=` in a .env file) count as unset.
+    const blank = Object.fromEntries(GITHUB_APP_CREDENTIAL_VARS.map((name) => [name, '']));
+    expect(loadReceiverConfig(blank)).toEqual({ webhooks: 'not-configured' });
+  });
+
+  it('ignores unrelated variables, including NODE_ENV=production', () => {
+    const env = { NODE_ENV: 'production', PORT: '8080', TEMPORAL_ADDRESS: 'temporal:7233' };
+    expect(loadReceiverConfig(env)).toEqual({ webhooks: 'not-configured' });
+  });
+
+  it('serves webhooks when every credential is set and valid', () => {
+    expect(loadReceiverConfig(validEnv)).toMatchObject({
+      webhooks: 'configured',
+      app: { appId: '123456', webhookSecret: WEBHOOK_SECRET },
+    });
+  });
+
+  it('refuses a partial setup instead of serving webhooks half-configured', () => {
+    for (const name of GITHUB_APP_CREDENTIAL_VARS) {
+      expect(() => loadReceiverConfig({ ...validEnv, [name]: undefined })).toThrow(ConfigError);
+    }
+    try {
+      loadReceiverConfig({ GITHUB_WEBHOOK_SECRET: WEBHOOK_SECRET });
+      expect.unreachable('expected a ConfigError');
+    } catch (error) {
+      expect(error).toBeInstanceOf(ConfigError);
+      expect(String(error)).toContain('GITHUB_APP_ID');
+      expect(String(error)).toContain('GITHUB_APP_PRIVATE_KEY');
+      expect(String(error)).not.toContain(WEBHOOK_SECRET);
+    }
+  });
+
+  it('still rejects a weak webhook secret', () => {
+    expect(() => loadReceiverConfig({ ...validEnv, GITHUB_WEBHOOK_SECRET: 'short' })).toThrow(
+      ConfigError,
+    );
   });
 });
 

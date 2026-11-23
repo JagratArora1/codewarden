@@ -17,6 +17,7 @@
   ],
   "dependencies": {
     "@codewarden/core": "0.0.0",
+    "hono": "4.13.17",
     "zod": "4.6.7"
   }
 }

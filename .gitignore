@@ -10,6 +10,9 @@ coverage/
 .env*
 !.env.example
 
+# Vercel CLI link and pulled settings (project IDs live in repo variables, env files are secret)
+.vercel/
+
 # Eval output from local runs (curated results are committed under evals/results/published/)
 evals/results/*
 !evals/results/.gitkeep

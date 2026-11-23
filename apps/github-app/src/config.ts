@@ -34,6 +34,10 @@ export interface GitHubAppConfig {
   };
 }
 
+/**
+ * Load the full GitHub App configuration. Strict: all three App credentials are required, so
+ * the signature-verifying webhook route can never start with a missing or weak secret.
+ */
 export function loadGitHubAppConfig(env: Env = process.env): GitHubAppConfig {
   const parsed = parseEnv(githubAppEnvSchema, env);
   return {
@@ -47,4 +51,36 @@ export function loadGitHubAppConfig(env: Env = process.env): GitHubAppConfig {
       taskQueue: parsed.TEMPORAL_TASK_QUEUE,
     },
   };
+}
+
+/** The App credentials. Webhooks are served only when all three are set and valid. */
+export const GITHUB_APP_CREDENTIAL_VARS = [
+  'GITHUB_APP_ID',
+  'GITHUB_APP_PRIVATE_KEY',
+  'GITHUB_WEBHOOK_SECRET',
+] as const;
+
+/**
+ * What the webhook receiver serves.
+ * - `not-configured`: none of the App credentials is set (the deployment before the App is
+ *   registered). Health checks pass; the webhook route answers 503.
+ * - `configured`: every credential is set and valid; webhooks are signature-verified.
+ */
+export type ReceiverConfig =
+  | { readonly webhooks: 'not-configured' }
+  | { readonly webhooks: 'configured'; readonly app: GitHubAppConfig };
+
+/**
+ * Load the receiver configuration. With no App credentials at all, the receiver starts with
+ * webhooks switched off. As soon as any credential is present, the strict loader runs, so a
+ * partial or invalid setup throws a `ConfigError` (variable names only) instead of serving
+ * webhooks half-configured. There is no way to serve webhooks without signature verification.
+ */
+export function loadReceiverConfig(env: Env = process.env): ReceiverConfig {
+  const anyCredentialSet = GITHUB_APP_CREDENTIAL_VARS.some((name) => {
+    const value = env[name];
+    return value !== undefined && value !== '';
+  });
+  if (!anyCredentialSet) return { webhooks: 'not-configured' };
+  return { webhooks: 'configured', app: loadGitHubAppConfig(env) };
 }

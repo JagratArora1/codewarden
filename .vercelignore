@@ -1,0 +1,12 @@
+# Files the Vercel CLI must not upload. Vercel builds from source (`npm ci` plus `tsc -b`), so
+# local build output, environment files and scanner scratch space stay on the machine.
+node_modules
+**/dist
+*.tsbuildinfo
+coverage
+.env
+.env.*
+!.env.example
+.codewarden
+evals/results
+.vercel
