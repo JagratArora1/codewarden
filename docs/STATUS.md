@@ -15,7 +15,6 @@ PLAN.md task **1.1**: the finding model in `packages/core/src/finding.ts` (zod s
 
 ## Open issues and blockers
 
-- **CI workflow not on GitHub yet.** The `gh` token lacks the `workflow` scope, so GitHub refused `.github/workflows/ci.yml`. It sits in an unpushed local commit ("Add CI workflow") in `C:\Users\hp\Downloads\codewarden`. Once the scope is added, push it and confirm the first Actions run is green; then delete this line.
 - `minimatch` is overridden to 11.0.5 for GHSA-g3hv-75wg-m249 (DECISIONS D15). Remove the override when eslint >= 10.15.0 and typescript-eslint >= 8.73.0 pass the 14-day rule.
 - Semgrep may not run natively on Windows; task 1.3 may need WSL or Docker (ARCHITECTURE §12.3).
 - Semgrep registry rule licensing for a hosted service is undecided (ARCHITECTURE §12.1).
@@ -23,15 +22,15 @@ PLAN.md task **1.1**: the finding model in `packages/core/src/finding.ts` (zod s
 
 ## Jagrat must do
 
-- **Now:** run `gh auth refresh -h github.com -s workflow` (interactive), then `git push` from `C:\Users\hp\Downloads\codewarden`.
 - **Anthropic API key** (needed from task 2.9; evals in M3 cost money, so set a spend limit in the Console). `ant auth login` also works.
 - **GitHub App registration** (M4, task 4.1): permissions contents read, pull requests write, checks write.
 - **Temporal:** Temporal Cloud account, or Docker for the self-hosted dev server (M4). The `temporal` CLI's `server start-dev` also works without Docker.
 - **Postgres:** a Neon project or branch for codewarden (M4); docker-compose works locally once Docker is installed.
-- **Install Docker Desktop** before M6 (sandbox integration tests); optional earlier for Postgres and Temporal.
+- **Docker Desktop** was installed on 2026-11-23 (4.98.0). After the first restart, open it once and accept its terms. It's needed for the M6 sandbox integration tests and optional earlier for Postgres and Temporal.
 - **Scanners for local dev (M1):** `go install` gitleaks v8.30.1 and OSV-Scanner v2.7.0; Semgrep 1.184.0 via pip, WSL or Docker.
 
 ## Last verified commands (2026-11-23, Windows 11, Node 24.22.1, npm 12.2.1)
 
 - `npm ci` then `npm run check` (format, lint, typecheck, build, 33 tests): pass.
 - `npm run dev:cli -- scan .` prints the M1 placeholder and exits 2, as designed.
+- GitHub Actions run 45159995212 (commit dccd32d): the full check is green.
