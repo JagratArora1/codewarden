@@ -14,6 +14,10 @@ like. An eval harness measures how often that judgement is right and what it cos
 > the design and the plan. Features below marked _(planned)_ do not exist yet; see
 > [docs/PLAN.md](docs/PLAN.md).
 
+**Live:** https://codewarden-theta.vercel.app, the GitHub App's webhook receiver. Today it serves
+a health check (`/healthz`); webhooks answer 503 until the GitHub App is registered (M4), and PR
+reviews are not live yet.
+
 ## Key features
 
 - **Three scanners, one finding model** _(planned, M1)_: Semgrep (SAST), OSV-Scanner (vulnerable
@@ -66,7 +70,7 @@ data model, sequence diagrams and threat model: [docs/ARCHITECTURE.md](docs/ARCH
 | Semgrep, OSV-Scanner, gitleaks                    | Free, complementary (code, dependencies, secrets), and all emit SARIF                                                                                                                                                                           |
 | Docker sandbox                                    | Network-less, read-only, resource-limited execution for scanners that read untrusted code                                                                                                                                                       |
 | Temporal _(M4)_                                   | Durable reviews: per-step retries and timeouts, idempotent workflow IDs, inspectable history                                                                                                                                                    |
-| Hono + Octokit _(M4)_                             | Small webhook server with raw-body signature verification; GitHub's official SDK                                                                                                                                                                |
+| Hono (live receiver) + Octokit _(M4)_             | Small webhook server with raw-body signature verification; GitHub's official SDK                                                                                                                                                                |
 | Drizzle + Postgres (Neon) _(M4)_                  | Typed SQL for installations, reviews, findings, feedback and the audit log                                                                                                                                                                      |
 | MCP TypeScript SDK _(M5)_                         | The official way to expose tools to Claude Code and Cursor                                                                                                                                                                                      |
 | commander, pino, Vitest, ESLint (typed), Prettier | Small, standard tooling; pino redacts secrets from logs                                                                                                                                                                                         |
@@ -79,7 +83,7 @@ Every choice, with alternatives and exact versions: [docs/DECISIONS.md](docs/DEC
 packages/core         config, logging; then finding model, SARIF, scanner adapters, redaction, triage
 packages/cli          `codewarden` command (commander)
 packages/mcp-server   MCP tool contract and scan-root allow-list; server in M5
-apps/github-app       webhook receiver config and event filter; Hono app in M4
+apps/github-app       Hono webhook receiver (deployed on Vercel); review pipeline in M4
 apps/worker           sandbox config guard; Temporal workflow in M4
 evals/                metrics; dataset, runner, recordings and results from M3
 docker/               scanner sandbox Dockerfile
@@ -109,14 +113,33 @@ cp .env.example .env               # optional: configuration for later milestone
 
 ## Testing and measurement
 
-- **Today:** 33 Vitest tests across all six packages (config validation, log redaction, CLI
-  parsing, MCP tool schemas and path allow-list, webhook event filtering, sandbox guard, and
+- **Today:** 54 Vitest tests across all six packages (config validation, log redaction, CLI
+  parsing, MCP tool schemas and path allow-list, webhook event filtering, webhook signature
+  verification against GitHub's test vector, receiver routes, sandbox guard, and
   precision/recall/F1 maths), plus strict typecheck, typed ESLint and Prettier in CI.
 - **Planned:** fixture-SARIF tests for every scanner adapter; mocked-client tests for triage;
   Temporal workflow tests; Docker integration tests proving the sandbox has no network and a
   read-only filesystem; and the eval harness, whose replay mode gates CI.
 - **Results:** no eval numbers yet. Measured precision, recall, F1, fix acceptability, cost per
   PR and latency will be published here from M3, each linked to its raw results file.
+
+## Deployment
+
+| Part                                       | Runs on                                         | When                                     |
+| ------------------------------------------ | ----------------------------------------------- | ---------------------------------------- |
+| Webhook receiver (`apps/github-app`, Hono) | Vercel, one serverless function                 | Live: health check now, webhooks from M4 |
+| Temporal worker (`apps/worker`)            | Container host (Fly.io or Railway, or a VM)     | M8                                       |
+| Scanner sandbox (Docker)                   | Same host as the worker (needs a Docker daemon) | M8                                       |
+| Temporal                                   | Temporal Cloud                                  | M8 (dev server locally from M4)          |
+| Postgres                                   | Neon                                            | M4                                       |
+
+- GitHub Actions deploys the receiver only after CI passes: a pull request gets a Vercel preview,
+  and a push to `main` goes to production followed by a `/healthz` smoke check. Vercel's own Git
+  integration is off, so nothing deploys twice.
+- Vercel runs request/response functions only. The worker is a long-running Temporal worker and
+  the sandbox needs Docker, so neither can run there.
+- Details: [ARCHITECTURE §13](docs/ARCHITECTURE.md#13-deployment) and
+  [DECISIONS D21](docs/DECISIONS.md).
 
 ## Roadmap
 

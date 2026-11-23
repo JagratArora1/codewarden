@@ -1,6 +1,7 @@
 # codewarden architecture
 
-Status: design for milestones M1 to M8. Only M0 (the scaffold) is built. Sections marked
+Status: design for milestones M1 to M8. Only M0 (the scaffold) is built, plus the webhook
+receiver's health check, signature check and Vercel deployment (§13). Sections marked
 **verify** depend on API or tool behaviour to confirm against the docs or source when
 implementing.
 
@@ -410,6 +411,90 @@ Validation errors list variable names, never values.
 6. **Per-finding vs per-PR prompts.** Decide by eval (F1 and cost).
 7. **Hosting the sandbox.** Many PaaS hosts don't offer a Docker daemon inside an app container.
    Options for M8: a small VM with Docker, launching a separate machine per scan through the
-   host's API, or a different isolation layer. Decide in M8 with current free tiers.
+   host's API, or a different isolation layer. Decide in M8 with current free tiers. (Vercel is
+   ruled out for the worker and sandbox; see §13.)
 8. **Feedback signals.** Confirm that GitHub sends no webhook for reactions; size the polling
    interval against API rate limits.
+9. **Temporal and Postgres from a Vercel function.** Confirm in M4 that `@temporalio/client`
+   (gRPC) can start a workflow on Temporal Cloud from a Node.js Vercel function within the
+   webhook timeout, and pick a Postgres driver that suits short-lived functions (Neon's pooled
+   connection string or its serverless driver).
+
+## 13. Deployment
+
+Decision and alternatives: DECISIONS D21.
+
+### 13.1 What runs where
+
+| Part                                           | Host                                                   | Status                                                                     |
+| ---------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Webhook receiver (`apps/github-app`, Hono)     | Vercel, one Node.js function, project `codewarden`     | Live at https://codewarden-theta.vercel.app since 2026-11-23 (health only) |
+| Worker (`apps/worker`, Temporal worker)        | Container host: Fly.io or Railway, or a small VM       | M8 (task 8.1)                                                              |
+| Scanner sandbox (`docker/scanners.Dockerfile`) | Same host as the worker; needs a Docker daemon (§12.7) | M6 image, M8 hosting                                                       |
+| Temporal                                       | Temporal Cloud (or self-hosted on the worker's VM)     | M4 dev server locally, M8 in production                                    |
+| Postgres                                       | Neon                                                   | M4                                                                         |
+| CLI, MCP server                                | The user's machine                                     | Not hosted                                                                 |
+| Evals                                          | CI (replay) and local runs (live)                      | M3                                                                         |
+
+**Why the worker and the sandbox can't run on Vercel.** Vercel runs request/response functions
+with time limits. The worker is a long-running process that polls a Temporal task queue, and a
+review can take minutes. The sandbox needs `docker run` with its isolation flags, and Vercel
+functions have no Docker daemon. Both therefore wait for a container host in M8.
+
+### 13.2 The receiver on Vercel
+
+- **Build:** project root directory `apps/github-app` (Node 24.x). `apps/github-app/vercel.json`
+  selects the Hono preset, installs with `npm ci` at the repo root (npm workspaces), builds with
+  `npm run build:github-app` (`tsc -b` for `core` and `github-app`) and sets the output
+  directory to `dist`. The preset serves the default export of `dist/server.js` as one function.
+  Vercel only traces the compiled JavaScript; it never compiles our TypeScript with its own
+  settings. Compiled files are not served as static assets (checked: `/server.js` is a 404).
+- **Routes:** `GET /` (what the service is, "in development"), `GET /healthz`
+  (`{"status":"ok","webhooks":"configured"|"not configured"}`), `POST /webhooks`. Unknown routes
+  return 404. Responses never contain configuration or environment values.
+- **Configuration states** (`loadReceiverConfig`, read once per cold start):
+
+  | App credentials set                                                   | `/healthz` | `POST /webhooks`                                  |
+  | --------------------------------------------------------------------- | ---------- | ------------------------------------------------- |
+  | None (today: the App isn't registered)                                | 200        | 503 "webhooks are not configured"                 |
+  | All three, valid                                                      | 200        | 401 without a valid signature; 501 until task 4.2 |
+  | Some, or invalid (fails closed with a `ConfigError` naming variables) | 500        | 500                                               |
+
+  There is no setting that serves webhooks without signature verification.
+
+- **Signature verification:** HMAC-SHA256 of the raw request bytes with the webhook secret,
+  compared in constant time against `X-Hub-Signature-256`, before anything parses the body
+  (`signature.ts`, tested against GitHub's documented test vector).
+- **Serverless limits:** keep the handler to verify → dedupe → start the workflow → 202, well
+  inside GitHub's 10 s webhook timeout; no background work after responding and no local state.
+  Vercel rejects request bodies over 4.5 MB, while GitHub caps payloads at 25 MB (verify both in
+  M4 and decide how oversized deliveries are recorded). Node.js runtime only (`node:crypto`,
+  Temporal's gRPC client); see §12.9.
+- **Environment variables:** none are set today. When the App is registered, add
+  `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` and `GITHUB_WEBHOOK_SECRET` as sensitive production
+  variables, then `DATABASE_URL` and the `TEMPORAL_*` variables in M4. Preview deployments get no
+  App credentials (they sit behind Vercel Authentication, so GitHub couldn't reach them anyway).
+
+### 13.3 Continuous deployment
+
+All in `.github/workflows/ci.yml`:
+
+```mermaid
+flowchart LR
+  E[push to main / pull request] --> C[check: format, lint, typecheck, build, test]
+  C --> T{VERCEL_TOKEN available?}
+  T -- no --> S[notice, deploy skipped, CI green]
+  T -- yes, PR --> P[deploy-preview: pull, build, deploy --prebuilt]
+  T -- yes, main --> D[deploy-production: pull, build --prod, deploy --prebuilt --prod]
+  D --> H[smoke check: GET /healthz = 200]
+```
+
+- Deploy jobs `need` every check job, so nothing deploys unless CI passed, and they build the
+  same commit CI tested.
+- Previews: environment `preview` with the deployment URL; a newer push to the PR cancels the
+  older run. Production: environment `production` with the production URL; runs on `main` queue
+  (never cancelled mid-deploy) and the job has its own `vercel-production` concurrency group.
+- The Vercel project has no Git connection and `vercel.json` disables Git deployments, so a
+  commit is deployed exactly once, by Actions. The Vercel CLI version is pinned (`VERCEL_CLI`).
+- Deployment Protection: Vercel's default Standard Protection puts previews and per-deployment
+  URLs behind Vercel Authentication; the production domain is public (checked with curl).

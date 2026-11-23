@@ -225,3 +225,42 @@ supersedes it.
   Temporal, Drizzle and the Postgres driver (M4); `@modelcontextprotocol/sdk` (M5); Next.js (M7,
   optional). See PLAN.md.
 - **Why:** Installing them now would make them stale by the time they're used.
+
+## D21. Webhook receiver on Vercel, deployed by GitHub Actions after CI; worker and sandbox elsewhere
+
+- **Date:** 2026-11-23
+- **Decision:**
+  - Only `apps/github-app` (the Hono webhook receiver) runs on Vercel: project `codewarden` in
+    scope `jagrat-aroras-projects`, production URL https://codewarden-theta.vercel.app. It uses
+    Vercel's Hono preset with root directory `apps/github-app`, `npm ci` at the repo root, a
+    `tsc -b` build of `core` and `github-app`, and output directory `dist`, so Vercel serves the
+    compiled `dist/server.js` and never compiles our TypeScript itself.
+  - The Temporal worker and the Docker scanner sandbox stay planned for a container host (Fly.io
+    or Railway, or a small VM with Docker) plus Temporal Cloud in M8. Postgres stays on Neon.
+  - CD lives in the existing `ci.yml`: `deploy-preview` (pull requests) and `deploy-production`
+    (pushes to `main`) `need` the check job and run `vercel pull` → `vercel build` →
+    `vercel deploy --prebuilt`, then production gets a `/healthz` smoke check. A small job turns
+    "is `VERCEL_TOKEN` set?" into an output, so without the secret the deploy jobs skip with a
+    notice and CI stays green. Vercel CLI pinned at `vercel@65.12.1` (published 2026-11-06).
+  - The Vercel project has no Git connection, and `vercel.json` sets
+    `git.deploymentEnabled: false`, so only Actions deploys.
+  - With no App credentials the receiver still starts: `/healthz` is 200 and `POST /webhooks` is 503. Any credential present switches to the strict loader, so a partial setup fails closed.
+    Signature verification has no bypass.
+  - `hono@4.13.17` (published 2026-11-07) is installed now rather than at the start of M4
+    (supersedes D20 for Hono only). Signature verification uses `node:crypto` (HMAC-SHA256,
+    `timingSafeEqual`) instead of `@octokit/webhooks`, since Node already does it (refines D19;
+    Octokit may still provide event types and API calls in M4).
+- **Alternatives:**
+  - Vercel's Git integration: it would deploy before CI passes, deploy a second time next to
+    Actions, and skip co-authored commits on the Hobby plan.
+  - A separate `deploy.yml` triggered by `workflow_run`: it runs in the default branch's context
+    with secrets, which is risky for PR code and makes PR previews awkward to attach to the PR.
+    Jobs in `ci.yml` get `needs:` and fork PRs simply see no secret.
+  - An `api/` directory function with rewrites: it works, but the preset gives root paths
+    (`/healthz`, `/webhooks`) without rewrites.
+  - Hosting the receiver with the worker in M8: it delays a public endpoint, and the receiver is
+    request/response work that suits a function.
+- **Why:** The receiver's job (verify, dedupe, start a workflow, answer 202) fits a serverless
+  function, so it can be live now and become the App's webhook URL in M4. Building in Actions
+  ships exactly what CI tested. The long-running worker and the Docker sandbox can't run on
+  Vercel at all (ARCHITECTURE §13.1).

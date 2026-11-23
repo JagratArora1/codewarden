@@ -5,13 +5,20 @@ on:
     branches: [main]
   pull_request:
 
-# Least privilege for the workflow token: CI only reads the repo.
+# Least privilege for the workflow token: CI and the deploy jobs only read the repo.
+# (GitHub records `environment:` deployments itself; no `deployments: write` is needed.)
 permissions:
   contents: read
 
+# Pull requests: a newer push cancels the older run, including its preview deploy.
+# main: runs queue instead, so a production deploy is never killed halfway.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Pinned under the 14-day supply-chain rule (published 2026-11-06). Bump deliberately.
+  VERCEL_CLI: vercel@65.12.1
 
 jobs:
   check:
@@ -37,3 +44,128 @@ jobs:
         env:
           # Tests and the eval regression gate use recorded responses; CI never makes paid calls.
           ANTHROPIC_API_KEY: ''
+
+  # Secrets can't be read in a job-level `if`, so this job turns "is VERCEL_TOKEN set?" into an
+  # output. Without the token (not added yet, or a fork or Dependabot PR) the deploy jobs are
+  # skipped and CI stays green.
+  vercel-token:
+    name: Check for the Vercel token
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      present: ${{ steps.token.outputs.present }}
+    steps:
+      - id: token
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -n "$VERCEL_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Vercel deploy skipped::The VERCEL_TOKEN secret is not available to this run (not set yet, or a fork or Dependabot PR), so nothing was deployed."
+          fi
+
+  # Pull requests: build exactly what CI tested and deploy it as a Vercel preview.
+  deploy-preview:
+    name: Deploy preview to Vercel
+    needs: [check, vercel-token]
+    if: github.event_name == 'pull_request' && needs.vercel-token.outputs.present == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    concurrency:
+      group: vercel-preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Pull Vercel project settings
+        run: npx --yes "$VERCEL_CLI" pull --yes --environment=preview --token="$VERCEL_TOKEN"
+
+      - name: Build
+        run: npx --yes "$VERCEL_CLI" build --token="$VERCEL_TOKEN"
+
+      - name: Deploy
+        id: deploy
+        run: |
+          out="$(npx --yes "$VERCEL_CLI" deploy --prebuilt --json --token="$VERCEL_TOKEN")"
+          url="$(jq -er '.deployment.url // .url' <<< "$out")"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+
+  # Pushes to main: build exactly what CI tested, deploy it to production, then smoke-check it.
+  deploy-production:
+    name: Deploy production to Vercel
+    needs: [check, vercel-token]
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.vercel-token.outputs.present == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.production-url }}
+    concurrency:
+      group: vercel-production
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Pull Vercel project settings
+        run: npx --yes "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build
+        run: npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy
+        id: deploy
+        run: |
+          out="$(npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --json --token="$VERCEL_TOKEN")"
+          url="$(jq -er '.deployment.url // .url' <<< "$out")"
+          production_url="$(jq -er '.deployment.productionUrl // .productionUrl' <<< "$out")"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "production-url=$production_url" >> "$GITHUB_OUTPUT"
+          echo "Production: $production_url (deployment $url)" >> "$GITHUB_STEP_SUMMARY"
+
+      # The production domain is public; the per-deployment URL sits behind Vercel Authentication.
+      - name: Smoke check /healthz
+        env:
+          HEALTH_URL: ${{ steps.deploy.outputs.production-url }}/healthz
+        run: |
+          for attempt in 1 2 3 4 5; do
+            status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$HEALTH_URL" || true)"
+            if [ "$status" = "200" ]; then
+              echo "$HEALTH_URL returned 200"
+              exit 0
+            fi
+            echo "Attempt $attempt: $HEALTH_URL returned $status"
+            sleep 5
+          done
+          echo "::error title=Smoke check failed::$HEALTH_URL did not return 200"
+          exit 1

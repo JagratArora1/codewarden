@@ -41,7 +41,7 @@ policy → report. Details: `docs/ARCHITECTURE.md` §3.
 | `packages/core`              | config (`config.ts`, `env.ts`), logger with redaction, and from M1: finding model, SARIF parsing, scanner adapters and runners, diff parser, redaction, triage prompts, schemas, Anthropic wrapper, pricing | ARCHITECTURE §3 to §5 |
 | `packages/cli`               | commander program (`program.ts`) and `bin.ts`; `scan` is a placeholder until M1                                                                                                                             | §6.2                  |
 | `packages/mcp-server`        | MCP tool contract (`tools.ts`) and scan-root allow-list (`paths.ts`); server lands in M5                                                                                                                    | §8.2                  |
-| `apps/github-app`            | env config, PR event filter; Hono receiver, Octokit and DB in M4                                                                                                                                            | §6.1, §8.2            |
+| `apps/github-app`            | env config (`loadReceiverConfig`), PR event filter, Hono receiver (`receiver.ts`: `/healthz`, signature-verified `/webhooks`), Vercel entry `server.ts` and `vercel.json`; dedupe, Octokit and DB in M4     | §6.1, §8.2, §13       |
 | `apps/worker`                | env config with the sandbox guard; Temporal workflow and activities in M4                                                                                                                                   | §6.1, §9              |
 | `evals/`                     | `src/metrics.ts` (P/R/F1); dataset, runner, recordings and results from M3                                                                                                                                  | §7                    |
 | `docker/scanners.Dockerfile` | scanner sandbox image skeleton (hardened in M6)                                                                                                                                                             | §8.2                  |
@@ -73,9 +73,47 @@ Run everything from the repo root.
 | Temporal without Docker                        | `temporal server start-dev` (Temporal CLI)                                      |
 | Build the scanner image (needs Docker)         | `docker compose --profile build build scanners`                                 |
 | Evals (from M3)                                | `npm run eval` (replay, offline) / `npm run eval -- --live` (paid)              |
+| Build only the receiver (what Vercel runs)     | `npm run build:github-app`                                                      |
+| Manual production deploy (see Deployment)      | `npx --yes vercel@65.12.1 deploy --prod --yes`                                  |
 
 `npm run check` = `format:check && lint && typecheck && build && test`. It takes a few minutes on
 Windows (typed linting dominates).
+
+## Deployment (Vercel, through GitHub Actions)
+
+- **What runs where:** only the webhook receiver (`apps/github-app`) runs on Vercel, as one
+  function in project `codewarden`: https://codewarden-theta.vercel.app. The Temporal worker and
+  the Docker scanner sandbox are long-running and need a Docker daemon, so they can't run on
+  Vercel; they go to a container host (Fly.io or Railway, or a small VM) with Temporal Cloud in
+  M8. Postgres is Neon. Details: ARCHITECTURE §13, DECISIONS D21.
+- **Flow:** push to `main` → CI → `deploy-production` (production deploy, then a `/healthz` smoke
+  check). Pull request → CI → `deploy-preview` (URL on the PR's `preview` environment). Both run
+  `vercel pull` → `vercel build` → `vercel deploy --prebuilt`, so Vercel ships what CI tested.
+  Without the `VERCEL_TOKEN` secret (or on fork and Dependabot PRs) both skip with a notice.
+- **No Git integration:** the Vercel project is not connected to GitHub, and
+  `apps/github-app/vercel.json` sets `git.deploymentEnabled: false`. Only Actions deploys.
+- **IDs:** `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` are repo variables (`gh variable list`); the
+  same values are in the gitignored `.vercel/project.json` after linking. `VERCEL_TOKEN` is a repo
+  secret that only Jagrat manages.
+- **Manual deploy** (first setup or emergencies), from the repo root: once
+  `npx --yes vercel@65.12.1 link --yes --project codewarden --scope jagrat-aroras-projects`, then
+  `npx --yes vercel@65.12.1 deploy --prod --yes`. `link` writes a `.env.local` holding a
+  development OIDC token (gitignored; delete it if unused) and appends lines to `.gitignore`
+  (revert them). Use the CLI version pinned as `VERCEL_CLI` in `ci.yml`.
+- **Build settings:** project root directory `apps/github-app`, Node 24.x; `vercel.json` sets the
+  Hono preset, `npm ci` at the repo root, `npm run build:github-app` and output directory `dist`.
+  The preset serves the default export of `dist/server.js` and finds it by its `hono` import, so
+  keep `server.ts` the only `app`/`index`/`server` module that imports `hono`.
+- **Serverless rules for the receiver:** request/response only. No work after the response, no
+  local state, no long-lived connections, no edge runtime (it uses `node:crypto`; Temporal's
+  client needs Node). Keep the path to verify → dedupe → start workflow → 202. Vercel rejects
+  request bodies over 4.5 MB while GitHub allows payloads up to 25 MB (verify both in M4).
+- **Env vars on Vercel:** none today. When the App exists, add `GITHUB_APP_ID`,
+  `GITHUB_APP_PRIVATE_KEY` and `GITHUB_WEBHOOK_SECRET` together as sensitive production vars
+  (`vercel env add <NAME> production`, value piped in, never printed); from M4 also
+  `DATABASE_URL` and the `TEMPORAL_*` variables. Keep this list in sync with `.env.example`. No
+  App credential set = webhooks answer 503; only some set = the receiver refuses to start (every
+  route 500, so the smoke check fails).
 
 ## How the TypeScript setup works
 
@@ -174,7 +212,8 @@ Windows (typed linting dominates).
 3. **Never commit secrets.** `.env*` is gitignored except `.env.example`, which holds names and
    comments only.
 4. **Keep the repo private.** Don't change visibility, create releases, deploy or sign up for
-   services without Jagrat's go-ahead.
+   services without Jagrat's go-ahead. Jagrat approved deploying `apps/github-app` to Vercel
+   through CI (DECISIONS D21); other hosts and services still need a go-ahead.
 5. **Don't force-push.** Commit to `main`.
 6. **No invented facts.** No made-up benchmark numbers, eval scores or API details. Mark anything
    unconfirmed as "verify when implementing".

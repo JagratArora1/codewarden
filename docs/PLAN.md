@@ -109,10 +109,10 @@ needed for tests).
 
 **Goal:** opening or updating a PR on a repo with the App installed produces a check run and inline review comments.
 
-**Dependencies to install:** `hono`, `@hono/node-server`, `@octokit/app`, `@octokit/webhooks`, `@temporalio/client`, `@temporalio/worker`, `@temporalio/workflow`, `@temporalio/activity`, `@temporalio/testing`, `drizzle-orm`, `drizzle-kit`, and a Postgres driver (`postgres` or `pg`; decide in DECISIONS).
+**Dependencies to install:** `hono` (already installed early: 4.13.17, D21), `@hono/node-server` (local server), `@octokit/app`, `@octokit/webhooks`, `@temporalio/client`, `@temporalio/worker`, `@temporalio/workflow`, `@temporalio/activity`, `@temporalio/testing`, `drizzle-orm`, `drizzle-kit`, and a Postgres driver (`postgres` or `pg`; decide in DECISIONS).
 
 - [ ] 4.1 GitHub App registration guide in `docs/` (permissions: contents read, pull requests write, checks write; events: pull_request, installation, installation_repositories, pull_request_review_comment). Jagrat registers the App.
-- [ ] 4.2 Hono receiver: raw-body signature verification before parsing, delivery dedupe, `GET /healthz`, 202 fast acknowledgement. Tests with signed and forged fixtures.
+- [ ] 4.2 Hono receiver: raw-body signature verification before parsing, delivery dedupe, `GET /healthz`, 202 fast acknowledgement. Tests with signed and forged fixtures. Done early with the Vercel deploy (D21): `GET /healthz`, raw-body signature verification with signed and forged tests, 503 until the App credentials are set. Remaining: dedupe, the 202 acknowledgement (now 501), starting the workflow, the audit row for a forged signature.
 - [ ] 4.3 Drizzle schema and migrations (ARCHITECTURE §4.3), append-only audit role. Integration tests run when `DATABASE_URL` is set and are skipped otherwise.
 - [ ] 4.4 `reviewPullRequest` workflow and activity stubs with timeouts and retry policies; tests with `@temporalio/testing`.
 - [ ] 4.5 Checkout activity: shallow fetch with the token in a header, no hooks, submodules or LFS, size limits, cleanup.
@@ -179,8 +179,13 @@ needed for tests).
 
 **Goal:** codewarden runs on real repos and the results are public.
 
-- [ ] 8.1 Hosting decision in DECISIONS: webhook receiver and worker on Fly.io or Railway (or a small VM with Docker, given the sandbox needs a container runtime; see ARCHITECTURE §12.7); Temporal Cloud (trial credits) or self-hosted Temporal on the same VM; Postgres on Neon's free tier. Check every free tier's current terms at the time.
-- [ ] 8.2 Deploy both services with platform-managed secrets and health checks.
+The webhook receiver went live on Vercel early (2026-11-23, D21). M8 adds the parts Vercel can't host: the worker, the scanner sandbox and Temporal (ARCHITECTURE §13.1).
+
+- [x] 8.0 Webhook receiver on Vercel with GitHub Actions CD: PR previews, production on `main` only after CI passes, `/healthz` smoke check, Vercel Git integration off (D21, ARCHITECTURE §13). Live at https://codewarden-theta.vercel.app. Deploys start once Jagrat adds the `VERCEL_TOKEN` secret.
+- [ ] 8.1 Hosting decision in DECISIONS for the worker and the sandbox (the receiver is settled on Vercel, D21): Fly.io or Railway, or a small VM with Docker, given the sandbox needs a container runtime (ARCHITECTURE §12.7); Temporal Cloud (trial credits) or self-hosted Temporal on the same VM; Postgres on Neon's free tier. Check every free tier's current terms at the time.
+- [ ] 8.2 Deploy the worker and the sandbox with platform-managed secrets and a health check, and add a CD job for them after CI.
+- [ ] 8.2a Production receiver: confirm `@temporalio/client` and the Postgres driver work from a Vercel function (ARCHITECTURE §12.9); add the App credentials, `DATABASE_URL` and `TEMPORAL_*` as sensitive Vercel production env vars; set the App's webhook URL to `https://codewarden-theta.vercel.app/webhooks`.
+- [ ] 8.2b (Optional) Custom domain for the receiver (for example a subdomain of Jagrat's domain); update the App's webhook URL, the README and the docs.
 - [ ] 8.3 Install the App on Jagrat's repos (meetai, ai-saas-platform) and collect a week of reviews and feedback.
 - [ ] 8.4 Final eval on the test split (k = 3) and README results refresh.
 - [ ] 8.5 Blog post in `C:\Users\hp\Downloads\Jagrat_Portfolio\content\blog\<slug>.md` with front matter `title`, `description`, `date`, `topic`, using the real eval numbers.
