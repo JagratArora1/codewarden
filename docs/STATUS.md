@@ -29,9 +29,9 @@ PLAN.md task **2.3**: the Anthropic client wrapper (`messages.parse` with `zodOu
 
 ## Jagrat must do (the deadline depends on these)
 
-- **Today (11-24):** Anthropic API key with a Console spend limit (2.9 and the 3.9 comparison runs); `VERCEL_TOKEN` repo secret; a Neon project (`DATABASE_URL`); Temporal Cloud or `temporal server start-dev`; open Docker Desktop 4.98.0 once and accept its terms.
-- **11-25:** register the GitHub App from the 4.1 guide; start reviewing draft eval labels.
-- **11-26:** finish the label review; hand-grade 20 fixes. **11-27:** approve a worker host. **11-28:** install the App on meetai and ai-saas-platform. **12-01:** record the demo video, publish the blog post.
+- **Today (11-24):** open Docker Desktop 4.98.0 once and accept its terms (M6 sandbox tests; also local Postgres and Temporal through `docker compose`).
+- **11-25:** Anthropic API key with a Console spend limit (2.9 live run, 3.9 comparison runs); register the GitHub App from the 4.1 guide; start reviewing draft eval labels.
+- **11-26:** finish the label review; hand-grade 20 fixes. **11-27:** approve a worker host; Temporal Cloud. **11-28:** a Neon project (`DATABASE_URL`); `VERCEL_TOKEN` repo secret (manual deploys work without it); install the App on meetai and ai-saas-platform. **12-01:** record the demo video, publish the blog post.
 
 ## Last verified commands (2026-11-24, Windows 11, Node 24.22.1, npm 12.2.1)
 

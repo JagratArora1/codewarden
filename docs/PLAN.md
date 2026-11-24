@@ -14,15 +14,15 @@ the eval dataset keeps its full size. Work runs in parallel tracks, each in its 
 merged onto `main` one at a time after `npm run check` passes. Track branches don't edit
 STATUS.md and write decisions under provisional headings (`## D-M6-1.`), renumbered on merge.
 
-| Date      | Code                                                                                 | Jagrat                                                                                                   |
-| --------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| Tue 11-24 | M2 2.2 to 2.8; tracks start: M3 3.1 to 3.4, M4 4.1 to 4.5 (4.1 first), M6 6.1 to 6.5 | API key with a spend limit; `VERCEL_TOKEN`; Neon project; Temporal; open Docker Desktop and accept terms |
-| Wed 11-25 | 2.9 live run; merge tracks; M3 3.5, 3.6; M4 4.6 to 4.8; M5                           | Register the GitHub App (4.1 guide); start reviewing draft labels                                        |
-| Thu 11-26 | 3.7, 3.8; 4.9 local end-to-end; M6 CI job green                                      | Finish the label review; hand-grade 20 fixes                                                             |
-| Fri 11-27 | 3.9 comparison runs (paid); 3.10 CI gate; 8.1 hosting decision                       | Approve the host and sign up                                                                             |
-| Sat 11-28 | 3.11 README table; 8.2, 8.2a deploy (needs M6's Docker runner); 8.3 starts           | Install the App on meetai and ai-saas-platform; open real PRs                                            |
-| Sun 11-29 | 6.6 threat-model review; 8.4 final eval; 8.8; blog draft (8.5)                       | Keep using it on real PRs; review the blog draft                                                         |
-| Tue 12-01 | 8.6 portfolio card; README demo link                                                 | Record the demo video (8.7); publish the blog post                                                       |
+| Date      | Code                                                                                 | Jagrat                                                                                        |
+| --------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Tue 11-24 | M2 2.2 to 2.8; tracks start: M3 3.1 to 3.4, M4 4.1 to 4.5 (4.1 first), M6 6.1 to 6.5 | Open Docker Desktop and accept its terms                                                      |
+| Wed 11-25 | 2.9 live run; merge tracks; M3 3.5, 3.6; M4 4.6 to 4.8; M5                           | API key with a spend limit; register the GitHub App (4.1 guide); start reviewing draft labels |
+| Thu 11-26 | 3.7, 3.8; 4.9 local end-to-end; M6 CI job green                                      | Finish the label review; hand-grade 20 fixes                                                  |
+| Fri 11-27 | 3.9 comparison runs (paid); 3.10 CI gate; 8.1 hosting decision                       | Approve the host and sign up; Temporal Cloud                                                  |
+| Sat 11-28 | 3.11 README table; 8.2, 8.2a deploy (needs M6's Docker runner); 8.3 starts           | Neon project; `VERCEL_TOKEN`; install the App on meetai and ai-saas-platform; open real PRs   |
+| Sun 11-29 | 6.6 threat-model review; 8.4 final eval; 8.8; blog draft (8.5)                       | Keep using it on real PRs; review the blog draft                                              |
+| Tue 12-01 | 8.6 portfolio card; README demo link                                                 | Record the demo video (8.7); publish the blog post                                            |
 
 If a human step slips (accounts, label review, hosting approval), the date slips with it; STATUS.md
 says which.

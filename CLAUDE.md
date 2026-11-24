@@ -246,7 +246,7 @@ Windows (typed linting dominates).
 `.env.example`; PLAN.md box ticked; DECISIONS.md entry for any design choice; STATUS.md
 rewritten; committed without a trailer and pushed.
 
-**Whole project:** M1 to M8 acceptance criteria met (M7 deferred past v0.1, D34); the GitHub App reviews PRs on Jagrat's repos;
+**Whole project:** M1 to M8 acceptance criteria met (M7 deferred past v0.1, D35); the GitHub App reviews PRs on Jagrat's repos;
 the README shows measured eval numbers (precision, recall, F1, fix acceptability, cost per PR,
 latency) for at least two models, each traceable to `evals/results/published/`; the sandbox
 integration suite passes in CI; the blog post and demo video are published; the portfolio card is
