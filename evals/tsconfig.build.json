@@ -7,7 +7,7 @@
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/**/fixtures/**"],
+  "exclude": ["src/**/*.test.ts", "src/**/fixtures/**", "src/test-support/**"],
   "references": [
     {
       "path": "../packages/core/tsconfig.build.json"

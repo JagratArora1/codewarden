@@ -823,3 +823,32 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
     exceeded by at most one call's cost.
 - **Why:** Cost per PR is a published metric (CLAUDE.md), so the rates must be traceable to a
   dated source, and the guard must never let a review run past its cap by more than one call.
+
+## D-M3-1. Eval dataset files: pinned sources, scanner captures and labelled cases kept apart
+
+- **Date:** 2026-11-24
+- **Decision:** `evals/src/dataset.ts`, `load-dataset.ts`, `dataset-stats.ts` (task 3.1):
+  - On disk the dataset is three kinds of file: `sources.json` (third-party apps pinned to
+    commit SHAs), `captures/<id>.json` (what codewarden's own scan pipeline reported for one
+    scan root, with scanner versions and a digest of codewarden's rules) and `cases/*.json`
+    (one entry per labelled finding: label, tags, split, twin link). `loadDataset` joins them
+    into the `EvalCase` of ARCHITECTURE §4.4. Re-running the scanners never touches a label.
+  - A captured finding without a case is unlabelled, listed by the loader, and counts for
+    nothing. Labels are written by people. `claude-draft` labels (only the hand-made diff cases,
+    whose labels are fixed by construction) carry a review status; `publishableCases` throws
+    if any unreviewed draft would feed a published number.
+  - A label that isn't a real vulnerability has expected severity `info`, as in the triage
+    prompt's rubric.
+  - The loader collects every problem as a value-free `file: field: problem` line: schema
+    errors, capture roots that don't match `sources.json` or an existing `diffs/<name>/`,
+    cases pointing at no captured finding, duplicates, inconsistent injection twins (a
+    `prompt-injection` case needs a clean twin of the same rule and label), and any stored text
+    the redactor still detects as a secret.
+  - `npm run eval:validate` prints counts and the PLAN.md targets; it exits 1 on problems, and
+    with `--require-targets` also on missed targets.
+- **Alternatives:** one file of complete `EvalCase` objects per source (a re-capture would
+  rewrite labels); YAML (needs a parser dependency); requiring a label for every finding
+  (labelling is human work that happens later).
+- **Why:** Labels are the expensive, human part of the dataset, so they live apart from
+  regenerable scanner output, and the code, not a convention, keeps drafts out of published
+  numbers (D35).
