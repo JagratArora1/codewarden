@@ -14,18 +14,22 @@ the eval dataset keeps its full size. Work runs in parallel tracks, each in its 
 merged onto `main` one at a time after `npm run check` passes. Track branches don't edit
 STATUS.md and write decisions under provisional headings (`## D-M6-1.`), renumbered on merge.
 
-| Date      | Code                                                                                 | Jagrat                                                                                        |
-| --------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| Tue 11-24 | M2 2.2 to 2.8; tracks start: M3 3.1 to 3.4, M4 4.1 to 4.5 (4.1 first), M6 6.1 to 6.5 | Open Docker Desktop and accept its terms                                                      |
-| Wed 11-25 | 2.9 live run; merge tracks; M3 3.5, 3.6; M4 4.6 to 4.8; M5                           | API key with a spend limit; register the GitHub App (4.1 guide); start reviewing draft labels |
-| Thu 11-26 | 3.7, 3.8; 4.9 local end-to-end; M6 CI job green                                      | Finish the label review; hand-grade 20 fixes                                                  |
-| Fri 11-27 | 3.9 comparison runs (paid); 3.10 CI gate; 8.1 hosting decision                       | Approve the host and sign up; Temporal Cloud                                                  |
-| Sat 11-28 | 3.11 README table; 8.2, 8.2a deploy (needs M6's Docker runner); 8.3 starts           | Neon project; `VERCEL_TOKEN`; install the App on meetai and ai-saas-platform; open real PRs   |
-| Sun 11-29 | 6.6 threat-model review; 8.4 final eval; 8.8; blog draft (8.5)                       | Keep using it on real PRs; review the blog draft                                              |
-| Tue 12-01 | 8.6 portfolio card; README demo link                                                 | Record the demo video (8.7); publish the blog post                                            |
+| Date      | Code                                                                                            | Jagrat                                                                                                     |
+| --------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Tue 11-24 | M2 2.2 to 2.8; tracks start: M3 3.1 to 3.4, M4 4.1 to 4.5 (4.1 first), M6 6.1 to 6.5            | Open Docker Desktop and accept its terms (done)                                                            |
+| Wed 11-25 | 2.3b CLI backend; 2.9 live run (CLI); merge tracks; M3 3.5, 3.6; M4 4.6 to 4.8; M5              | Register the GitHub App (4.1 guide); start reviewing draft labels                                          |
+| Thu 11-26 | 3.7, 3.8; 4.9 local end-to-end; M6 CI job green                                                 | Finish the label review; hand-grade 20 fixes                                                               |
+| Fri 11-27 | 3.9 comparison runs (CLI backend); 3.10 CI gate                                                 | (none)                                                                                                     |
+| Sat 11-28 | 3.11 README table; 8.2 worker and local receiver on Jagrat's PC (needs M6's runner); 8.3 starts | Install the App on meetai and ai-saas-platform; keep the PC on with Docker running to 12-01; open real PRs |
+| Sun 11-29 | 6.6 threat-model review; 8.4 final eval; 8.8; blog draft (8.5)                                  | Keep using it on real PRs; review the blog draft                                                           |
+| Tue 12-01 | 8.6 portfolio card; README demo link                                                            | Record the demo video (8.7); publish the blog post                                                         |
 
 If a human step slips (accounts, label review, hosting approval), the date slips with it; STATUS.md
 says which.
+
+**No API key (D37).** Evals and trial PR triage use a development-only Claude Code CLI backend on
+Jagrat's PC. The worker, sandbox, Postgres and Temporal run there during the trial, with webhooks
+relayed by smee.io. Neon, Temporal Cloud, a cloud host and `VERCEL_TOKEN` aren't needed for v0.1.
 
 ---
 
@@ -90,7 +94,8 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 - [ ] 2.6 Triage orchestrator: concurrency limit, per-finding isolation, `maxFindingsPerPr`, budget stop, `needs_human` on refusal or validation failure. Tests.
 - [ ] 2.7 Output sanitiser for any LLM text that reaches users: escape HTML and Markdown, strip links and images, neutralise `@mentions` and `#refs`, cap lengths. Tests with hostile strings.
 - [ ] 2.8 CLI: triage on by default when credentials are present; `--model`, `--effort`; a cost and latency summary line. Tests with the mocked client.
-- [ ] 2.9 Manual live run on the fixture project (needs an API key; costs a few cents). Record observed cost, latency and cache hits in STATUS.md, not in the README yet.
+- [ ] 2.3b Development-only Claude Code CLI backend (D37): the same request through `claude -p` with the flags in D37, `structured_output` validated with our schema and `applyTriagePolicy`, usage and `duration_api_ms` recorded as API-equivalent figures. Enabled only by an explicit env var and refused in a hosted deployment. Tests with a fake `claude` script; no real CLI or network in tests.
+- [ ] 2.9 Manual live run on the fixture project through the CLI backend (D37; uses Jagrat's Claude plan, no API key). Record observed cost, latency and cache hits in STATUS.md, not in the README yet.
 
 **Acceptance**
 
@@ -115,7 +120,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 - [ ] 3.5 Runner: `replay` (default), `--live`, `--live --record`; recordings keyed by request hash; `npm run eval` and `npm run eval -- --live`; `--model`, `--effort`, `--prompt`, `--repeat`.
 - [ ] 3.6 Metrics: extend `evals/src/metrics.ts` with per-category P/R/F1, severity accuracy, refusal rate, injection resistance, cost per finding and per PR, latency p50 and p95; JSON and Markdown reports.
 - [ ] 3.7 Fix acceptability: apply the patch to the pinned checkout and re-run the rule; compile check where applicable; LLM-judge rubric with the judge model, calibrated against 20 hand-graded fixes.
-- [ ] 3.8 `--live --batch` via the Message Batches API (results keyed by `custom_id`; refused items re-run synchronously).
+- [ ] 3.8 `--live --batch` via the Message Batches API (results keyed by `custom_id`; refused items re-run synchronously). Deferred past v0.1: needs an API key (D37).
 - [ ] 3.9 Comparison runs: `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` × effort low/medium/high, plus a prompt variant (per-PR batched). Record the spend.
 - [ ] 3.10 CI gate: `npm run eval` (replay) added to `npm run check` with thresholds in `evals/baseline.json`.
 - [ ] 3.11 README results table: real precision, recall, F1, cost per PR, latency p50/p95 for at least two models, with dataset size, split, date and model IDs.
@@ -207,9 +212,9 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 The webhook receiver went live on Vercel early (2026-11-23, D21). M8 adds the parts Vercel can't host: the worker, the scanner sandbox and Temporal (ARCHITECTURE §13.1).
 
 - [x] 8.0 Webhook receiver on Vercel with GitHub Actions CD: PR previews, production on `main` only after CI passes, `/healthz` smoke check, Vercel Git integration off (D21, ARCHITECTURE §13). Live at https://codewarden-theta.vercel.app. Deploys start once Jagrat adds the `VERCEL_TOKEN` secret.
-- [ ] 8.1 Hosting decision in DECISIONS for the worker and the sandbox (the receiver is settled on Vercel, D21): Fly.io or Railway, or a small VM with Docker, given the sandbox needs a container runtime (ARCHITECTURE §12.7); Temporal Cloud (trial credits) or self-hosted Temporal on the same VM; Postgres on Neon's free tier. Check every free tier's current terms at the time.
-- [ ] 8.2 Deploy the worker and the sandbox with platform-managed secrets and a health check, and add a CD job for them after CI.
-- [ ] 8.2a Production receiver: confirm `@temporalio/client` and the Postgres driver work from a Vercel function (ARCHITECTURE §12.9); add the App credentials, `DATABASE_URL` and `TEMPORAL_*` as sensitive Vercel production env vars; set the App's webhook URL to `https://codewarden-theta.vercel.app/webhooks`.
+- [x] 8.1 Hosting decision in DECISIONS for the worker and the sandbox (the receiver is settled on Vercel, D21): Fly.io or Railway, or a small VM with Docker, given the sandbox needs a container runtime (ARCHITECTURE §12.7); Temporal Cloud (trial credits) or self-hosted Temporal on the same VM; Postgres on Neon's free tier. Check every free tier's current terms at the time. (v0.1: Jagrat's PC with Docker Desktop, the compose Postgres and Temporal, and a smee.io relay; D37.)
+- [ ] 8.2 Deploy the worker and the sandbox with platform-managed secrets and a health check, and add a CD job for them after CI. For v0.1 (D37): run the worker, the scanner sandbox and a local receiver on Jagrat's PC with a start script and a health check; no CD job.
+- [ ] 8.2a Production receiver: confirm `@temporalio/client` and the Postgres driver work from a Vercel function (ARCHITECTURE §12.9); add the App credentials, `DATABASE_URL` and `TEMPORAL_*` as sensitive Vercel production env vars; set the App's webhook URL to `https://codewarden-theta.vercel.app/webhooks`. Deferred until a hosted deployment (D37).
 - [ ] 8.2b (Optional) Custom domain for the receiver (for example a subdomain of Jagrat's domain); update the App's webhook URL, the README and the docs.
 - [ ] 8.3 Install the App on Jagrat's repos (meetai, ai-saas-platform) and collect reviews and feedback until 2026-12-01 (shortened from a week, D35; the README and blog state the real length and PR count).
 - [ ] 8.4 Final eval on the test split (k = 3) and README results refresh.

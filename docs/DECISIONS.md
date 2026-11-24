@@ -731,3 +731,45 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   tools by design, D6, and forced `tool_choice` is rejected on Opus 5.5).
 - **Why:** Cost, refusal rate and latency are eval metrics; a call that fails validation still
   costs money and must still be counted.
+
+## D37. No API key: a Claude Code CLI backend for evals and the trial, and the worker on Jagrat's PC
+
+- **Date:** 2026-11-24
+- **Decision:** Jagrat can't provide an Anthropic API key. So:
+  - The API backend (`callTriage`, D36) stays the production path, tested with a mocked client
+    and unused until a key exists.
+  - A development-only backend sends the same request through the Claude Code CLI on Jagrat's
+    machine: `claude -p --safe-mode --model <model> --effort <effort> --system-prompt-file
+<SYSTEM_PROMPT> --tools "" --json-schema <wire schema> --output-format json
+--no-session-persistence`, the user content on stdin, from an empty working directory.
+    `--safe-mode` drops CLAUDE.md, memory, skills, plugins, hooks and MCP servers, and
+    `--tools ""` removes every tool, so the model still gets no tools (D6). `--bare` would be
+    closer to the API but only accepts API-key auth. The result's `structured_output` goes
+    through our own zod schema and `applyTriagePolicy`, exactly as for the API. It is enabled
+    only by an explicit env var and is never used in a hosted deployment, so a personal Claude
+    plan never powers a hosted service.
+  - Verified 2026-11-24 with Claude Code 2.1.316 (one probe call on `haiku`, effort low): the
+    JSON result carries `structured_output`, `modelUsage.<model id>` (input, output, cache read
+    and write tokens, and `costUSD` with `costBasis: "list"`), `duration_api_ms` and
+    `duration_ms`; the probe took 2 turns (structured output goes through an internal tool
+    call) and its token counts include the CLI's own overhead. So evals report cost as
+    "API-equivalent at list price via the Claude Code CLI" and latency as `duration_api_ms`,
+    never as codewarden's API cost. Process wall time was about 29 s on Windows against 3.6 s
+    of API time, so eval runs go in parallel. Verify when implementing: that `--model` accepts
+    the full IDs (`claude-opus-5-5` and so on; the alias worked) and how a refusal appears.
+  - Evals (3.5 to 3.9) take `--backend api|claude-cli`; recordings and replay work as before.
+    3.8 (Message Batches) needs an API key and is deferred.
+  - For the trial, the worker runs on Jagrat's PC: Docker Desktop for the scanner sandbox, the
+    compose Postgres and Temporal, the worker, and a local receiver. GitHub App webhooks reach
+    it through a smee.io channel (GitHub's documented relay for local development; verify when
+    setting up). The receiver verifies signatures as on Vercel, so a relayed forgery is still
+    rejected, but anyone holding the channel URL can read the relayed payloads (repository and
+    PR metadata, not code). Reviews happen only while the PC is on. Neon, Temporal Cloud, a
+    cloud host and `VERCEL_TOKEN` aren't needed for v0.1; the Vercel receiver stays live with
+    `/healthz` for a later hosted deployment.
+- **Alternatives:** no eval numbers in v0.1 (the project's main differentiator missing); a cloud
+  host with Temporal Cloud and Neon (sign-ups and cost); Claude Code subagents as the triager
+  (Claude Code's own system prompt and file tools, so dataset labels could leak into answers).
+- **Why:** The evals need a real model, and this is the closest substitute available: the same
+  frozen system prompt, no tools, schema-enforced output and our own validation. The README will
+  say exactly how the numbers were produced.

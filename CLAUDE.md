@@ -156,6 +156,9 @@ Windows (typed linting dominates).
 
 ### Claude API conventions (see DECISIONS D4 to D9)
 
+- Exception (D37): with no API key available, a development-only backend sends the same request
+  through the Claude Code CLI (`claude -p`) on Jagrat's PC for evals and the trial. Never in a
+  hosted deployment; numbers from it are labelled as such.
 - Official SDK only: `import Anthropic from '@anthropic-ai/sdk'`. No raw `fetch` to the API, no
   OpenAI-compatible shims.
 - Model IDs exactly as written, no date suffixes: `claude-opus-5-5` (default triage),
