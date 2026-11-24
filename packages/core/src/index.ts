@@ -60,3 +60,35 @@ export {
   type ScannerTool,
   type SecretInfo,
 } from './finding.js';
+export { describeIssues } from './issues.js';
+export {
+  DEFAULT_MAX_SARIF_RESULTS,
+  readSarif,
+  SARIF_KINDS,
+  SARIF_LEVELS,
+  SarifArtifactLocationSchema,
+  SarifError,
+  SarifLocationSchema,
+  SarifLogSchema,
+  SarifRegionSchema,
+  SarifResultSchema,
+  SarifRuleSchema,
+  SarifRunSchema,
+  type ReadSarifOptions,
+  type SarifReadResult,
+  type SarifRecord,
+  type SarifRecordLocation,
+  type SarifResult,
+  type SarifRule,
+  type SarifRuleInfo,
+  type SarifRunSummary,
+  type SarifSkip,
+} from './sarif.js';
+export {
+  hasUnsafeChars,
+  stripUnsafeChars,
+  toPlainText,
+  toSingleLine,
+  truncate,
+  UNSAFE_CODE_POINT_RANGES,
+} from './text.js';

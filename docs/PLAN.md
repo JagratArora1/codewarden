@@ -33,7 +33,7 @@ gitleaks and OSV-Scanner, and every adapter is unit-tested from fixture SARIF (n
 needed for tests).
 
 - [x] 1.1 Finding model in `core/src/finding.ts`: zod schema and types (ARCHITECTURE §4.1), stable fingerprint, severity mapping table. Tests. (Severity table in `core/src/severity.ts`; D22, D23.)
-- [ ] 1.2 SARIF reader: zod schema for the SARIF 2.1.0 subset we read, typed against `@types/sarif`; malformed results are skipped and counted, never crash the run. Tests with valid and malformed SARIF.
+- [x] 1.2 SARIF reader: zod schema for the SARIF 2.1.0 subset we read, typed against `@types/sarif`; malformed results are skipped and counted, never crash the run. Tests with valid and malformed SARIF. (`core/src/sarif.ts`; D24.)
 - [ ] 1.3 Fixture project and fixture SARIF: a tiny deliberately vulnerable project in `packages/core/src/fixtures/vulnerable-app/` (SQL injection, command injection, a planted fake secret assembled to look real only on disk, a vulnerable dependency pin). Install gitleaks v8.30.1 and OSV-Scanner v2.7.0 with `go install`, and Semgrep 1.184.0 if it runs on Windows (otherwise WSL or Docker, or hand-author the Semgrep SARIF and say so). Commit the real SARIF outputs and the exact commands used.
 - [ ] 1.4 Semgrep adapter: argument builder (`--sarif`, `--metrics=off`, vendored config path; verify flags for 1.184.0) and SARIF → Finding mapping including CWE and OWASP tags. Tests.
 - [ ] 1.5 gitleaks adapter: argument builder (verify `dir` vs `detect` and `--redact` for v8.30.1), mapping to secret findings that keep only a redacted match and a fingerprint. Tests prove the raw fixture secret never appears in a Finding.

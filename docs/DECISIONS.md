@@ -326,3 +326,35 @@ supersedes it.
   than `critical` because a committed secret's impact depends on what it unlocks. They can't be
   dismissed by triage anyway (ARCHITECTURE §4.2), and a `--fail-on high` gate catches them. The
   Semgrep and GHSA rows still need checking against the pinned scanners in tasks 1.4 and 1.6.
+
+## D24. SARIF reader: layered validation, scan-root-relative paths, findings kept over metadata
+
+- **Date:** 2026-11-24
+- **Decision:** `readSarif(text, { root })` in `core/src/sarif.ts`:
+  - Validates in layers: the log envelope, then each run, then each result and each rule on its
+    own. Only text that is not a SARIF 2.1.0 log throws (`SarifError`). A malformed run or result
+    is skipped with a value-free reason (`describeIssues`), and a malformed rule only loses its
+    metadata. The full `SarifLogSchema` is exported for validating codewarden's own SARIF output,
+    and a type test checks the schemas against `@types/sarif`.
+  - Only results of kind `fail` (or no kind) become records. The level is the result's, else the
+    rule's `defaultConfiguration.level`, else `warning`.
+  - Paths are resolved through `uriBaseId` chains (an undeclared base such as `%SRCROOT%` means
+    the scan root), artifact indexes, `file://` URIs and percent-encoding, by our own parser so
+    Windows and Linux agree. Anything outside the root, on a remote host or with a non-file
+    scheme is refused. A Windows root (`C:\...`) compares case-insensitively and treats `\` as a
+    separator; on a POSIX root `\` stays a literal file-name character.
+  - An inconsistent region (end before start, reversed columns on one line) keeps the finding at
+    its start line and drops the columns. A missing region means the whole file (line 1,
+    `wholeFile: true`).
+  - At most 20,000 results are read per log by default; the rest are counted as `truncated`.
+  - Text cleaning moved to `core/src/text.ts`, shared with `finding.ts`. Its unsafe-character
+    table is numeric code point ranges, so no invisible character appears in source, and a repo
+    test rejects any Unicode format character (category Cf) in source and docs outside fixtures.
+- **Alternatives:** validating the whole log with one schema (one bad result would lose every
+  finding); `url.fileURLToPath` (its output depends on the OS running it); dropping results with
+  inconsistent regions.
+- **Why:** Scanner output describes attacker-controlled code, so it gets the same treatment as
+  any untrusted input, but a reviewer that silently drops findings is easy to evade. Every
+  skipped result is counted so a report can say so. The Cf test exists because an editing step
+  once turned `\u` escapes into literal invisible characters in this repo's source; that is
+  exactly the Trojan Source pattern codewarden is meant to catch.

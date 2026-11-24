@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { SeveritySchema, type Severity } from './severity.js';
+import { hasUnsafeChars, toPlainText, toSingleLine } from './text.js';
+import { describeIssues } from './issues.js';
 
 /**
  * The finding model (ARCHITECTURE §4.1): one shape for every scanner result, whichever tool
@@ -39,12 +41,6 @@ export const FINDING_LIMITS = {
 
 /** Versioned domain tag for the fingerprint. Changing the fingerprint inputs means bumping it. */
 export const FINGERPRINT_SCHEME = 'codewarden-finding/v1';
-
-// C0 controls except tab and newline, DEL, C1 controls (ESC starts terminal escape sequences),
-// and the Unicode bidirectional controls behind "Trojan Source" (CVE-2021-42574).
-// eslint-disable-next-line no-control-regex -- matching control characters is the point
-const UNSAFE_TEXT_CHARS = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F؜‎‏‪-‮⁦-⁩]/gu;
-const hasUnsafeChars = (text: string): boolean => text.search(UNSAFE_TEXT_CHARS) !== -1;
 
 /** One line of text: no control characters, tabs or newlines, no surrounding whitespace. */
 function singleLine(max: number) {
@@ -258,28 +254,6 @@ function normaliseOwaspTags(tags: readonly string[]): string[] {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Text
-
-/** Cut to at most `max` UTF-16 code units (what zod's `.max` counts), never inside a surrogate pair. */
-function truncate(text: string, max: number): string {
-  if (text.length <= max) return text;
-  let cut = text.slice(0, max - 1);
-  if (/[\uD800-\uDBFF]$/u.test(cut)) cut = cut.slice(0, -1);
-  return `${cut}…`;
-}
-
-/** Strip control characters (so ESC can't drive a terminal), collapse whitespace, cap length. */
-function cleanTitle(text: string): string {
-  const flat = text.replace(UNSAFE_TEXT_CHARS, '').replace(/\s+/gu, ' ').trim();
-  return truncate(flat, FINDING_LIMITS.titleLength).trim();
-}
-
-function cleanMessage(text: string): string {
-  const unixLines = text.replace(/\r\n?/gu, '\n');
-  return truncate(unixLines.replace(UNSAFE_TEXT_CHARS, '').trim(), FINDING_LIMITS.messageLength);
-}
-
-// ---------------------------------------------------------------------------------------------
 // Builder
 
 interface FindingDraftFields {
@@ -336,8 +310,10 @@ function normaliseDraft(draft: FindingDraft): unknown {
     id: PLACEHOLDER_ID,
     tool: draft.tool,
     ruleId: draft.ruleId,
-    title: cleanTitle(draft.title) || cleanTitle(draft.ruleId),
-    message: cleanMessage(draft.message),
+    title:
+      toSingleLine(draft.title, FINDING_LIMITS.titleLength) ||
+      toSingleLine(draft.ruleId, FINDING_LIMITS.titleLength),
+    message: toPlainText(draft.message, FINDING_LIMITS.messageLength),
     scannerSeverity: draft.scannerSeverity,
     location: draft.location,
     cwe: normaliseCweTags(draft.cwe ?? []),
@@ -383,12 +359,6 @@ function fingerprintContent(finding: Finding, snippet: string | undefined): stri
   }
 }
 
-function formatIssues(error: z.ZodError): string[] {
-  return error.issues.map(
-    (issue) => `${issue.path.map(String).join('.') || '(root)'}: ${issue.message}`,
-  );
-}
-
 interface ValidEntry {
   readonly index: number;
   readonly finding: Finding;
@@ -431,7 +401,7 @@ export function buildFindings(drafts: readonly FindingDraft[]): BuildFindingsRes
   drafts.forEach((draft, index) => {
     const parsed = FindingSchema.safeParse(normaliseDraft(draft));
     if (!parsed.success) {
-      rejected.push({ index, issues: formatIssues(parsed.error) });
+      rejected.push({ index, issues: describeIssues(parsed.error) });
       return;
     }
     const finding = parsed.data;
