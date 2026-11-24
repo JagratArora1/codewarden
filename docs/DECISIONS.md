@@ -824,7 +824,7 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
 - **Why:** Cost per PR is a published metric (CLAUDE.md), so the rates must be traceable to a
   dated source, and the guard must never let a review run past its cap by more than one call.
 
-## D-M3-1. Eval dataset files: pinned sources, scanner captures and labelled cases kept apart
+## D40. Eval dataset files: pinned sources, scanner captures and labelled cases kept apart
 
 - **Date:** 2026-11-24
 - **Decision:** `evals/src/dataset.ts`, `load-dataset.ts`, `dataset-stats.ts` (task 3.1):

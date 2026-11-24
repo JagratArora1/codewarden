@@ -113,7 +113,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 
 **Goal:** reproducible measurement of triage quality, cost and latency, with a baseline in the README.
 
-- [x] 3.1 Eval case schema (ARCHITECTURE §4.4), loader and `npm run eval:validate`. (`evals/src/dataset.ts`, `load-dataset.ts`, `dataset-stats.ts`; D-M3-1.)
+- [x] 3.1 Eval case schema (ARCHITECTURE §4.4), loader and `npm run eval:validate`. (`evals/src/dataset.ts`, `load-dataset.ts`, `dataset-stats.ts`; D40.)
 - [ ] 3.2 Source pinning: `evals/dataset/sources.json` with OWASP Juice Shop and OWASP NodeGoat commit SHAs; a script that shallow-fetches them into `.codewarden/eval-sources/` (gitignored).
 - [ ] 3.3a Run the scanners on Juice Shop and label findings (TP/FP, expected severity, notes, labeller). Record the method in the dataset README section of ARCHITECTURE. v0.1 (D38): scan and write an unlabelled candidate file; Jagrat labels when convenient; Claude doesn't label.
 - [ ] 3.3b Same for NodeGoat. Target across both: at least 150 labelled findings, both classes at 30% or more; assign a fixed `test` split. Labelling deferred past v0.1 (D38).

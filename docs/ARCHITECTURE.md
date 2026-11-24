@@ -201,7 +201,7 @@ type EvalCase = {
 };
 ```
 
-As built in task 3.1 (D-M3-1): on disk, `evals/dataset/` holds `sources.json`, `captures/<id>.json`
+As built in task 3.1 (D40): on disk, `evals/dataset/` holds `sources.json`, `captures/<id>.json`
 (scanner findings per scan root) and `cases/*.json` (labels keyed by capture and finding ID),
 joined by `loadDataset`. Labels may also carry `review` (only `claude-draft` labels do);
 unreviewed drafts never feed published numbers. Unlabelled findings are allowed and ignored.
