@@ -26,6 +26,15 @@ export interface DiffFile {
   readonly binary: boolean;
   /** Added (or modified) lines of the new version, merged into sorted ranges. */
   readonly addedLines: readonly LineRange[];
+  /** Each hunk's line ranges, as its `@@ -oldStart,oldLines +newStart,newLines @@` header says. */
+  readonly hunks: readonly Hunk[];
+}
+
+export interface Hunk {
+  readonly oldStart: number;
+  readonly oldLines: number;
+  readonly newStart: number;
+  readonly newLines: number;
 }
 
 export interface ParsedDiff {
@@ -130,6 +139,7 @@ interface FileBuilder {
   binary: boolean;
   sawHunk: boolean;
   lines: number[];
+  hunks: Hunk[];
 }
 
 const newBuilder = (gitPaths?: [string, string]): FileBuilder => ({
@@ -146,6 +156,7 @@ const newBuilder = (gitPaths?: [string, string]): FileBuilder => ({
   binary: false,
   sawHunk: false,
   lines: [],
+  hunks: [],
 });
 
 /** Strip git's `a/` and `b/` prefixes (like `patch -p1`) when both sides use them. */
@@ -200,6 +211,7 @@ function finish(builder: FileBuilder, index: number, problems: string[]): DiffFi
     status,
     binary: builder.binary,
     addedLines: deleted ? [] : mergeLines(builder.lines),
+    hunks: builder.hunks,
   };
 }
 
@@ -256,6 +268,12 @@ export function parseUnifiedDiff(text: string): ParsedDiff {
       let oldLeft = hunk[2] === undefined ? 1 : Number(hunk[2]);
       let newLeft = hunk[4] === undefined ? 1 : Number(hunk[4]);
       let newLine = Number(hunk[3]);
+      current.hunks.push({
+        oldStart: Number(hunk[1]),
+        oldLines: oldLeft,
+        newStart: newLine,
+        newLines: newLeft,
+      });
       i += 1;
       while (i < lines.length && (oldLeft > 0 || newLeft > 0)) {
         const body = lines[i] ?? '';

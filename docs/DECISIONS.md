@@ -603,3 +603,32 @@ gitleaks.toml` only extends the built-in rules.
 - **Why:** M1's acceptance (all three tools via the CLI, valid SARIF, no planted secret in any
   output) was demonstrated on 2026-11-24 with Semgrep 1.184.0, gitleaks 8.30.1 and OSV-Scanner
   2.7.0: 9 findings from three tools, `SarifLogSchema` valid, token absent.
+
+## D33. Triage verdict: a lenient wire schema, then a deterministic policy
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/triage/verdict.ts`:
+  - `TriageVerdictWireSchema` (sent through `zodOutputFormat`) carries structure and enums only:
+    strict objects, every key required, optional parts as `nullable` (`attackScenario`, `fix`).
+    Length limits are not in it. Per the Claude API reference (claude-api skill, read
+    2026-11-24), structured outputs don't enforce `minLength`/`maxLength` or numeric bounds; the
+    SDK strips them and validates client-side, so a slightly long answer would fail
+    `messages.parse` and waste a paid response. A test inspects the JSON Schema the SDK
+    generates (strict, all required, no length keywords).
+  - `applyTriagePolicy(finding, verdict)` runs after validation, in code: text is redacted,
+    stripped of control characters and truncated (reasoning 1,200, attack scenario 600, fix
+    summary 300 characters); a fix is kept only if its patch parses as a single-file
+    modification of the finding's own file with every hunk within ±20 lines of the finding
+    (patches over 10,000 characters are dropped, never truncated); a fix on a false positive is
+    dropped; secret and scanner-critical findings can't be dismissed: a false positive stays
+    shown (`dismissalOverridden`) and their severity can't fall below the scanner's. False
+    positives otherwise go to the collapsed section, never deleted. Every action leaves a
+    value-free policy note.
+  - `DiffFile` now records each hunk's ranges (`hunks`), which the patch-window check needs
+    (a deletion-only hunk has no added lines) and PR comment placement will use (M4).
+- **Alternatives:** length limits in the wire schema (failed parses over a few characters);
+  rejecting over-long verdicts; letting the model lower a secret's severity (a quiet dismissal
+  under any `--fail-on` threshold).
+- **Why:** The schema is the contract the API can enforce; everything else that protects users
+  (no out-of-scope patches, no dismissed secrets) is code, so a prompt injection can't talk its
+  way past it (D6).

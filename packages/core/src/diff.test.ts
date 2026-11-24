@@ -33,6 +33,10 @@ describe('parseUnifiedDiff on real git output', () => {
         { start: 5, end: 5 },
         { start: 26, end: 27 },
       ],
+      hunks: [
+        { oldStart: 2, oldLines: 7, newStart: 2, newLines: 7 },
+        { oldStart: 23, oldLines: 6, newStart: 23, newLines: 8 },
+      ],
     });
   });
 
@@ -142,6 +146,7 @@ describe('parseUnifiedDiff on other formats', () => {
         status: 'modified',
         binary: false,
         addedLines: [{ start: 2, end: 2 }],
+        hunks: [{ oldStart: 1, oldLines: 0, newStart: 2, newLines: 1 }],
       },
     ]);
   });

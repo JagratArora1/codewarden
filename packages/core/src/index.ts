@@ -168,6 +168,7 @@ export {
   parseUnifiedDiff,
   type DiffFile,
   type DiffFileStatus,
+  type Hunk,
   type LineRange,
   type ParsedDiff,
 } from './diff.js';
@@ -179,3 +180,19 @@ export {
   type ScanOptions,
   type ScanReport,
 } from './pipeline.js';
+export {
+  applyTriagePolicy,
+  CONFIDENCE_LEVELS,
+  EXPLOITABILITY,
+  isUndismissable,
+  patchProblem,
+  TriageVerdictWireSchema,
+  VERDICT_LIMITS,
+  VERDICTS,
+  type Confidence,
+  type Exploitability,
+  type TriageOutcome,
+  type TriageVerdict,
+  type TriageVerdictWire,
+  type VerdictKind,
+} from './triage/verdict.js';

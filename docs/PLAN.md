@@ -62,7 +62,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 
 **Goal:** every finding gets a schema-valid verdict, with cost, cache use and latency recorded.
 
-- [ ] 2.1 Triage schema (ARCHITECTURE §4.2) and the post-validation policy (patch scope, undismissable findings). Tests.
+- [x] 2.1 Triage schema (ARCHITECTURE §4.2) and the post-validation policy (patch scope, undismissable findings). Tests. (`core/src/triage/verdict.ts`; D33.)
 - [ ] 2.2 Prompt builder: frozen system prompt (role, rubric, severity definitions, injection policy, worked examples; at least 512 tokens so it caches on Opus 5.5), untrusted-data envelopes, code window extraction, `PROMPT_VERSION` hash. Tests: byte-stability and envelope escaping.
 - [ ] 2.3 Anthropic client wrapper: `client.messages.parse` with `zodOutputFormat`, explicit `output_config.effort`, `max_tokens`, two `cache_control` breakpoints, refusal handling, `fallbacks: "default"` (verify the SDK 1.6.0 call path), typed error mapping (`Anthropic.RateLimitError` etc.). Tests with a mocked client; no network.
 - [ ] 2.4 Pricing and cost tracker: dated per-model rate table (re-check live pricing), usage → USD including cache reads and writes, batch discount, Haiku 5.5 long-prompt tier, attribution to the served model. Per-PR budget guard. Tests.

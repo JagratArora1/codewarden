@@ -158,6 +158,11 @@ Policy applied after validation (code, not prompt):
   on them is shown as "Claude thinks this may be a false positive" but the finding stays visible.
 - `false_positive` findings are listed in a collapsed section of the check run, never deleted.
 
+As built in task 2.1 (D33): the schema sent to the API has no length limits (structured outputs
+don't enforce them; the SDK would fail the parse client-side), so the policy truncates text
+instead; `fix` and `attackScenario` are nullable on the wire; and the severity of an
+undismissable finding can't be lowered below the scanner's.
+
 ### 4.3 Postgres (Drizzle, M4)
 
 | Table           | Key columns                                                                                                                                                                                                                                            |
@@ -428,7 +433,9 @@ Validation errors list variable names, never values.
    Python virtual environment (docs/SETUP.md), with two dependency adjustments for Python 3.15.
    Gitleaks and OSV-Scanner build with Go locally.
 4. **Structured outputs + fallbacks.** Confirm that `messages.parse` (or the beta equivalent)
-   accepts `fallbacks` in SDK 1.6.0, and which JSON Schema constraints are enforced server-side.
+   accepts `fallbacks` in SDK 1.6.0 (task 2.3). Answered for constraints: types, enums, required
+   keys and `additionalProperties: false` are enforced; string and numeric bounds are not (the
+   SDK strips them and checks client-side), per the Claude API reference (D33).
 5. **Cheaper models on security content.** Haiku 5.5 and Sonnet 5.5 refusal rates and recall on
    this task are unknown until measured.
 6. **Per-finding vs per-PR prompts.** Decide by eval (F1 and cost).
