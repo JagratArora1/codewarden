@@ -45,6 +45,37 @@ The settings page also shows a "Client ID" and offers "Client secrets". codeward
 App tokens with the App ID and never signs users in (OAuth), so it needs neither. Don't generate
 a client secret.
 
+## Quick path: `npm run setup:app`
+
+This command does steps 0 to 5 for you through GitHub's App manifest flow ("Registering a GitHub
+App from a manifest"). Run it from the repo root, with your browser signed in to GitHub:
+
+```bash
+npm run setup:app            # or, if the name is taken: npm run setup:app -- --name codewarden-review
+```
+
+1. It creates a smee.io channel (or reuses `CODEWARDEN_WEBHOOK_PROXY_URL` from `.env`) and opens
+   a local page at `http://127.0.0.1:<port>/`.
+2. Click **Continue to GitHub**. GitHub shows the registration form filled in with the settings
+   from step 2: name, homepage, the webhook URL, the four permissions, the two events, and the
+   App private to your account. Check them against step 2 below.
+3. Click **Create GitHub App**. GitHub sends you back to the local page. The script exchanges
+   GitHub's one-time code (valid for an hour) for the App ID, the private key and a webhook
+   secret GitHub generated, and writes them, with the channel URL, into `.env` (created from
+   `.env.example` if missing). It prints no secret, so it can run inside a Claude Code session.
+4. Copy the four values from `.env` into your password manager. GitHub also creates a client
+   secret, which codewarden never stores.
+
+The script refuses to run if `.env` already holds App credentials, and gives up after 15
+minutes. **Verify when running** two things the docs don't state:
+
+- GitHub accepts the `http://127.0.0.1` redirect.
+- How long the generated webhook secret is. codewarden needs 32 characters or more. If GitHub's
+  is shorter, the script writes its own to `.env` and tells you to paste it into the App's
+  **Webhook secret** setting.
+
+Then continue with step 6. Steps 0 to 5 below are the manual route.
+
 ## Step 0: prepare `.env`, the webhook secret and the smee.io channel
 
 1. If the repo has no `.env` yet, create it from the example (from the repo root, in Git Bash):

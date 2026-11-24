@@ -28,7 +28,7 @@ The track leftovers, coding only: M4 4.3 to 4.5 (worktree `../codewarden-tracks/
 ## Jagrat must do (the deadline depends on these)
 
 - **Done (11-24):** Docker Desktop terms accepted; the compose Postgres and Temporal run locally.
-- **11-25:** register the GitHub App from the 4.1 guide (webhook URL: a smee.io channel, D37).
+- **11-25:** register the GitHub App: `npm run setup:app`, then click **Create GitHub App** (D48; manual route in `docs/GITHUB_APP.md`).
 - **11-28 to 12-01:** install the App on meetai and ai-saas-platform; keep the PC on with Docker running; open real PRs.
 - **12-01:** record the demo video.
 - **Whenever convenient (not blocking v0.1):** label the eval candidates (D38).

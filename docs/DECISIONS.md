@@ -1021,3 +1021,28 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   the workflow.
 - **Open:** audit writes for forged requests could be used to flood the audit log. Add a
   per-source cap with the rate limits in 4.8.
+
+## D48. Register the GitHub App through the manifest flow
+
+- **Date:** 2026-11-24
+- **Decision:** `npm run setup:app` (`apps/github-app/src/setup-app.ts`, `register-app.ts`)
+  registers the App through GitHub's App manifest flow:
+  - It creates a smee.io channel, or reuses the one already in `.env`.
+  - It serves a local page on `127.0.0.1` whose form posts a manifest to
+    `github.com/settings/apps/new`. The manifest holds exactly the permissions and events from
+    the guide, `public: false`, no OAuth, and a 64-hex `state`.
+  - After the owner clicks **Create GitHub App**, it checks the returned `state` in constant
+    time and exchanges the code with `POST /app-manifests/{code}/conversions`. The response is
+    validated with zod, and the client secret is dropped.
+  - It writes `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` (one line with `\n` escapes),
+    `GITHUB_WEBHOOK_SECRET` and `CODEWARDEN_WEBHOOK_PROXY_URL` into `.env` and prints none of
+    them.
+  - It refuses if App credentials are already set, and stops after 15 minutes.
+  - If GitHub's generated webhook secret is missing or shorter than the receiver's 32-character
+    minimum, it writes its own and tells the owner to set it in the App settings.
+- **Why:** Registration was the owner's longest manual step: about 20 minutes and four secrets
+  to copy by hand. GitHub has no API that registers an App without the owner confirming in a
+  browser, so one click on GitHub is the minimum. Secrets never pass through a terminal or a
+  chat. The manual steps stay in the guide as the fallback.
+- **Verify when running:** that GitHub accepts the loopback `redirect_url` and how long its
+  generated webhook secret is. GitHub's manifest docs state neither (checked 2026-11-24).

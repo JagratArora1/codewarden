@@ -31,6 +31,7 @@
     "dev:cli": "tsx --conditions=codewarden-source packages/cli/src/bin.ts",
     "dev:receiver": "tsx --conditions=codewarden-source --env-file=.env apps/github-app/src/local.ts",
     "dev:webhooks": "tsx --conditions=codewarden-source --env-file=.env apps/github-app/src/forward-webhooks.ts",
+    "setup:app": "tsx --conditions=codewarden-source apps/github-app/src/setup-app.ts",
     "fixtures:plant": "tsx packages/core/src/test-support/plant-fixture-secret.ts",
     "fixtures:capture": "tsx packages/core/src/test-support/capture-scanner-output.ts",
     "eval:validate": "tsx --conditions=codewarden-source evals/src/validate.ts"

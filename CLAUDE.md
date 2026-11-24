@@ -73,6 +73,7 @@ Run everything from the repo root.
 | Run the built CLI                              | `node packages/cli/dist/bin.js scan <path>`                                      |
 | Local webhook receiver (reads `.env`)          | `npm run dev:receiver`                                                           |
 | Relay App webhooks from smee.io (reads `.env`) | `npm run dev:webhooks` (setup: [docs/GITHUB_APP.md](docs/GITHUB_APP.md))         |
+| Register the GitHub App in one click (`.env`)  | `npm run setup:app` (manifest flow; prints no secret)                            |
 | Local services (needs Docker)                  | `docker compose up -d postgres temporal`                                         |
 | Temporal without Docker                        | `temporal server start-dev` (Temporal CLI)                                       |
 | Build the scanner image (needs Docker)         | `docker compose --profile build build scanners`                                  |
