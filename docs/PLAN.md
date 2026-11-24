@@ -26,7 +26,7 @@ Before installing any dependency listed under "Dependencies to install", apply t
 
 ---
 
-## M1: Scanner adapters, SARIF, finding model, CLI `scan`
+## M1: Scanner adapters, SARIF, finding model, CLI `scan` ✅
 
 **Goal:** `codewarden scan <path|diff> --no-triage` prints normalised findings from Semgrep,
 gitleaks and OSV-Scanner, and every adapter is unit-tested from fixture SARIF (no scanner install
@@ -41,13 +41,18 @@ needed for tests).
 - [x] 1.7 `ScannerRunner` interface and the local-exec runner: `execFile` without a shell, timeout, output byte cap, minimal environment. Tests using a fake scanner script. (`core/src/scanners/runner.ts`, `local-runner.ts`; D29.)
 - [x] 1.8 Unified diff parser (DECISIONS D16): changed files and added-line ranges; renames, deletions, binary files, CRLF, `\ No newline at end of file`. `inDiff` filtering. Tests. (`core/src/diff.ts`; D30.)
 - [x] 1.9 Secret redaction module (ARCHITECTURE §8.4): gitleaks matches plus generic detectors; idempotent. Tests with runtime-assembled fake secrets. (`core/src/redaction.ts`; D31.)
-- [ ] 1.10 CLI `scan`: wire runner, adapters, diff filter and redaction; `--format text|json|sarif`; `--fail-on <severity>`; exit codes 0 (clean), 1 (findings at or above threshold), 2 (error). End-to-end test with fake scanners.
+- [x] 1.10 CLI `scan`: wire runner, adapters, diff filter and redaction; `--format text|json|sarif`; `--fail-on <severity>`; exit codes 0 (clean), 1 (findings at or above threshold), 2 (error). End-to-end test with fake scanners. (`core/src/pipeline.ts`, `packages/cli/src/scan.ts`; D32.)
 
 **Acceptance**
 
 - `npm run check` green; each adapter has fixture-SARIF tests.
 - With the scanners installed, `npm run dev:cli -- scan packages/core/src/fixtures/vulnerable-app --no-triage` lists findings from all three tools, and `--format sarif` output validates against the SARIF zod schema.
 - A test proves the planted secret appears in no output format.
+
+Demonstrated 2026-11-24 ✅: `npm run check` green (386 tests); with Semgrep 1.184.0, gitleaks 8.30.1 and
+OSV-Scanner 2.7.0, `scan packages/core/src/fixtures/vulnerable-app --no-triage` listed 9 findings
+from all three tools, `--format sarif` validated against `SarifLogSchema`, and the planted token
+appeared in no output (`packages/cli/src/scan.test.ts` proves it for every format).
 
 **Dependencies to install:** none expected (Node built-ins cover process execution and hashing).
 

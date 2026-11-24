@@ -1,25 +1,26 @@
 # Status
 
-**Current milestone:** M1 (scanner adapters, SARIF, finding model, CLI `scan`). M0 is complete; M1 tasks 1.1 to 1.9 are done.
+**Current milestone:** M2 (Claude triage with structured output, prompt caching and cost tracking). M0 and M1 are complete.
 
 **Live:** https://codewarden-theta.vercel.app (Vercel project `codewarden`): the webhook receiver, health check only; webhooks answer 503 until the App exists.
 
-## Last session (2026-11-24): tasks 1.1 to 1.9
+## Last session (2026-11-24): all of M1 (tasks 1.1 to 1.10)
 
-- 1.1 to 1.3: the finding model and fingerprints (`finding.ts`, D22), the severity table (`severity.ts`, D23), the SARIF reader (`sarif.ts`, D24), and the fixture app with codewarden's own Semgrep rules and real captured scanner output (`fixtures/`, `npm run fixtures:plant` and `fixtures:capture`, D25).
-- 1.4 to 1.6: the Semgrep (`--no-rewrite-rule-ids`, `--disable-nosem`), gitleaks (explicit config, `--ignore-gitleaks-allow`, raw values only in a non-serialisable `secretValues`) and OSV-Scanner (JSON, explicit empty config, `--allow-no-lockfiles`, no call analysis) adapters in `core/src/scanners/` (D26 to D28).
-- 1.7 `core/src/scanners/runner.ts` (`ScannerRunner`, `ScannerRunError`) and `local-runner.ts` (no shell, allow-listed env, timeout, output cap, process-tree kill, `version()`); an opt-in test runs the real Semgrep and gitleaks and matches the captured finding IDs (D29).
-- 1.8 `core/src/diff.ts`: `parseUnifiedDiff` (count-driven hunks, quoted paths, renames, binary, CRLF) and `isInDiff`/`markInDiff`, tested on real `git diff` output (D30).
-- 1.9 `core/src/redaction.ts`: `redactText`/`createRedactor` (known gitleaks values, then PEM, AWS, GitHub, Anthropic, JWT, connection-string and secret-assignment detectors; idempotent, linear-time); `buildFindings` now redacts titles, messages and snippets (D31).
-- Semgrep 1.184.0 runs natively on Windows from `.codewarden/venvs/semgrep` (SETUP.md). gitleaks 8.30.1 is in `~/.local/bin`, OSV-Scanner 2.7.0 in `~/go/bin`. ESLint now ignores `.codewarden/`.
+- Finding model with line-independent IDs (`core/src/finding.ts`, D22), severity table (D23), SARIF reader (D24), fixture app with codewarden's own Semgrep rules and real captured output from all three scanners (D25).
+- Adapters in `core/src/scanners/`: Semgrep (D26), gitleaks (D27), OSV-Scanner JSON (D28). Each ignores in-repo suppressions and configs by default; verified that a repo `.gitleaks.toml`, `.gitleaksignore` or `osv-scanner.toml` can otherwise hide findings.
+- `ScannerRunner` and the local runner (allow-listed env, no shell, timeout, output cap; D29), diff parser and `inDiff` (D30), redaction (D31), the shared `scanDirectory` pipeline and the CLI `scan` (formats, `--fail-on`, exit codes 0/1/2; D32).
+- M1 acceptance demonstrated with the real scanners (PLAN.md M1). README documents the CLI.
+- Semgrep 1.184.0 runs natively on Windows from `.codewarden/venvs/semgrep` (SETUP.md); gitleaks 8.30.1 in `~/.local/bin`, OSV-Scanner 2.7.0 in `~/go/bin`.
 
 ## Next task
 
-PLAN.md task **1.10**: CLI `scan`: wire the local runner, the three adapters, the diff filter and redaction (gitleaks `secretValues` into the redactor); `--format text|json|sarif` (SARIF must validate against `SarifLogSchema`); `--fail-on <severity>`; exit codes 0/1/2; an end-to-end test with fake scanners; escape paths and text in the terminal output.
+PLAN.md task **2.1**: the triage verdict schema (ARCHITECTURE §4.2) and the post-validation policy (patch must parse, touch only the finding's file and stay within ±20 lines; secret and scanner-critical findings can't be dismissed). Reuse `parseUnifiedDiff` for the patch check. Load the claude-api skill before M2's SDK work (2.3): structured output via `messages.parse` + `zodOutputFormat`, explicit `output_config.effort`, no sampling parameters.
 
 ## Open issues and blockers
 
-- Task 4.6 should report only dependency findings absent from a base-commit scan (D30). Task 4.5 (checkout) must delete `.semgrepignore` and `.gitleaksignore` files before PR scans (D26, D27). Renderers (1.10, 2.7) must escape `location.path` (D22). The code-window reader (M2) must re-check that paths stay inside the root after resolving symlinks.
+- Task 4.5 (checkout) must delete `.semgrepignore` and `.gitleaksignore` before PR scans (D26, D27). Task 4.6 should report only dependency findings absent from a base-commit scan (D30).
+- Renderers for PR comments (2.7, 4.7) must escape paths and text as the CLI does. The code-window reader (M2) must re-check that paths stay inside the root after resolving symlinks, and should redact with `redactText` plus the scan's gitleaks values.
+- OSV-Scanner runs online (sends package names and versions to the OSV API); the sandbox needs its offline database (task 6.1, ARCHITECTURE §12.2).
 - GitHub's dependency graph may flag the fixture's `lodash@4.17.20` lockfile if Dependabot alerts are enabled; it is deliberate test data.
 - `minimatch` is overridden to 11.0.5 for GHSA-g3hv-75wg-m249 (D15). Remove the override when eslint >= 10.15.0 and typescript-eslint >= 8.73.0 pass the 14-day rule.
 - Semgrep registry rule licensing for a hosted service is undecided (ARCHITECTURE §12.1); codewarden's own rules avoid it for now.
@@ -29,10 +30,11 @@ PLAN.md task **1.10**: CLI `scan`: wire the local runner, the three adapters, th
 ## Jagrat must do
 
 - **Vercel token:** create one at vercel.com/account/tokens (scope: Jagrat Arora's projects) and add it as the `VERCEL_TOKEN` repo secret.
-- **Anthropic API key** (from task 2.9; set a spend limit in the Console). **GitHub App registration** (task 4.1).
+- **Anthropic API key** (needed for task 2.9; set a spend limit in the Console). **GitHub App registration** (task 4.1).
 - **Temporal** (Cloud, or `temporal server start-dev`) and **Postgres** (a Neon project or branch) for M4.
 - **Docker Desktop** 4.98.0 is installed; open it once and accept its terms (M6 sandbox tests).
 
 ## Last verified commands (2026-11-24, Windows 11, Node 24.22.1, npm 12.2.1)
 
-- `npm ci`, then `npm run check`: pass locally. `npm run fixtures:capture` with the three scanner paths set: writes the committed outputs.
+- `npm ci`, then `npm run check`: pass (386 tests, 2 opt-in skipped). CI green through task 1.9.
+- With `CODEWARDEN_{SEMGREP,GITLEAKS,OSV_SCANNER}_BIN` set: `npm run fixtures:plant`, then `npm run dev:cli -- scan packages/core/src/fixtures/vulnerable-app --no-triage` (9 findings, exit 1, about 70 s on Windows).

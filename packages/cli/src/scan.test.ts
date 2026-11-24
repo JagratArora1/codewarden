@@ -1,0 +1,248 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  createLocalRunner,
+  FindingSchema,
+  readSarif,
+  SarifLogSchema,
+  type ScannerBinary,
+  type ScannerTool,
+} from '@codewarden/core';
+import { createScanHandler } from './scan.js';
+import type { ScanOptions } from './options.js';
+// Test-only helpers from core's sources (not part of its public API).
+import { fixtureSecret, withFixtureSecret } from '../../core/src/test-support/fixture-secret.js';
+
+// End-to-end: the real scan handler, local runner, adapters and renderers, with fake scanner
+// processes that replay the real output captured from core's fixture app.
+const CORE_FIXTURES = new URL('../../core/src/fixtures/', import.meta.url);
+const FAKE = fileURLToPath(new URL('fake-scanner/fake-scanner.mjs', CORE_FIXTURES));
+const capture = (file: string): string =>
+  readFileSync(new URL(`scanner-output/${file}`, CORE_FIXTURES), 'utf8');
+const VERSIONS: Record<ScannerTool, string> = {
+  semgrep: '1.184.0',
+  gitleaks: '8.30.1',
+  'osv-scanner': '2.7.0',
+};
+
+let root: string;
+let replays: string;
+
+beforeAll(() => {
+  root = mkdtempSync(join(tmpdir(), 'codewarden-cli-root-'));
+  replays = mkdtempSync(join(tmpdir(), 'codewarden-cli-replays-'));
+  mkdirSync(join(root, 'src'));
+  const backslash = String.fromCharCode(92);
+  // Semgrep ran on Windows: make its relative paths portable for this test.
+  const semgrep = capture('semgrep.sarif').replaceAll(
+    `src${backslash}${backslash}server.js`,
+    'src/server.js',
+  );
+  // OSV-Scanner reports absolute lockfile paths: point them at this test's root.
+  const osv = capture('osv-scanner.json').replaceAll(
+    'C:/scan-root',
+    root.replaceAll(backslash, '/'),
+  );
+  writeFileSync(join(replays, 'semgrep.sarif'), semgrep);
+  writeFileSync(join(replays, 'gitleaks.sarif'), withFixtureSecret(capture('gitleaks.sarif')));
+  writeFileSync(join(replays, 'osv-scanner.json'), osv);
+});
+
+afterAll(() => {
+  rmSync(root, { recursive: true, force: true });
+  rmSync(replays, { recursive: true, force: true });
+});
+
+const replay = (tool: ScannerTool, file: string, ...flags: string[]): ScannerBinary => ({
+  command: process.execPath,
+  prefixArgs: [
+    FAKE,
+    '--fake-mode=file',
+    `--fake-file=${join(replays, file)}`,
+    `--fake-version=${VERSIONS[tool]}`,
+    ...flags,
+  ],
+});
+
+function run(
+  target: string,
+  options: Partial<ScanOptions> = {},
+  overrides: Partial<Record<ScannerTool, ScannerBinary>> = {},
+  env = {},
+) {
+  const out: string[] = [];
+  const err: string[] = [];
+  const handler = createScanHandler({
+    env,
+    cwd: root,
+    createRunner: () =>
+      createLocalRunner({
+        binaries: {
+          semgrep: replay('semgrep', 'semgrep.sarif'),
+          gitleaks: replay('gitleaks', 'gitleaks.sarif'),
+          // OSV-Scanner exits 1 when it finds vulnerabilities.
+          'osv-scanner': replay('osv-scanner', 'osv-scanner.json', '--fake-exit=1'),
+          ...overrides,
+        },
+      }),
+    writeOut: (text) => out.push(text),
+    writeErr: (text) => err.push(text),
+  });
+  const full: ScanOptions = {
+    format: 'text',
+    triage: false,
+    failOn: 'high',
+    scanners: ['semgrep', 'gitleaks', 'osv-scanner'],
+    honourSuppressions: false,
+    ...options,
+  };
+  return handler(target, full).then((code) => ({ code, out: out.join(''), err: err.join('') }));
+}
+
+describe('codewarden scan <directory>', () => {
+  it('prints every finding, most severe first, and exits 1 for findings at --fail-on high', async () => {
+    const { code, out, err } = await run('.');
+    expect(code).toBe(1);
+    expect(err).toBe('');
+    expect(out).toContain(
+      'HIGH     src/server.js:20:14  Request input reaches the text of a SQL query',
+    );
+    expect(out).toContain('HIGH     config/credentials.local.js:4  ');
+    expect(out).toContain('lodash@4.17.20 (fixed in 4.17.21)');
+    expect(out).toContain('9 findings: 6 high, 2 medium, 1 low.');
+    expect(out).toContain(
+      'Scanners: semgrep 1.184.0 (4 found), gitleaks 8.30.1 (1 found), osv-scanner 2.7.0 (4 found).',
+    );
+    expect(out.indexOf('HIGH')).toBeLessThan(out.indexOf('MEDIUM'));
+  });
+
+  it('exits 0 when nothing reaches the threshold, or with --fail-on never', async () => {
+    expect((await run('.', { failOn: 'critical' })).code).toBe(0);
+    expect((await run('.', { failOn: 'never' })).code).toBe(0);
+    expect((await run('.', { failOn: 'low' })).code).toBe(1);
+  });
+
+  it('says that triage is not available yet when it was asked for', async () => {
+    expect((await run('.', { triage: true })).err).toMatch(
+      /triage is not available yet \(milestone M2\)/u,
+    );
+  });
+
+  it('writes JSON with schema-valid findings and scanner summaries', async () => {
+    const { code, out } = await run('.', { format: 'json' });
+    expect(code).toBe(1);
+    const document = JSON.parse(out) as {
+      complete: boolean;
+      findings: unknown[];
+      scanners: { tool: string; version: string }[];
+      summary: { total: number };
+    };
+    expect(document.complete).toBe(true);
+    expect(document.summary.total).toBe(9);
+    for (const finding of document.findings) FindingSchema.parse(finding);
+    expect(document.scanners.map((s) => `${s.tool} ${s.version}`)).toEqual([
+      'semgrep 1.184.0',
+      'gitleaks 8.30.1',
+      'osv-scanner 2.7.0',
+    ]);
+  });
+
+  it('writes SARIF that validates against the SARIF schema and reads back', async () => {
+    const { out } = await run('.', { format: 'sarif' });
+    const parsed = SarifLogSchema.safeParse(JSON.parse(out));
+    expect(parsed.success).toBe(true);
+    const back = readSarif(out, { root });
+    expect(back.skipped).toEqual([]);
+    expect(back.records).toHaveLength(9);
+    expect(back.records.map((r) => r.location.path)).toContain('src/server.js');
+  });
+
+  it('never prints the planted secret, in any format or on stderr', async () => {
+    for (const format of ['text', 'json', 'sarif'] as const) {
+      const { out, err } = await run('.', { format, triage: true });
+      expect(out).not.toContain(fixtureSecret());
+      expect(err).not.toContain(fixtureSecret());
+    }
+  });
+
+  it('runs only the scanners asked for', async () => {
+    const { out } = await run('.', { scanners: ['semgrep'] });
+    expect(out).toContain('4 findings');
+    expect(out).toContain('Scanners: semgrep 1.184.0 (4 found).');
+  });
+});
+
+describe('codewarden scan <diff>', () => {
+  it('reports only findings on changed lines', async () => {
+    const diff = join(replays, 'change.diff');
+    writeFileSync(
+      diff,
+      [
+        'diff --git a/src/server.js b/src/server.js',
+        '--- a/src/server.js',
+        '+++ b/src/server.js',
+        '@@ -20 +20 @@',
+        '-    db.query(x);',
+        '+    db.query(sql, (err, rows) => res.end(JSON.stringify(rows)));',
+        '',
+      ].join('\n'),
+    );
+    const { code, out } = await run(diff, { format: 'json' });
+    const document = JSON.parse(out) as {
+      diffMode: boolean;
+      findings: { ruleId: string; inDiff: boolean }[];
+    };
+    expect(code).toBe(1);
+    expect(document.diffMode).toBe(true);
+    expect(document.findings.map((f) => [f.ruleId, f.inDiff])).toEqual([
+      ['codewarden.javascript.sql-injection', true],
+    ]);
+  });
+
+  it('says so when nothing in the diff has a finding, and exits 0', async () => {
+    const diff = join(replays, 'docs.diff');
+    writeFileSync(
+      diff,
+      ['--- a/README.md', '+++ b/README.md', '@@ -1 +1 @@', '-old', '+new', ''].join('\n'),
+    );
+    const { code, out } = await run(diff);
+    expect(code).toBe(0);
+    expect(out).toContain('No findings in the changed lines.');
+  });
+});
+
+describe('codewarden scan failures', () => {
+  it('exits 2 and says the scan is incomplete when a scanner fails, even with findings', async () => {
+    const broken = {
+      gitleaks: {
+        command: process.execPath,
+        prefixArgs: [FAKE, '--fake-mode=stderr', '--fake-exit=3', '--fake-version=8.30.1'],
+      },
+    };
+    const { code, out, err } = await run('.', {}, broken);
+    expect(code).toBe(2);
+    expect(err).toContain('codewarden: gitleaks exited with code 3');
+    expect(out).toContain('gitleaks FAILED');
+    expect(out).toContain('The scan is INCOMPLETE');
+  });
+
+  it('exits 2 for a target that does not exist', async () => {
+    const { code, err } = await run('no-such-dir');
+    expect(code).toBe(2);
+    expect(err).toBe('codewarden scan: no-such-dir does not exist\n');
+  });
+
+  it('exits 2 for invalid configuration, naming the variable but not its value', async () => {
+    const { code, err } = await run('.', {}, {}, { CODEWARDEN_SCAN_TIMEOUT_SECONDS: '5' });
+    expect(code).toBe(2);
+    expect(err).toContain('CODEWARDEN_SCAN_TIMEOUT_SECONDS');
+  });
+
+  it('escapes a hostile target name in error messages', async () => {
+    const { err } = await run(`evil${String.fromCharCode(27)}[2J`);
+    expect(err).toContain('evil\\u{1b}[2J does not exist');
+  });
+});

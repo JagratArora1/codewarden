@@ -28,6 +28,11 @@ export const OSV_DEFAULT_SEVERITY: Severity = 'medium';
 export interface OsvScannerCommandOptions {
   /** Absolute path of an OSV-Scanner config. Defaults to `OSV_SCANNER_CONFIG_FILE`. */
   readonly config?: string;
+  /**
+   * `ignore` (the default) always passes `--config`, so an `osv-scanner.toml` in the scanned
+   * repository can't ignore advisories. `honour` omits it (for scanning your own repository).
+   */
+  readonly suppressions?: 'ignore' | 'honour';
 }
 
 /**
@@ -52,8 +57,7 @@ export function osvScannerCommand(options: OsvScannerCommandOptions = {}): Scann
       '--recursive',
       '--format',
       'json',
-      '--config',
-      config,
+      ...((options.suppressions ?? 'ignore') === 'ignore' ? ['--config', config] : []),
       '--allow-no-lockfiles',
       '--no-call-analysis=all',
       '.',

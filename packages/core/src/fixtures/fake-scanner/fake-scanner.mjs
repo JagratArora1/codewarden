@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 // Fake scanner for the local runner's tests (never a real scan). Behaviour is chosen by
 // --fake-<name>=<value> arguments; every other argument is echoed back.
 const flags = new Map();
@@ -9,6 +11,12 @@ for (const arg of process.argv.slice(2)) {
 }
 const exit = Number(flags.get('exit') ?? '0');
 
+// Answer version commands (`--version`, `version`) when a version was given.
+if (flags.has('version') && (args.includes('--version') || args.includes('version'))) {
+  process.stdout.write(flags.get('version') ?? '');
+  process.exit(0);
+}
+
 switch (flags.get('mode') ?? 'echo') {
   case 'echo':
     process.stdout.write(JSON.stringify({ args, cwd: process.cwd(), env: process.env }));
@@ -16,6 +24,11 @@ switch (flags.get('mode') ?? 'echo') {
     break;
   case 'version':
     process.stdout.write(flags.get('version') ?? '');
+    process.exitCode = exit;
+    break;
+  case 'file':
+    // Print a prepared scanner report, as if this were the scanner.
+    process.stdout.write(readFileSync(flags.get('file') ?? '', 'utf8'));
     process.exitCode = exit;
     break;
   case 'stderr':

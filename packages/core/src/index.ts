@@ -171,3 +171,11 @@ export {
   type LineRange,
   type ParsedDiff,
 } from './diff.js';
+export {
+  compareFindings,
+  redactFinding,
+  scanDirectory,
+  type ScannerSummary,
+  type ScanOptions,
+  type ScanReport,
+} from './pipeline.js';

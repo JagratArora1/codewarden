@@ -48,6 +48,10 @@ describe('osvScannerCommand', () => {
   it('refuses a relative config path', () => {
     expect(() => osvScannerCommand({ config: 'osv-scanner.toml' })).toThrow(ScannerConfigError);
   });
+
+  it("lets the repository's own osv-scanner.toml apply only when asked to", () => {
+    expect(osvScannerCommand({ suppressions: 'honour' }).args).not.toContain('--config');
+  });
 });
 
 describe('parseOsvScannerJson on the captured fixture scan', () => {

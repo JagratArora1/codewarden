@@ -569,3 +569,37 @@ gitleaks.toml` only extends the built-in rules.
 - **Why:** Nothing that leaves codewarden (prompts, logs, comments, stored findings) may carry
   a secret from the scanned code, and the guarantee is cheapest to keep where text enters the
   finding model.
+
+## D32. `codewarden scan`: a shared pipeline in core, a thin CLI, exit code 2 for incomplete scans
+
+- **Date:** 2026-11-24
+- **Decision:**
+  - `scanDirectory()` (`core/src/pipeline.ts`) is the pipeline the CLI, the MCP server and the
+    worker share: run the requested scanners concurrently through a `ScannerRunner`, parse each
+    with its adapter, record a failed scanner (runner error or unreadable output) instead of
+    throwing, redact every finding's text with the values gitleaks found (a Semgrep message can
+    quote a secret), apply the diff filter, and sort most severe first. Raw secret values never
+    leave the function. Bugs (any other error) still propagate.
+  - The CLI (`packages/cli`): a directory target is scanned whole; a file target is a unified
+    diff of the repository at `--root` (default `.`, 20 MiB cap), reporting changed lines only.
+    `--format text|json|sarif`, `--fail-on <severity|never>` (default `high`), `--scanners`,
+    `--honour-suppressions` (off by default, D26 to D28), `--no-triage` (triage is M2; until
+    then a notice says findings are unreviewed). Scanner executables and the timeout come from
+    `CODEWARDEN_{SEMGREP,GITLEAKS,OSV_SCANNER}_BIN` and `CODEWARDEN_SCAN_TIMEOUT_SECONDS` (shared
+    with the worker).
+  - Exit codes: 2 for usage or configuration errors and whenever a scanner failed, even if
+    findings were reported; otherwise 1 if a finding reaches `--fail-on`, else 0.
+  - Text output escapes control, bidi and line-break characters as `\u{..}` (paths may contain
+    them, D22). SARIF output is one codewarden run: a rule per rule ID (with GitHub's
+    `security-severity` convention; verify when uploading in M4), `partialFingerprints`
+    `codewardenFinding/v1` = the finding ID, `%SRCROOT%`-relative percent-encoded URIs, and the
+    finding's category, severity, CWE, OWASP and dependency or redacted secret details as
+    result properties.
+  - The end-to-end test runs the real handler, local runner, adapters and renderers against fake
+    scanner processes that replay the captured real output, including the planted token.
+- **Alternatives:** a pipeline inside the CLI (the MCP server and worker would duplicate it);
+  exit 0 or 1 when a scanner failed (a broken scanner would look like a clean scan); one SARIF
+  run per scanner (the results are codewarden's normalised findings, not raw scanner output).
+- **Why:** M1's acceptance (all three tools via the CLI, valid SARIF, no planted secret in any
+  output) was demonstrated on 2026-11-24 with Semgrep 1.184.0, gitleaks 8.30.1 and OSV-Scanner
+  2.7.0: 9 findings from three tools, `SarifLogSchema` valid, token absent.
