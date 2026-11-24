@@ -3,6 +3,7 @@
   "files": [],
   "references": [
     { "path": "packages/core/tsconfig.build.json" },
+    { "path": "packages/db/tsconfig.build.json" },
     { "path": "packages/cli/tsconfig.build.json" },
     { "path": "packages/mcp-server/tsconfig.build.json" },
     { "path": "apps/github-app/tsconfig.build.json" },

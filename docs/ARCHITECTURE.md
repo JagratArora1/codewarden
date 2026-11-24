@@ -165,18 +165,21 @@ undismissable finding can't be lowered below the scanner's.
 
 ### 4.3 Postgres (Drizzle, M4)
 
-| Table           | Key columns                                                                                                                                                                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `installations` | id, github_installation_id (unique), account_login, account_type, suspended_at, daily_budget_usd, reviews_per_hour, created_at                                                                                                                         |
-| `repositories`  | id, installation_id → installations, github_repo_id (unique), full_name, private, enabled                                                                                                                                                              |
-| `reviews`       | id, repository_id, pr_number, head_sha, base_sha, workflow_id (unique), status, check_run_id, triage_model, effort, prompt_version, tokens_in, tokens_out, cache_read_tokens, cache_write_tokens, cost_usd, latency_ms, error, started_at, finished_at |
-| `findings`      | id, review_id, fingerprint, tool, rule_id, path, start_line, end_line, scanner_severity, verdict, severity, exploitability, confidence, reasoning, fix_patch, comment_id, model, cost_usd                                                              |
-| `feedback`      | id, finding_id, github_user_id, signal (`up`/`down`/`fp`/`tp`), note, source (`reaction`/`reply`), created_at, exported_at                                                                                                                             |
-| `usage_ledger`  | id, installation_id, review_id, model, tokens…, cost_usd, created_at (drives budgets)                                                                                                                                                                  |
-| `audit_log`     | id, at, actor, installation_id, action, target, details (jsonb, no code or secrets), request_id                                                                                                                                                        |
+| Table                | Key columns                                                                                                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `installations`      | id, github_installation_id (unique), account_login, account_type, suspended_at, daily_budget_usd, reviews_per_hour, created_at                                                                                                                         |
+| `repositories`       | id, installation_id → installations, github_repo_id (unique), full_name, private, enabled                                                                                                                                                              |
+| `reviews`            | id, repository_id, pr_number, head_sha, base_sha, workflow_id (unique), status, check_run_id, triage_model, effort, prompt_version, tokens_in, tokens_out, cache_read_tokens, cache_write_tokens, cost_usd, latency_ms, error, started_at, finished_at |
+| `findings`           | id, review_id, fingerprint, tool, rule_id, path, start_line, end_line, scanner_severity, verdict, severity, exploitability, confidence, reasoning, fix_patch, comment_id, model, cost_usd                                                              |
+| `feedback`           | id, finding_id, github_user_id, signal (`up`/`down`/`fp`/`tp`), note, source (`reaction`/`reply`), created_at, exported_at                                                                                                                             |
+| `usage_ledger`       | id, installation_id, review_id, model, tokens…, cost_usd, created_at (drives budgets)                                                                                                                                                                  |
+| `webhook_deliveries` | delivery_id (`X-GitHub-Delivery`, primary key), received_at (dedupe, D47)                                                                                                                                                                              |
+| `audit_log`          | id, at, actor, installation_id, action, target, details (jsonb, no code or secrets), request_id                                                                                                                                                        |
 
 Source code is not stored. Findings keep the location and a short redacted snippet at most.
-The `audit_log` is append-only: the application's database role has `INSERT` and `SELECT` only.
+The `audit_log` is append-only: the application's database role (`codewarden_app`) has `INSERT`
+and `SELECT` only, and triggers reject `UPDATE`, `DELETE` and `TRUNCATE` for every role. The
+schema lives in `packages/db`: hand-written SQL migrations plus Drizzle tables for queries (D49).
 
 ### 4.4 Eval case (evals, zod)
 

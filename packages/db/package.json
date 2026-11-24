@@ -1,0 +1,25 @@
+{
+  "name": "@codewarden/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Postgres schema, migrations and stores shared by the GitHub App receiver and the worker.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "codewarden-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "migrations"
+  ],
+  "dependencies": {
+    "@codewarden/core": "0.0.0",
+    "drizzle-orm": "0.45.4",
+    "postgres": "3.4.9",
+    "zod": "4.6.7"
+  }
+}

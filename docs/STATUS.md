@@ -2,7 +2,7 @@
 
 **Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). M7 deferred, dogfooding shortened, eval dataset full size, parallel tracks in worktrees.
 
-**Current milestone:** M2 (Claude triage). M0 and M1 are complete; tasks 2.1 to 2.8 are done; M2 acceptance needs the live run (2.9) once a key exists (2.3b cancelled, 2.9 deferred). Tracks (stopped; this session coordinates): landed M3 3.1 (D40), M4 4.1 (App guide `docs/GITHUB_APP.md`, smee relay, D42) and 4.2 (receiver: dedupe, 202, audit, D47), M6 6.2 (Docker runner, OSV database refresher, D43).
+**Current milestone:** M2 (Claude triage). M0 and M1 are complete; tasks 2.1 to 2.8 are done; M2 acceptance needs the live run (2.9) once a key exists (2.3b cancelled, 2.9 deferred). Tracks (stopped; this session coordinates): landed M3 3.1 (D40), M4 4.1 (App guide `docs/GITHUB_APP.md`, smee relay, D42) 4.2 (receiver: dedupe, 202, audit, D47) and 4.3 (`packages/db`, migrations, append-only audit, D49), M6 6.2 (Docker runner, OSV database refresher, D43).
 
 **Live:** https://codewarden-theta.vercel.app (Vercel project `codewarden`): the webhook receiver, health check only; webhooks answer 503 until the App exists.
 
@@ -14,7 +14,7 @@
 
 ## Next task
 
-The track leftovers, coding only: M4 4.3 to 4.5 (worktree `../codewarden-tracks/m4`; the App needs them for the trial), M6 6.1, 6.3, 6.4 uncommitted in `../m6` (the image's version-check build step fails) and 6.5, M3 3.2 to 3.4 (`../m3`). Then M4 4.6 to 4.8 and M5.
+The track leftovers, coding only: M4 4.4 and 4.5 (worktree `../codewarden-tracks/m4`; the App needs them for the trial), M6 6.1, 6.3, 6.4 uncommitted in `../m6` (the image's version-check build step fails) and 6.5, M3 3.2 to 3.4 (`../m3`). Then M4 4.6 to 4.8 and M5.
 
 ## Open issues and blockers
 

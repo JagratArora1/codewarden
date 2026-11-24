@@ -1049,3 +1049,33 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   characters. `codewarden` is reserved, so the App is `codewarden-review`, now the default
   name. The browser is started detached with no stdio pipes, because on Windows an
   inherited pipe kept the script running after it finished.
+
+## D49. `packages/db`: postgres.js, Drizzle for queries, hand-written SQL migrations
+
+- **Date:** 2026-11-24
+- **Decision:** A new workspace package, `@codewarden/db`, holds the Postgres code that the
+  receiver and the worker share (task 4.3).
+  - **Driver:** postgres.js 3.4.9. It has no dependencies and Drizzle supports it. The 4.x line
+    is passed over: 4.0.0 is four weeks old, and its first patch came within a week.
+  - **ORM:** drizzle-orm 0.45.4, used for typed queries only. drizzle-kit 0.31.11 is not
+    installed: it depends on `@esbuild-kit/esm-loader` and `@esbuild-kit/core-utils`, both
+    deprecated ("Merged into tsx"), and the supply-chain rule excludes deprecated packages.
+  - **Migrations:** hand-written SQL files `migrations/NNNN_name.sql`, applied by `migrate()` in
+    one transaction under an advisory lock. Each file is recorded with its sha256 (line endings
+    normalised), and the migrator refuses a changed file or an unknown applied one.
+    `npm run db:migrate` runs it and prints names, never the URL. A unit test checks that the
+    Drizzle tables and the SQL list the same columns. An integration test compares them,
+    including nullability, against a migrated database.
+  - **Schema:** ARCHITECTURE §4.3, plus `webhook_deliveries` for delivery dedupe (D47). Small
+    value sets are `text` with `CHECK` constraints, and IDs are identity columns. GitHub IDs and
+    USD amounts map to JS numbers.
+  - **Append-only audit log:** triggers reject `UPDATE`, `DELETE` and `TRUNCATE` on `audit_log`
+    for every role, the owner included. The NOLOGIN group role `codewarden_app` gets
+    `SELECT, INSERT` on `audit_log` and full DML on the other tables. A login role for the
+    receiver and the worker is granted membership; migrations run as the owner.
+  - **Receiver stores:** `createPgDeliveryStore` and `createPgAuditSink` replace the memory store
+    and the log sink when `DATABASE_URL` is set (local receiver). The Vercel entry is unchanged.
+- **Tests:** integration tests run only when `DATABASE_URL` is set. Each run creates a
+  throwaway database and drops it afterwards, so existing data is never touched.
+- **Why:** this keeps the dependency set small and maintained, and every schema change stays
+  readable SQL. "Append-only" holds even if the application connects as the owner.

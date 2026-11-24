@@ -8,6 +8,7 @@ export default defineConfig({
     // Tests import workspace packages from source, so `npm test` never needs a build first.
     alias: {
       '@codewarden/core': src('./packages/core/src/index.ts'),
+      '@codewarden/db': src('./packages/db/src/index.ts'),
     },
   },
   test: {

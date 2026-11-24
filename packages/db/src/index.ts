@@ -1,0 +1,35 @@
+export {
+  createDatabase,
+  loadDatabaseConfig,
+  type Database,
+  type DatabaseConfig,
+  type DatabaseOptions,
+  type Db,
+} from './client.js';
+export {
+  MIGRATIONS_DIR,
+  MigrationError,
+  migrate,
+  readMigrations,
+  type Migration,
+  type MigrationResult,
+} from './migrate.js';
+export {
+  auditLog,
+  feedback,
+  findings,
+  installations,
+  repositories,
+  REVIEW_STATUSES,
+  reviews,
+  TABLES,
+  usageLedger,
+  webhookDeliveries,
+  type AuditDetails,
+} from './schema.js';
+export {
+  createPgAuditSink,
+  createPgDeliveryStore,
+  pruneDeliveries,
+  type AuditRecord,
+} from './stores.js';
