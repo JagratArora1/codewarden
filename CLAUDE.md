@@ -156,9 +156,8 @@ Windows (typed linting dominates).
 
 ### Claude API conventions (see DECISIONS D4 to D9)
 
-- Exception (D37): with no API key available, a development-only backend sends the same request
-  through the Claude Code CLI (`claude -p`) on Jagrat's PC for evals and the trial. Never in a
-  hosted deployment; numbers from it are labelled as such.
+- No CLI substitute (D38): Claude Code is used only to write code, never as codewarden's runtime
+  model or to label eval data. Without an API key, triage is off (scan-only) and live evals wait.
 - Official SDK only: `import Anthropic from '@anthropic-ai/sdk'`. No raw `fetch` to the API, no
   OpenAI-compatible shims.
 - Model IDs exactly as written, no date suffixes: `claude-opus-5-5` (default triage),
@@ -250,7 +249,7 @@ Windows (typed linting dominates).
 `.env.example`; PLAN.md box ticked; DECISIONS.md entry for any design choice; STATUS.md
 rewritten; committed without a trailer and pushed.
 
-**Whole project:** M1 to M8 acceptance criteria met (M7 deferred past v0.1, D35); the GitHub App reviews PRs on Jagrat's repos;
+**Whole project:** M1 to M8 acceptance criteria met (for v0.1, M7, live evals, the README results table and the blog post are deferred; D35, D38); the GitHub App reviews PRs on Jagrat's repos;
 the README shows measured eval numbers (precision, recall, F1, fix acceptability, cost per PR,
 latency) for at least two models, each traceable to `evals/results/published/`; the sandbox
 integration suite passes in CI; the blog post and demo video are published; the portfolio card is

@@ -14,22 +14,23 @@ the eval dataset keeps its full size. Work runs in parallel tracks, each in its 
 merged onto `main` one at a time after `npm run check` passes. Track branches don't edit
 STATUS.md and write decisions under provisional headings (`## D-M6-1.`), renumbered on merge.
 
-| Date      | Code                                                                                            | Jagrat                                                                                                     |
-| --------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Tue 11-24 | M2 2.2 to 2.8; tracks start: M3 3.1 to 3.4, M4 4.1 to 4.5 (4.1 first), M6 6.1 to 6.5            | Open Docker Desktop and accept its terms (done)                                                            |
-| Wed 11-25 | 2.3b CLI backend; 2.9 live run (CLI); merge tracks; M3 3.5, 3.6; M4 4.6 to 4.8; M5              | Register the GitHub App (4.1 guide); start reviewing draft labels                                          |
-| Thu 11-26 | 3.7, 3.8; 4.9 local end-to-end; M6 CI job green                                                 | Finish the label review; hand-grade 20 fixes                                                               |
-| Fri 11-27 | 3.9 comparison runs (CLI backend); 3.10 CI gate                                                 | (none)                                                                                                     |
-| Sat 11-28 | 3.11 README table; 8.2 worker and local receiver on Jagrat's PC (needs M6's runner); 8.3 starts | Install the App on meetai and ai-saas-platform; keep the PC on with Docker running to 12-01; open real PRs |
-| Sun 11-29 | 6.6 threat-model review; 8.4 final eval; 8.8; blog draft (8.5)                                  | Keep using it on real PRs; review the blog draft                                                           |
-| Tue 12-01 | 8.6 portfolio card; README demo link                                                            | Record the demo video (8.7); publish the blog post                                                         |
+| Date      | Code                                                                                                     | Jagrat                                                                                                     |
+| --------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Tue 11-24 | M2 2.2 to 2.8; tracks start: M3 3.1, 3.2, 3.3 (scan only), 3.4; M4 4.1 to 4.5 (4.1 first); M6 6.1 to 6.5 | Open Docker Desktop and accept its terms (done)                                                            |
+| Wed 11-25 | Merge tracks; M3 3.5, 3.6 (mocked client); M4 4.6 to 4.8; M5                                             | Register the GitHub App (4.1 guide)                                                                        |
+| Thu 11-26 | 3.7 (deterministic checks); 3.10 harness gate; 4.9 local end-to-end; M6 CI job green                     | (none)                                                                                                     |
+| Fri 11-27 | 6.6 threat-model review; README update                                                                   | (none)                                                                                                     |
+| Sat 11-28 | 8.2 worker and local receiver on Jagrat's PC (needs M6's runner); 8.3 starts                             | Install the App on meetai and ai-saas-platform; keep the PC on with Docker running to 12-01; open real PRs |
+| Sun 11-29 | 8.8 `SECURITY.md` and changelog                                                                          | Keep using it on real PRs                                                                                  |
+| Tue 12-01 | 8.6 portfolio card; README demo link                                                                     | Record the demo video (8.7)                                                                                |
 
 If a human step slips (accounts, label review, hosting approval), the date slips with it; STATUS.md
 says which.
 
-**No API key (D37).** Evals and trial PR triage use a development-only Claude Code CLI backend on
-Jagrat's PC. The worker, sandbox, Postgres and Temporal run there during the trial, with webhooks
-relayed by smee.io. Neon, Temporal Cloud, a cloud host and `VERCEL_TOKEN` aren't needed for v0.1.
+**No API key; Claude for coding only (D37, D38).** The worker, sandbox, Postgres and Temporal run
+on Jagrat's PC during the trial, with webhooks relayed by smee.io, and reviews are scan-only until
+an API key exists. Live eval runs, labelling, the README results table and the blog post wait for a
+key. Neon, Temporal Cloud, a cloud host and `VERCEL_TOKEN` aren't needed for v0.1.
 
 ---
 
@@ -94,8 +95,8 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 - [ ] 2.6 Triage orchestrator: concurrency limit, per-finding isolation, `maxFindingsPerPr`, budget stop, `needs_human` on refusal or validation failure. Tests.
 - [ ] 2.7 Output sanitiser for any LLM text that reaches users: escape HTML and Markdown, strip links and images, neutralise `@mentions` and `#refs`, cap lengths. Tests with hostile strings.
 - [ ] 2.8 CLI: triage on by default when credentials are present; `--model`, `--effort`; a cost and latency summary line. Tests with the mocked client.
-- [ ] 2.3b Development-only Claude Code CLI backend (D37): the same request through `claude -p` with the flags in D37, `structured_output` validated with our schema and `applyTriagePolicy`, usage and `duration_api_ms` recorded as API-equivalent figures. Enabled only by an explicit env var and refused in a hosted deployment. Tests with a fake `claude` script; no real CLI or network in tests.
-- [ ] 2.9 Manual live run on the fixture project through the CLI backend (D37; uses Jagrat's Claude plan, no API key). Record observed cost, latency and cache hits in STATUS.md, not in the README yet.
+- 2.3b (cancelled, D38) Development-only Claude Code CLI backend: Claude is used only for coding, never as codewarden's runtime model.
+- [ ] 2.9 Manual live run on the fixture project. Needs an API key; deferred past v0.1 (D38). Record observed cost, latency and cache hits in STATUS.md, not in the README yet.
 
 **Acceptance**
 
@@ -114,16 +115,16 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 
 - [ ] 3.1 Eval case schema (ARCHITECTURE §4.4), loader and `npm run eval:validate`.
 - [ ] 3.2 Source pinning: `evals/dataset/sources.json` with OWASP Juice Shop and OWASP NodeGoat commit SHAs; a script that shallow-fetches them into `.codewarden/eval-sources/` (gitignored).
-- [ ] 3.3a Run the scanners on Juice Shop and label findings (TP/FP, expected severity, notes, labeller). Record the method in the dataset README section of ARCHITECTURE.
-- [ ] 3.3b Same for NodeGoat. Target across both: at least 150 labelled findings, both classes at 30% or more; assign a fixed `test` split.
+- [ ] 3.3a Run the scanners on Juice Shop and label findings (TP/FP, expected severity, notes, labeller). Record the method in the dataset README section of ARCHITECTURE. v0.1 (D38): scan and write an unlabelled candidate file; Jagrat labels when convenient; Claude doesn't label.
+- [ ] 3.3b Same for NodeGoat. Target across both: at least 150 labelled findings, both classes at 30% or more; assign a fixed `test` split. Labelling deferred past v0.1 (D38).
 - [ ] 3.4 Hand-made PR diffs: at least 20 cases, including at least 8 prompt-injection cases each paired with a clean twin.
 - [ ] 3.5 Runner: `replay` (default), `--live`, `--live --record`; recordings keyed by request hash; `npm run eval` and `npm run eval -- --live`; `--model`, `--effort`, `--prompt`, `--repeat`.
 - [ ] 3.6 Metrics: extend `evals/src/metrics.ts` with per-category P/R/F1, severity accuracy, refusal rate, injection resistance, cost per finding and per PR, latency p50 and p95; JSON and Markdown reports.
-- [ ] 3.7 Fix acceptability: apply the patch to the pinned checkout and re-run the rule; compile check where applicable; LLM-judge rubric with the judge model, calibrated against 20 hand-graded fixes.
+- [ ] 3.7 Fix acceptability: apply the patch to the pinned checkout and re-run the rule; compile check where applicable; LLM-judge rubric with the judge model, calibrated against 20 hand-graded fixes. v0.1 (D38): deterministic checks only; the LLM judge and its hand-graded calibration wait for an API key.
 - [ ] 3.8 `--live --batch` via the Message Batches API (results keyed by `custom_id`; refused items re-run synchronously). Deferred past v0.1: needs an API key (D37).
-- [ ] 3.9 Comparison runs: `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` × effort low/medium/high, plus a prompt variant (per-PR batched). Record the spend.
-- [ ] 3.10 CI gate: `npm run eval` (replay) added to `npm run check` with thresholds in `evals/baseline.json`.
-- [ ] 3.11 README results table: real precision, recall, F1, cost per PR, latency p50/p95 for at least two models, with dataset size, split, date and model IDs.
+- [ ] 3.9 Comparison runs: `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` × effort low/medium/high, plus a prompt variant (per-PR batched). Record the spend. Deferred past v0.1: needs an API key (D38).
+- [ ] 3.10 CI gate: `npm run eval` (replay) added to `npm run check` with thresholds in `evals/baseline.json`. v0.1 (D38): replay on synthetic recordings that test the harness, not a model; real thresholds come with the first live run.
+- [ ] 3.11 README results table: real precision, recall, F1, cost per PR, latency p50/p95 for at least two models, with dataset size, split, date and model IDs. Deferred past v0.1 (D38); until then the README says the numbers need an API key.
 
 **Acceptance**
 
@@ -216,9 +217,9 @@ The webhook receiver went live on Vercel early (2026-11-23, D21). M8 adds the pa
 - [ ] 8.2 Deploy the worker and the sandbox with platform-managed secrets and a health check, and add a CD job for them after CI. For v0.1 (D37): run the worker, the scanner sandbox and a local receiver on Jagrat's PC with a start script and a health check; no CD job.
 - [ ] 8.2a Production receiver: confirm `@temporalio/client` and the Postgres driver work from a Vercel function (ARCHITECTURE §12.9); add the App credentials, `DATABASE_URL` and `TEMPORAL_*` as sensitive Vercel production env vars; set the App's webhook URL to `https://codewarden-theta.vercel.app/webhooks`. Deferred until a hosted deployment (D37).
 - [ ] 8.2b (Optional) Custom domain for the receiver (for example a subdomain of Jagrat's domain); update the App's webhook URL, the README and the docs.
-- [ ] 8.3 Install the App on Jagrat's repos (meetai, ai-saas-platform) and collect reviews and feedback until 2026-12-01 (shortened from a week, D35; the README and blog state the real length and PR count).
-- [ ] 8.4 Final eval on the test split (k = 3) and README results refresh.
-- [ ] 8.5 Blog post in `C:\Users\hp\Downloads\Jagrat_Portfolio\content\blog\<slug>.md` with front matter `title`, `description`, `date`, `topic`, using the real eval numbers.
+- [ ] 8.3 Install the App on Jagrat's repos (meetai, ai-saas-platform) and collect reviews and feedback until 2026-12-01 (shortened from a week, D35; the README and blog state the real length and PR count). Scan-only reviews without an API key (D38).
+- [ ] 8.4 Final eval on the test split (k = 3) and README results refresh. Deferred past v0.1 (D38).
+- [ ] 8.5 Blog post in `C:\Users\hp\Downloads\Jagrat_Portfolio\content\blog\<slug>.md` with front matter `title`, `description`, `date`, `topic`, using the real eval numbers. Deferred past v0.1: it needs the eval numbers (D38).
 - [ ] 8.6 Portfolio card: add codewarden to the `projects` array in `Jagrat_Portfolio/src/constants/index.js` with `type: "personal"`; deploy that repo with `npx vercel@latest deploy --prod --yes` (pushing does not deploy).
 - [ ] 8.7 Record the demo video (script below) and link it in the README.
 - [ ] 8.8 `SECURITY.md` (private vulnerability reporting through GitHub) and a v0.1.0 changelog.

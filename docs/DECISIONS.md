@@ -735,6 +735,7 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
 ## D37. No API key: a Claude Code CLI backend for evals and the trial, and the worker on Jagrat's PC
 
 - **Date:** 2026-11-24
+- **Status:** the Claude Code CLI backend is superseded by D38; the trial setup on Jagrat's PC stands.
 - **Decision:** Jagrat can't provide an Anthropic API key. So:
   - The API backend (`callTriage`, D36) stays the production path, tested with a mocked client
     and unused until a key exists.
@@ -773,3 +774,28 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
 - **Why:** The evals need a real model, and this is the closest substitute available: the same
   frozen system prompt, no tools, schema-enforced output and our own validation. The README will
   say exactly how the numbers were produced.
+
+## D38. Claude only for coding: no CLI triage backend; live evals and labelling wait for an API key
+
+- **Date:** 2026-11-24
+- **Decision:** Jagrat asked that Claude be used only for coding, and sparingly. This supersedes
+  D37's Claude Code CLI backend. D37's trial setup on Jagrat's PC (Docker Desktop, the compose
+  Postgres and Temporal, a smee.io relay, a local receiver) stands.
+  - No CLI triage backend (task 2.3b cancelled). The API backend (D36) is the only one. Without
+    `ANTHROPIC_API_KEY` the CLI and the worker run scan-only, so trial reviews post normalised
+    scanner findings without verdicts.
+  - The eval harness is built and tested offline: schema, loader, source pinning, candidate
+    scans, hand-made diff cases, the runner's replay and live modes against a mocked client,
+    metrics, deterministic fix checks, and a CI gate on synthetic recordings. Live runs (2.9,
+    3.9, 8.4), the LLM judge, the README results table (3.11) and the blog post (8.5) wait for
+    an API key.
+  - Claude doesn't label eval findings. The scans produce an unlabelled candidate file for
+    Jagrat; any draft labels already written stay marked as unreviewed drafts and never feed
+    numbers.
+  - The one CLI probe call made for D37 stays recorded there as a fact about the CLI; no more
+    are made.
+- **Alternatives:** the D37 CLI backend (Claude as the product's model, against Jagrat's
+  instruction); Claude-drafted labels reviewed by Jagrat (non-coding use).
+- **Why:** Jagrat's instruction. The cost is real: v0.1 ships without measured triage numbers,
+  the project's main differentiator. The harness is ready, so they follow as soon as an API key
+  is available.
