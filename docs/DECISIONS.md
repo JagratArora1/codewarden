@@ -900,3 +900,47 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   bodies, so a payload whose encoding doesn't survive `JSON.stringify(JSON.parse(body))` would
   fail verification; verify on real events in task 4.9. `tsx --env-file-if-exists` hung on
   Windows in testing, so the scripts require a `.env`.
+
+## D43. Docker sandbox runner: create then start, per-checkout binding, mounted OSV database
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/scanners/docker-runner.ts` implements `ScannerRunner` for the scanner
+  image (task 6.2):
+  - Each scanner command runs in a fresh container made with `docker create` and run with
+    `docker start --attach`, so the container ID is known before anything runs and a timeout or
+    output-cap kill can always `docker rm --force` it (killing a `docker run` client leaves its
+    container running). A failed `create` removes the container by name.
+  - Flags (ARCHITECTURE §8.2): `--network none`, `--read-only`, `--tmpfs
+/tmp:rw,noexec,nosuid,nodev,size=256m`, `--cap-drop ALL`, `--security-opt no-new-privileges`,
+    `--user 65534:65534`, `--memory 1g --memory-swap 1g` (no swap), `--pids-limit 256`,
+    `--cpus 1`, `--init`, `--pull never`, `--log-driver none` (scanner output, which includes
+    gitleaks' raw secrets, is streamed to the worker and never written to the host's container
+    logs), a `codewarden.sandbox=1` label, and read-only `--mount type=bind` mounts (`--mount`
+    fails on a missing source where `-v` would create it). Mount paths with commas, quotes or
+    control characters are refused, because `--mount` is parsed as CSV.
+  - One runner per checkout: `sourceDir` is mounted at `/src`, and callers pass
+    `SANDBOX_SCAN_ROOT` (`/src`) as `scanDirectory`'s `root`, so OSV-Scanner's absolute
+    lockfile paths resolve without changing the pipeline or the runner interface. `cwd` must be
+    `/src` or inside it.
+  - Adapter commands are used unchanged: host paths under `packages/core/rules/` are mapped onto
+    the image's copy in `/opt/codewarden/rules/`, and OSV-Scanner gets `--offline` (which also
+    turns off transitive resolution, the other network feature). The Docker CLI gets an
+    allow-listed environment (PATH, HOME, temp dirs, `DOCKER_*`); nothing from the worker's
+    environment reaches the container except the command's own variables.
+  - Versions are read once per runner, in a container with no mounts.
+  - The OSV offline database is mounted read-only at `/osv-db`, not baked into the image.
+    Verified against OSV-Scanner 2.7.0's source: it reads
+    `$OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY/osv-scalibr/<ecosystem>/all.zip` (its documentation
+    says `osv-scanner/`), and a lockfile whose ecosystem has no archive makes the scan exit 127.
+    On 2026-11-24 the npm archive was 222 MB and was last modified that morning, PyPI 38 MB, Go
+    13 MB. `core/src/scanners/osv-database.ts` (`refreshOsvDatabase`) downloads archives outside
+    the sandbox, checks each against the bucket's MD5 and renames it into place atomically.
+    Offline results on the fixture equal the captured online ones (same four advisory groups).
+- **Alternatives:** `docker run --name` plus `docker rm -f` on timeout (races with container
+  creation); mounting the checkout at its host path (collides with the tmpfs `/tmp` when the
+  checkout lives under `/tmp`, and needs a POSIX host path); a `scannerRoot` in the runner
+  interface (touches the pipeline other tracks are editing); baking the OSV database into the
+  image (a 300 MB layer and a new image digest several times a day); mounting codewarden's rules
+  instead of copying them into the image (the worker host would need the repository's files).
+- **Why:** The sandbox has to hold even when the worker dies or a scanner misbehaves, and the
+  sandboxed scan has to produce the same findings as a local one with the same adapters.

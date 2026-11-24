@@ -180,7 +180,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 **Goal:** prove scanners can't reach the network, write outside `/tmp` or exceed their limits.
 
 - [ ] 6.1 Finish `docker/scanners.Dockerfile`: digests, vendored Semgrep rules (after the licence decision), OSV offline database, verified flags.
-- [ ] 6.2 Docker runner in core: the `docker run` hardening flags (ARCHITECTURE §8.2), kill on timeout, output cap. Unit tests on argument construction.
+- [x] 6.2 Docker runner in core: the `docker run` hardening flags (ARCHITECTURE §8.2), kill on timeout, output cap. Unit tests on argument construction. (`core/src/scanners/docker-runner.ts`, `osv-database.ts`; D43.)
 - [ ] 6.3 Integration tests (skipped without Docker): egress attempt fails, write to `/src` fails, memory and time limits fire.
 - [ ] 6.4 Hostile repo fixtures: symlink to host files, huge files, deep trees, odd file names.
 - [ ] 6.5 CI job that builds the image and runs the integration tests on GitHub's Linux runners.
