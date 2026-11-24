@@ -121,10 +121,16 @@ export {
   type ParseGitleaksOptions,
 } from './scanners/gitleaks.js';
 export {
+  createRedactor,
+  DETECTORS,
+  redactText,
   SECRET_DIGEST_LENGTH,
   SECRET_DIGEST_SCHEME,
   secretDigest,
   secretMarker,
+  shannonEntropy,
+  type KnownSecret,
+  type RedactionResult,
 } from './redaction.js';
 export {
   OSV_DEFAULT_SEVERITY,

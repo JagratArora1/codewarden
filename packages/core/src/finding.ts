@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { SeveritySchema, type Severity } from './severity.js';
 import { hasUnsafeChars, toPlainText, toSingleLine } from './text.js';
 import { describeIssues } from './issues.js';
+import { redactText } from './redaction.js';
 
 /**
  * The finding model (ARCHITECTURE §4.1): one shape for every scanner result, whichever tool
@@ -318,9 +319,9 @@ function normaliseDraft(draft: FindingDraft): unknown {
     tool: draft.tool,
     ruleId: draft.ruleId,
     title:
-      toSingleLine(draft.title, FINDING_LIMITS.titleLength) ||
+      toSingleLine(redactText(draft.title).text, FINDING_LIMITS.titleLength) ||
       toSingleLine(draft.ruleId, FINDING_LIMITS.titleLength),
-    message: toPlainText(draft.message, FINDING_LIMITS.messageLength),
+    message: toPlainText(redactText(draft.message).text, FINDING_LIMITS.messageLength),
     scannerSeverity: draft.scannerSeverity,
     location: draft.location,
     cwe: normaliseCweTags(draft.cwe ?? []),
@@ -356,7 +357,8 @@ function normaliseDraft(draft: FindingDraft): unknown {
 function fingerprintContent(finding: Finding, snippet: string | undefined): string {
   switch (finding.category) {
     case 'sast':
-      return normaliseSnippet(snippet ?? '');
+      // Redacted first, so an ID is never a hash of a secret on the matched line.
+      return normaliseSnippet(redactText(snippet ?? '').text);
     case 'secret':
       return finding.secret.fingerprint;
     case 'dependency': {

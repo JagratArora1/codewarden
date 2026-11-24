@@ -40,7 +40,7 @@ needed for tests).
 - [x] 1.6 OSV-Scanner adapter: choose SARIF or JSON output (JSON carries fixed versions; record the choice in DECISIONS), mapping to dependency findings. Tests. (JSON chosen; `core/src/scanners/osv-scanner.ts`; D28.)
 - [x] 1.7 `ScannerRunner` interface and the local-exec runner: `execFile` without a shell, timeout, output byte cap, minimal environment. Tests using a fake scanner script. (`core/src/scanners/runner.ts`, `local-runner.ts`; D29.)
 - [x] 1.8 Unified diff parser (DECISIONS D16): changed files and added-line ranges; renames, deletions, binary files, CRLF, `\ No newline at end of file`. `inDiff` filtering. Tests. (`core/src/diff.ts`; D30.)
-- [ ] 1.9 Secret redaction module (ARCHITECTURE §8.4): gitleaks matches plus generic detectors; idempotent. Tests with runtime-assembled fake secrets.
+- [x] 1.9 Secret redaction module (ARCHITECTURE §8.4): gitleaks matches plus generic detectors; idempotent. Tests with runtime-assembled fake secrets. (`core/src/redaction.ts`; D31.)
 - [ ] 1.10 CLI `scan`: wire runner, adapters, diff filter and redaction; `--format text|json|sarif`; `--fail-on <severity>`; exit codes 0 (clean), 1 (findings at or above threshold), 2 (error). End-to-end test with fake scanners.
 
 **Acceptance**

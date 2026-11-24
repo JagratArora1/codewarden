@@ -383,7 +383,10 @@ Before any text leaves for the LLM: (1) every gitleaks match in the scanned file
 AWS access keys, GitHub tokens (`ghp_`, `github_pat_`, `ghs_`), Anthropic keys (`sk-ant-`), JWTs,
 connection strings with passwords, and high-entropy values assigned to secret-looking names.
 Redaction is idempotent and covered by tests that plant fake secrets (assembled at runtime so
-codewarden's own secret scanning stays quiet).
+codewarden's own secret scanning stays quiet). As built (D31): known values go first, longest
+first; a PEM block cut off before its END line is still removed; every pattern runs in linear
+time; and `buildFindings` redacts titles, messages and SAST snippets (before fingerprinting), so
+no finding holds a detectable secret.
 
 ## 9. Failure handling
 

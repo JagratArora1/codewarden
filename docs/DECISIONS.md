@@ -543,3 +543,29 @@ gitleaks.toml` only extends the built-in rules.
   report only dependency findings absent from a scan of the base commit.
 - **Why:** PR reviews must comment only on what the PR changed (findings elsewhere are noise
   and belong to a full scan), and the diff comes from the untrusted PR author.
+
+## D31. Redaction: known values first, linear-time detectors, applied when findings are built
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/redaction.ts`:
+  - `redactText(text, known)` replaces the values a secret scanner reported (longest first, so
+    overlapping values leave no fragment), then runs the generic detectors: PEM private key blocks
+    (also ones cut off before their END line, as a code window might), AWS access key IDs,
+    GitHub tokens (`gh[pousr]_`, `github_pat_`), Anthropic keys (`sk-ant-`), JWTs, the password
+    part of `scheme://user:password@`, and high-entropy values assigned to secret-looking names:
+    quoted literals (entropy at least 3.0 bits per character) and `.env`-style `NAME=value`
+    lines (at least 16 characters, 3.5 bits). Unquoted code such as
+    `password = req.body.password` is left alone, because the triage model needs to read it.
+  - Every match becomes `[REDACTED:<rule>:<digest>]` (D27). Existing markers are never matched
+    again, so redaction is idempotent. Every pattern has bounded repetition and no nested
+    quantifiers; tests run hostile inputs of up to 100,000 characters under a time limit.
+  - `buildFindings` redacts titles and messages before truncating them (a cut could split a
+    secret and hide it from the detectors), and fingerprints a SAST snippet only after redacting
+    it (refines D22: an ID is never a hash of a secret on the matched line).
+  - The result reports a count and the rules that fired, never values, so it can be logged.
+- **Alternatives:** detectors only (misses secrets gitleaks knows and the patterns don't);
+  redacting every high-entropy token (destroys hashes, IDs and lockfile integrity strings the
+  model may need); a third-party redaction library (another dependency for a few patterns).
+- **Why:** Nothing that leaves codewarden (prompts, logs, comments, stored findings) may carry
+  a secret from the scanned code, and the guarantee is cheapest to keep where text enters the
+  finding model.
