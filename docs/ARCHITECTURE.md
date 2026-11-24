@@ -472,7 +472,8 @@ Validation errors list variable names, never values.
     (otherwise a repo `.gitleaks.toml` is loaded), `--ignore-gitleaks-allow`, and the checkout
     deletes `.gitleaksignore` (read from the scanned directory whatever `-i` says). OSV-Scanner
     (D28): always `--config` with an empty vendored file (a repo `osv-scanner.toml` can ignore
-    advisories) and `--no-call-analysis=all`. Flags confirmed in
+    advisories), `--no-ignore` (`.gitignore` must not hide a lockfile, D44) and
+    `--no-call-analysis=all`. Flags confirmed in
     the pinned versions' help: Semgrep `--disable-nosem`; gitleaks `--ignore-gitleaks-allow`,
     `-c/--config`, and `-i/--gitleaks-ignore-path` (default `.`, so the working directory's
     `.gitleaksignore` applies); OSV-Scanner `--config` (overrides any config file). Still to

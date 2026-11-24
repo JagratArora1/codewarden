@@ -30,7 +30,8 @@ export interface OsvScannerCommandOptions {
   readonly config?: string;
   /**
    * `ignore` (the default) always passes `--config`, so an `osv-scanner.toml` in the scanned
-   * repository can't ignore advisories. `honour` omits it (for scanning your own repository).
+   * repository can't ignore advisories, and `--no-ignore`, so `.gitignore` can't hide a lockfile.
+   * `honour` omits both (for scanning your own repository).
    */
   readonly suppressions?: 'ignore' | 'honour';
 }
@@ -57,7 +58,11 @@ export function osvScannerCommand(options: OsvScannerCommandOptions = {}): Scann
       '--recursive',
       '--format',
       'json',
-      ...((options.suppressions ?? 'ignore') === 'ignore' ? ['--config', config] : []),
+      // --no-ignore: OSV-Scanner skips files listed in .gitignore, even tracked lockfiles, so a
+      // repository could hide its own vulnerable dependencies (found by the M3 track, D44).
+      ...((options.suppressions ?? 'ignore') === 'ignore'
+        ? ['--config', config, '--no-ignore']
+        : []),
       '--allow-no-lockfiles',
       '--no-call-analysis=all',
       '.',

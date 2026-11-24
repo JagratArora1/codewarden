@@ -2,20 +2,19 @@
 
 **Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). M7 deferred, dogfooding shortened, eval dataset full size, parallel tracks in worktrees.
 
-**Current milestone:** M2 (Claude triage). M0 and M1 are complete; tasks 2.1 to 2.6 are done (2.3b cancelled, 2.9 deferred). Parallel tracks started 2026-11-24: M3 3.1 to 3.4, M4 4.1 to 4.5, M6 6.1 to 6.5.
+**Current milestone:** M2 (Claude triage). M0 and M1 are complete; tasks 2.1 to 2.6 are done (2.3b cancelled, 2.9 deferred). Tracks (stopped; this session coordinates): landed M3 3.1 (D40), M4 4.1 (App guide `docs/GITHUB_APP.md`, smee relay, D42), M6 6.2 (Docker runner, OSV database refresher, D43).
 
 **Live:** https://codewarden-theta.vercel.app (Vercel project `codewarden`): the webhook receiver, health check only; webhooks answer 503 until the App exists.
 
 ## Last session (2026-11-24): all of M1 (tasks 1.1 to 1.10), tasks 2.1 to 2.6, the one-week schedule
 
 - Finding model (D22), severity table (D23), SARIF reader (D24), fixture app with real output from all three scanners (D25); adapters for Semgrep (D26), gitleaks (D27), OSV-Scanner JSON (D28); runner (D29), diff parser (D30), redaction (D31), `scanDirectory` and CLI `scan` (D32). M1 acceptance demonstrated.
-- M2 so far, in `core/src/triage/` and `core/src/pricing.ts`: the verdict schema and policy (2.1, D33), the prompt builder with a pinned `PROMPT_VERSION`, unforgeable envelopes and realpath-checked, redacted code windows (2.2, D34), `callTriage` via beta `create` with our own validation, fallbacks, and refusals as results (2.3, D36), and pricing checked against the live page with a `BudgetGuard` (2.4, D39), and `triageFindings` with per-call logging (2.5, 2.6, D41). Track M3 landed 3.1 (eval dataset schema and loader, D40).
-- Planning session decisions: the trial worker runs on Jagrat's PC (D37); Claude is used for coding only, never as the runtime triage model, so the CLI backend (2.3b) is cancelled and live evals wait for an API key (D38).
-- Schedule to 2026-12-01 and scope cuts agreed with Jagrat (D35).
+- M2 so far, in `core/src/triage/` and `core/src/pricing.ts`: the verdict schema and policy (2.1, D33), the prompt builder with a pinned `PROMPT_VERSION`, unforgeable envelopes and realpath-checked, redacted code windows (2.2, D34), `callTriage` via beta `create` with our own validation, fallbacks, and refusals as results (2.3, D36), and pricing checked against the live page with a `BudgetGuard` (2.4, D39), and `triageFindings` with per-call logging (2.5, 2.6, D41).
+- Planning decisions: v0.1 by 2026-12-01 (D35); the trial worker runs on Jagrat's PC (D37); Claude is for coding only, so no CLI triage backend (2.3b cancelled) and live evals wait for an API key (D38). OSV-Scanner now gets `--no-ignore`, so `.gitignore` can't hide a lockfile (D44, found by M3).
 
 ## Next task
 
-PLAN.md task **2.7**: the output sanitiser for LLM text shown to people (escape HTML and Markdown, strip links and images, neutralise `@mentions` and `#refs`, cap lengths; tests with hostile strings). Then 2.8: CLI triage on only when credentials exist, otherwise scan-only with a notice; `--model`, `--effort`; a cost and latency summary. Merge the M3, M4 and M6 tracks as they report (this session coordinates them now).
+PLAN.md **2.7** (output sanitiser) and **2.8** (CLI triage only with credentials, else scan-only with a notice; `--model`, `--effort`; cost and latency summary). Then the track leftovers, coding only: M3 3.2 to 3.4 (worktree `../codewarden-tracks/m3`), M4 4.2 to 4.5 (`../m4`), M6 6.1, 6.3, 6.4 uncommitted in `../m6` (the image's version-check build step fails) and 6.5.
 
 ## Open issues and blockers
 
@@ -23,6 +22,7 @@ PLAN.md task **2.7**: the output sanitiser for LLM text shown to people (escape 
 - OSV-Scanner runs online (sends package names and versions to the OSV API); the sandbox needs its offline database (task 6.1, ARCHITECTURE §12.2).
 - The fixture's `lodash@4.17.20` lockfile may raise Dependabot alerts (deliberate test data). Semgrep registry rule licensing for a hosted service is undecided (ARCHITECTURE §12.1); codewarden's own rules avoid it.
 - `minimatch` is overridden to 11.0.5 for GHSA-g3hv-75wg-m249 (D15). Remove the override when eslint >= 10.15.0 and typescript-eslint >= 8.73.0 pass the 14-day rule.
+- M3 findings to act on: dependency findings can't show whether a package is dev-only (the triage prompt sees lockfile line 1); only 11 of about 289 Juice Shop and NodeGoat candidates are SAST, so more of codewarden's own Semgrep rules would help (needs a decision); Juice Shop scans need `CODEWARDEN_SCAN_TIMEOUT_SECONDS` of 600 or more.
 - When an API key exists (2.9): verify that a fallback response's top-level usage equals the sum of its iterations (D36).
 
 ## Jagrat must do (the deadline depends on these)

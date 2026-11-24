@@ -944,3 +944,15 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   instead of copying them into the image (the worker host would need the repository's files).
 - **Why:** The sandbox has to hold even when the worker dies or a scanner misbehaves, and the
   sandboxed scan has to produce the same findings as a local one with the same adapters.
+
+## D44. OSV-Scanner scans gitignored lockfiles too
+
+- **Date:** 2026-11-24
+- **Decision:** In the default `ignore` suppression mode, `osvScannerCommand()` also passes
+  `--no-ignore`. The M3 track found that OSV-Scanner 2.7.0 skips files listed in `.gitignore`,
+  even tracked ones, so a pull request could hide its own lockfile (and so its vulnerable
+  dependencies) by adding it to `.gitignore`; a scan root inside a gitignored directory also got
+  no OSV findings. `--no-ignore` fixes both and does not pull in `node_modules/.package-lock.json`
+  (checked by the M3 track). `honour` mode keeps OSV-Scanner's default. gitleaks `dir` and Semgrep
+  already scan tracked files that are gitignored.
+- **Why:** The scanned repository must not be able to switch its own findings off (D26 to D28).

@@ -28,6 +28,7 @@ describe('osvScannerCommand', () => {
         'json',
         '--config',
         OSV_SCANNER_CONFIG_FILE,
+        '--no-ignore',
         '--allow-no-lockfiles',
         '--no-call-analysis=all',
         '.',
@@ -50,7 +51,9 @@ describe('osvScannerCommand', () => {
   });
 
   it("lets the repository's own osv-scanner.toml apply only when asked to", () => {
-    expect(osvScannerCommand({ suppressions: 'honour' }).args).not.toContain('--config');
+    const honoured = osvScannerCommand({ suppressions: 'honour' }).args;
+    expect(honoured).not.toContain('--config');
+    expect(honoured).not.toContain('--no-ignore');
   });
 });
 
