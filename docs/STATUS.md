@@ -14,7 +14,7 @@
 
 ## Next task
 
-The track leftovers, coding only: M4 4.4 and 4.5 (worktree `../codewarden-tracks/m4`; the App needs them for the trial), M6 6.1, 6.3, 6.4 uncommitted in `../m6` (the image's version-check build step fails) and 6.5, M3 3.2 to 3.4 (`../m3`). Then M4 4.6 to 4.8 and M5.
+Finish M4 4.4 (started 11-24, uncommitted in the main checkout): Temporal 1.25.0 is installed; `apps/worker/src/{review-contract,workflows,activities,main}.ts` and `apps/github-app/src/temporal-starter.ts` are written but untested. Remaining: workflow tests against the Docker Temporal when `TEMPORAL_ADDRESS` is set (skipped otherwise), a starter unit test, wiring the starter into `local.ts`, exports, D50, PLAN/STATUS. Then 4.5, the M6 and M3 leftovers, 4.6 to 4.8, M5.
 
 ## Open issues and blockers
 

@@ -21,6 +21,10 @@ It also ships as a CLI (`codewarden scan <path|diff>`) and an MCP server.
 
 ## Session workflow (follow exactly)
 
+**Working hours:** work only between 10:00 and 17:30 (Jagrat's local time). After 17:30, stop
+scheduled or self-started work (including CI polling loops) and continue only when Jagrat
+explicitly asks in that session.
+
 1. STATUS.md is already loaded above. Open `docs/PLAN.md` and the relevant section of
    `docs/ARCHITECTURE.md`.
 2. Take the next unchecked task(s) in the current milestone, in order. Don't skip ahead unless
