@@ -956,3 +956,16 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   (checked by the M3 track). `honour` mode keeps OSV-Scanner's default. gitleaks `dir` and Semgrep
   already scan tracked files that are gitignored.
 - **Why:** The scanned repository must not be able to switch its own findings off (D26 to D28).
+
+## D45. Model text shown in Markdown: links and images removed, mentions and references defused
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/sanitise.ts` (task 2.7). `sanitiseForMarkdown` drops images entirely
+  (they load automatically, so their URL can carry data out), keeps a link's text but not its
+  target, replaces bare URLs, autolinks, `www.` addresses and script-like schemes with
+  `[link removed]`, turns `@` before a name and `#` before a number into full-width look-alikes
+  (no notification, no link), escapes `&`, `<`, `>` and the Markdown characters that format, link
+  or open code, strips control and bidi characters, and caps the length. `fencedCodeBlock` makes the
+  fence one backtick longer than any run inside the content, so a patch can't close its block.
+- **Why:** A prompt injection in the scanned code can steer what the model writes, and PR comments
+  render as Markdown in the browsers of everyone reviewing the pull request.

@@ -2,19 +2,19 @@
 
 **Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). M7 deferred, dogfooding shortened, eval dataset full size, parallel tracks in worktrees.
 
-**Current milestone:** M2 (Claude triage). M0 and M1 are complete; tasks 2.1 to 2.6 are done (2.3b cancelled, 2.9 deferred). Tracks (stopped; this session coordinates): landed M3 3.1 (D40), M4 4.1 (App guide `docs/GITHUB_APP.md`, smee relay, D42), M6 6.2 (Docker runner, OSV database refresher, D43).
+**Current milestone:** M2 (Claude triage). M0 and M1 are complete; tasks 2.1 to 2.7 are done (2.3b cancelled, 2.9 deferred). Tracks (stopped; this session coordinates): landed M3 3.1 (D40), M4 4.1 (App guide `docs/GITHUB_APP.md`, smee relay, D42), M6 6.2 (Docker runner, OSV database refresher, D43).
 
 **Live:** https://codewarden-theta.vercel.app (Vercel project `codewarden`): the webhook receiver, health check only; webhooks answer 503 until the App exists.
 
-## Last session (2026-11-24): all of M1 (tasks 1.1 to 1.10), tasks 2.1 to 2.6, the one-week schedule
+## Last session (2026-11-24): all of M1 (tasks 1.1 to 1.10), tasks 2.1 to 2.7, the one-week schedule
 
 - Finding model (D22), severity table (D23), SARIF reader (D24), fixture app with real output from all three scanners (D25); adapters for Semgrep (D26), gitleaks (D27), OSV-Scanner JSON (D28); runner (D29), diff parser (D30), redaction (D31), `scanDirectory` and CLI `scan` (D32). M1 acceptance demonstrated.
-- M2 so far, in `core/src/triage/` and `core/src/pricing.ts`: the verdict schema and policy (2.1, D33), the prompt builder with a pinned `PROMPT_VERSION`, unforgeable envelopes and realpath-checked, redacted code windows (2.2, D34), `callTriage` via beta `create` with our own validation, fallbacks, and refusals as results (2.3, D36), and pricing checked against the live page with a `BudgetGuard` (2.4, D39), and `triageFindings` with per-call logging (2.5, 2.6, D41).
+- M2 so far, in `core/src/triage/` and `core/src/pricing.ts`: the verdict schema and policy (2.1, D33), the prompt builder with a pinned `PROMPT_VERSION`, unforgeable envelopes and realpath-checked, redacted code windows (2.2, D34), `callTriage` via beta `create` with our own validation, fallbacks, and refusals as results (2.3, D36), and pricing checked against the live page with a `BudgetGuard` (2.4, D39), and `triageFindings` with per-call logging (2.5, 2.6, D41), and the Markdown sanitiser (2.7, D45).
 - Planning decisions: v0.1 by 2026-12-01 (D35); the trial worker runs on Jagrat's PC (D37); Claude is for coding only, so no CLI triage backend (2.3b cancelled) and live evals wait for an API key (D38). OSV-Scanner now gets `--no-ignore`, so `.gitignore` can't hide a lockfile (D44, found by M3).
 
 ## Next task
 
-PLAN.md **2.7** (output sanitiser) and **2.8** (CLI triage only with credentials, else scan-only with a notice; `--model`, `--effort`; cost and latency summary). Then the track leftovers, coding only: M3 3.2 to 3.4 (worktree `../codewarden-tracks/m3`), M4 4.2 to 4.5 (`../m4`), M6 6.1, 6.3, 6.4 uncommitted in `../m6` (the image's version-check build step fails) and 6.5.
+PLAN.md **2.8** (CLI triage only with credentials, else scan-only with a notice; `--model`, `--effort`; cost and latency summary). Then the track leftovers, coding only: M3 3.2 to 3.4 (worktree `../codewarden-tracks/m3`), M4 4.2 to 4.5 (`../m4`), M6 6.1, 6.3, 6.4 uncommitted in `../m6` (the image's version-check build step fails) and 6.5.
 
 ## Open issues and blockers
 

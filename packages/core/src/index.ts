@@ -288,3 +288,4 @@ export {
   type SandboxMount,
   type SandboxSpec,
 } from './scanners/docker-runner.js';
+export { fencedCodeBlock, sanitiseForMarkdown } from './sanitise.js';

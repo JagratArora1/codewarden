@@ -93,7 +93,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 - [x] 2.4 Pricing and cost tracker: dated per-model rate table (re-check live pricing), usage → USD including cache reads and writes, batch discount, Haiku 5.5 long-prompt tier, attribution to the served model. Per-PR budget guard. Tests. (`core/src/pricing.ts`, rates checked live 2026-11-24; D39.)
 - [x] 2.5 Latency and usage logging through `createLogger`: model, tokens, cache hit ratio, cost, latency, finding ID. Never prompt or code content. Test that a log line contains no snippet text. (`core/src/triage/orchestrator.ts`, D41.)
 - [x] 2.6 Triage orchestrator: concurrency limit, per-finding isolation, `maxFindingsPerPr`, budget stop, `needs_human` on refusal or validation failure. Tests. (`core/src/triage/orchestrator.ts`, D41.)
-- [ ] 2.7 Output sanitiser for any LLM text that reaches users: escape HTML and Markdown, strip links and images, neutralise `@mentions` and `#refs`, cap lengths. Tests with hostile strings.
+- [x] 2.7 Output sanitiser for any LLM text that reaches users: escape HTML and Markdown, strip links and images, neutralise `@mentions` and `#refs`, cap lengths. Tests with hostile strings. (`core/src/sanitise.ts`, D45.)
 - [ ] 2.8 CLI: triage on by default when credentials are present; `--model`, `--effort`; a cost and latency summary line. Tests with the mocked client.
 - 2.3b (cancelled, D38) Development-only Claude Code CLI backend: Claude is used only for coding, never as codewarden's runtime model.
 - [ ] 2.9 Manual live run on the fixture project. Needs an API key; deferred past v0.1 (D38). Record observed cost, latency and cache hits in STATUS.md, not in the README yet.
