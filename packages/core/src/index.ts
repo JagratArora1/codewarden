@@ -92,3 +92,17 @@ export {
   truncate,
   UNSAFE_CODE_POINT_RANGES,
 } from './text.js';
+export {
+  parseSemgrepSarif,
+  SEMGREP_ENV,
+  SEMGREP_RULES_DIR,
+  semgrepCommand,
+  type ParseSemgrepOptions,
+  type SemgrepCommandOptions,
+} from './scanners/semgrep.js';
+export {
+  findingsFromSarif,
+  firstSentence,
+  type SarifFindingsOptions,
+} from './scanners/sarif-findings.js';
+export { ScannerConfigError, type ScannerCommand, type ScannerOutput } from './scanners/types.js';

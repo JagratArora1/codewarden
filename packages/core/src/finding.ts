@@ -230,9 +230,12 @@ export function parseCweId(tag: string): string | undefined {
   return id >= 1 ? `CWE-${id}` : undefined;
 }
 
-/** `A03:2021 - Injection` or `A1:2017-Injection` → `A03:2021` / `A01:2017`. */
+/**
+ * `A03:2021 - Injection`, `A1:2017-Injection`, or Semgrep's SARIF tag `OWASP-A03:2021 - Injection`
+ * → `A03:2021` / `A01:2017`.
+ */
 export function parseOwaspId(tag: string): string | undefined {
-  const match = /^\s*A(\d{1,2}):(\d{4})\b/iu.exec(tag);
+  const match = /^\s*(?:OWASP[-_ ]?)?A(\d{1,2}):(\d{4})\b/iu.exec(tag);
   const [, item, year] = match ?? [];
   if (item === undefined || year === undefined || Number(item) < 1) return undefined;
   return `A${item.padStart(2, '0')}:${year}`;

@@ -446,6 +446,8 @@ describe('tag parsing', () => {
   it.each([
     ['A03:2021 - Injection', 'A03:2021'],
     ['A1:2017-Injection', 'A01:2017'],
+    ['OWASP-A03:2021 - Injection', 'A03:2021'],
+    ['owasp a05:2021', 'A05:2021'],
     ['a10:2025', 'A10:2025'],
     ['A0:2021', undefined],
     ['API1:2023', undefined],

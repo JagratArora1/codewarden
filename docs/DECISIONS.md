@@ -392,3 +392,32 @@ supersedes it.
   a wrong gitleaks SARIF version, an off-by-one gitleaks column, Windows backslash paths in
   Semgrep, OWASP tags with an `OWASP-` prefix and CVE-keyed OSV rules, none of which the hand-made
   tests of task 1.2 covered.
+
+## D26. Semgrep adapter: fixed flags, suppressions ignored by default, refuse foreign output
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/scanners/semgrep.ts`:
+  - `semgrepCommand()` runs `semgrep scan --config <rules> --no-rewrite-rule-ids --disable-nosem
+--metrics=off --disable-version-check --sarif .` in the scan root, with
+    `SEMGREP_SEND_METRICS=off` and `SEMGREP_ENABLE_VERSION_CHECK=0` (flags checked against
+    1.184.0's help). Configs must be absolute paths to local rule files; registry configs
+    (`p/...`, `auto`, URLs) are refused with `ScannerConfigError`. The default config is the
+    vendored `packages/core/rules/semgrep/`, which the package now publishes.
+  - Suppressions: `--disable-nosem` by default, so a `nosemgrep` comment cannot hide a finding;
+    `suppressions: 'honour'` is for scanning your own repository. Semgrep 1.184.0 has no flag to
+    ignore `.semgrepignore`, so PR scans will delete `.semgrepignore` files from the worker's
+    checkout before scanning (task 4.5). This costs no noise: PR reviews report only changed lines
+    (task 1.8), so pre-existing, legitimate suppressions elsewhere don't matter, while
+    suppressions the PR itself adds get no say.
+  - Mapping: severity from the SARIF level (D25); title from the first sentence of the rule's
+    description, else the message, else the rule ID; CWE and OWASP from rule tags (including
+    the `OWASP-` prefix); fingerprint content from `region.snippet.text`.
+  - `findingsFromSarif` (shared by SARIF adapters) refuses runs whose driver name is not the
+    expected scanner's, and reports every result that did not become a finding as a value-free
+    `run N, result M: reason` problem.
+- **Alternatives:** honouring suppressions (a PR could add `// nosemgrep` next to its own
+  injection); Semgrep's JSON output (it carries the rule's severity label and metadata, but the
+  plan and the CLI's `--format sarif` favour one SARIF path; revisit if severity fidelity
+  matters in evals).
+- **Why:** The reviewer must not be configurable by the code it reviews. Refusing foreign runs
+  stops a mis-wired pipeline from labelling one scanner's results as another's.

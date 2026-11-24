@@ -13,7 +13,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "rules"
   ],
   "dependencies": {
     "@anthropic-ai/sdk": "1.6.0",

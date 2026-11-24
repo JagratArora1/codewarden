@@ -442,8 +442,10 @@ Validation errors list variable names, never values.
     scanner may read configuration or suppressions from it: Semgrep `.semgrepignore` and
     `nosemgrep` comments; gitleaks `.gitleaks.toml`, `.gitleaksignore` and `gitleaks:allow`
     comments; OSV-Scanner `osv-scanner.toml` ignore entries. A PR could add one to hide its own
-    finding. Decide in tasks 1.4 to 1.6 whether to pass explicit configs, turn in-repo
-    suppressions off, or honour them but report every suppression a diff adds. Flags confirmed in
+    finding. Policy (D26): PR scans ignore in-repo suppressions, which costs no noise because only
+    changed lines are reported. Semgrep: `--disable-nosem`, and the worker deletes
+    `.semgrepignore` from its checkout (no flag ignores it). gitleaks and OSV-Scanner: decided in
+    tasks 1.5 and 1.6. Flags confirmed in
     the pinned versions' help: Semgrep `--disable-nosem`; gitleaks `--ignore-gitleaks-allow`,
     `-c/--config`, and `-i/--gitleaks-ignore-path` (default `.`, so the working directory's
     `.gitleaksignore` applies); OSV-Scanner `--config` (overrides any config file). Still to
