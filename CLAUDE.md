@@ -113,9 +113,10 @@ Windows (typed linting dominates).
   local state, no long-lived connections, no edge runtime (it uses `node:crypto`; Temporal's
   client needs Node). Keep the path to verify → dedupe → start workflow → 202. Vercel rejects
   request bodies over 4.5 MB while GitHub allows payloads up to 25 MB (verify both in M4).
-- **Env vars on Vercel:** none today. When the App exists, add `GITHUB_APP_ID`,
-  `GITHUB_APP_PRIVATE_KEY` and `GITHUB_WEBHOOK_SECRET` together as sensitive production vars
-  (`vercel env add <NAME> production`, value piped in, never printed); from M4 also
+- **Env vars on Vercel:** none today. Jagrat registers the App from
+  [docs/GITHUB_APP.md](docs/GITHUB_APP.md). In task 8.2a add `GITHUB_APP_ID`,
+  `GITHUB_APP_PRIVATE_KEY` and `GITHUB_WEBHOOK_SECRET` together as Secret production vars
+  (`vercel env add <NAME> production --sensitive`, value piped in, never printed), along with
   `DATABASE_URL` and the `TEMPORAL_*` variables. Keep this list in sync with `.env.example`. No
   App credential set = webhooks answer 503; only some set = the receiver refuses to start (every
   route 500, so the smoke check fails).

@@ -70,12 +70,12 @@ npm run check      # format, lint, typecheck, build, tests: must pass before you
 
 Run `cp .env.example .env`. The file lists every variable. You only need secrets from the milestone that uses them. Store them in a password manager, never in git:
 
-| Variable                                                           | Needed from | Where it comes from                                                 |
-| ------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------- |
-| `ANTHROPIC_API_KEY`                                                | M2 (2.9)    | the Anthropic Console (set a spend limit), or `ant auth login`      |
-| `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET` | M4          | the GitHub App settings page (the private key is a `.pem` download) |
-| `DATABASE_URL`                                                     | M4          | Neon (or local Postgres in Docker)                                  |
-| `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE`, `TEMPORAL_API_KEY`       | M4          | Temporal Cloud (or the local dev server)                            |
+| Variable                                                           | Needed from | Where it comes from                                            |
+| ------------------------------------------------------------------ | ----------- | -------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY`                                                | M2 (2.9)    | the Anthropic Console (set a spend limit), or `ant auth login` |
+| `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET` | M4          | registering the GitHub App: [GITHUB_APP.md](GITHUB_APP.md)     |
+| `DATABASE_URL`                                                     | M4          | Neon (or local Postgres in Docker)                             |
+| `TEMPORAL_ADDRESS`, `TEMPORAL_NAMESPACE`, `TEMPORAL_API_KEY`       | M4          | Temporal Cloud (or the local dev server)                       |
 
 Production values belong in Vercel's environment variables (and, later, the worker host's), not in local files.
 
