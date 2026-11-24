@@ -1044,5 +1044,8 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   to copy by hand. GitHub has no API that registers an App without the owner confirming in a
   browser, so one click on GitHub is the minimum. Secrets never pass through a terminal or a
   chat. The manual steps stay in the guide as the fallback.
-- **Verify when running:** that GitHub accepts the loopback `redirect_url` and how long its
-  generated webhook secret is. GitHub's manifest docs state neither (checked 2026-11-24).
+- **Checked on the real registration (2026-11-24),** where GitHub's manifest docs say nothing:
+  GitHub accepted the loopback `redirect_url`, and its generated webhook secret had 40
+  characters. `codewarden` is reserved, so the App is `codewarden-review`, now the default
+  name. The browser is started detached with no stdio pipes, because on Windows an
+  inherited pipe kept the script running after it finished.

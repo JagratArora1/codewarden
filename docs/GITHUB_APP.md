@@ -51,7 +51,7 @@ This command does steps 0 to 5 for you through GitHub's App manifest flow ("Regi
 App from a manifest"). Run it from the repo root, with your browser signed in to GitHub:
 
 ```bash
-npm run setup:app            # or, if the name is taken: npm run setup:app -- --name codewarden-review
+npm run setup:app            # or choose the name: npm run setup:app -- --name <name>
 ```
 
 1. It creates a smee.io channel (or reuses `CODEWARDEN_WEBHOOK_PROXY_URL` from `.env`) and opens
@@ -67,12 +67,11 @@ npm run setup:app            # or, if the name is taken: npm run setup:app -- --
    secret, which codewarden never stores.
 
 The script refuses to run if `.env` already holds App credentials, and gives up after 15
-minutes. **Verify when running** two things the docs don't state:
-
-- GitHub accepts the `http://127.0.0.1` redirect.
-- How long the generated webhook secret is. codewarden needs 32 characters or more. If GitHub's
-  is shorter, the script writes its own to `.env` and tells you to paste it into the App's
-  **Webhook secret** setting.
+minutes. Checked on the real registration (2026-11-24), where GitHub's docs say nothing: GitHub
+accepts the `http://127.0.0.1` redirect, and the webhook secret it generated had 40 characters
+(codewarden needs 32 or more; if one is ever shorter, the script writes its own to `.env` and
+tells you to paste it into the App's **Webhook secret** setting). The App is registered as
+**codewarden-review**: GitHub reserves `codewarden` for the account of that name.
 
 Then continue with step 6. Steps 0 to 5 below are the manual route.
 
@@ -114,21 +113,21 @@ the repos it will review (meetai, ai-saas-platform) live there.
 
 Fields in the order the form shows them:
 
-| Field                                                      | Value                                                                                                                                                                              |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **GitHub App name**                                        | `codewarden`. Names are unique across GitHub, at most 34 characters, and can't be another account's name. If it's taken, use something like `codewarden-review` and note the slug. |
-| **Description**                                            | `AI security reviewer for pull requests: Semgrep, OSV-Scanner and gitleaks findings, triaged by Claude.`                                                                           |
-| **Homepage URL**                                           | `https://codewarden-theta.vercel.app`                                                                                                                                              |
-| **Callback URL**                                           | Leave empty (no user sign-in).                                                                                                                                                     |
-| **Expire user authorization tokens**                       | Leave as it is (selected). It only affects user tokens, which codewarden never requests.                                                                                           |
-| **Request user authorization (OAuth) during installation** | Leave unselected.                                                                                                                                                                  |
-| **Enable Device Flow**                                     | Leave unselected.                                                                                                                                                                  |
-| **Setup URL**                                              | Leave empty.                                                                                                                                                                       |
-| **Redirect on update**                                     | Leave unselected.                                                                                                                                                                  |
-| Webhook **Active**                                         | Selected.                                                                                                                                                                          |
-| **Webhook URL**                                            | The smee.io channel URL from step 0 (not the Vercel URL, for now).                                                                                                                 |
-| **Webhook secret**                                         | The secret from step 0. Without one GitHub sends no `X-Hub-Signature-256` header, and codewarden rejects every unsigned delivery.                                                  |
-| **SSL verification**                                       | **Enable SSL verification** (the default).                                                                                                                                         |
+| Field                                                      | Value                                                                                                                                                                    |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **GitHub App name**                                        | `codewarden-review` (`codewarden` is reserved for the account of that name). Names are unique across GitHub, at most 34 characters, and can't be another account's name. |
+| **Description**                                            | `AI security reviewer for pull requests: Semgrep, OSV-Scanner and gitleaks findings, triaged by Claude.`                                                                 |
+| **Homepage URL**                                           | `https://codewarden-theta.vercel.app`                                                                                                                                    |
+| **Callback URL**                                           | Leave empty (no user sign-in).                                                                                                                                           |
+| **Expire user authorization tokens**                       | Leave as it is (selected). It only affects user tokens, which codewarden never requests.                                                                                 |
+| **Request user authorization (OAuth) during installation** | Leave unselected.                                                                                                                                                        |
+| **Enable Device Flow**                                     | Leave unselected.                                                                                                                                                        |
+| **Setup URL**                                              | Leave empty.                                                                                                                                                             |
+| **Redirect on update**                                     | Leave unselected.                                                                                                                                                        |
+| Webhook **Active**                                         | Selected.                                                                                                                                                                |
+| **Webhook URL**                                            | The smee.io channel URL from step 0 (not the Vercel URL, for now).                                                                                                       |
+| **Webhook secret**                                         | The secret from step 0. Without one GitHub sends no `X-Hub-Signature-256` header, and codewarden rejects every unsigned delivery.                                        |
+| **SSL verification**                                       | **Enable SSL verification** (the default).                                                                                                                               |
 
 ### Permissions
 
@@ -239,6 +238,10 @@ request event gets 503 until the worker is wired in (task 4.4), and 202 after th
 smee-client re-serialises the JSON body before posting it to the receiver. GitHub's signature
 covers the original bytes, so if a payload's encoding doesn't survive that round trip, its
 delivery fails with 401 (**verify during task 4.9** on real pull request events).
+On 2026-11-24 the App's creation `ping`, redelivered through smee.io and the relay, passed the
+signature check (200); pull request payloads are still to be checked in task 4.9. Through the
+API (`GET /app/hook/deliveries`), delivery IDs are larger than 2^53: read them as strings, not
+JavaScript numbers.
 
 Deliveries only reach the PC while both commands run. Missed ones can be redelivered from
 **Recent Deliveries**.

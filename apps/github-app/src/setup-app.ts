@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { SmeeClient } from 'smee-client';
 import { APP_NAME, registerApp, RegistrationError } from './register-app.js';
@@ -18,13 +18,18 @@ function openBrowser(url: string): void {
       : process.platform === 'darwin'
         ? 'open'
         : 'xdg-open';
-  // explorer.exe exits non-zero even when it opened the page; the URL is printed anyway.
-  execFile(opener, [url], { timeout: 10_000 }, () => undefined);
+  // Detached with no pipes and unreferenced: on Windows the browser explorer.exe starts can
+  // inherit stdio pipes and keep this process alive after registration. The URL is printed
+  // anyway, so a failure to open the browser is ignored.
+  const child = spawn(opener, [url], { detached: true, stdio: 'ignore' });
+  child.on('error', () => undefined);
+  child.unref();
 }
 
 const args = process.argv.slice(2);
 const nameIndex = args.indexOf('--name');
-const name = nameIndex === -1 ? 'codewarden' : (args[nameIndex + 1] ?? '');
+// `codewarden` itself is reserved on GitHub (an account has that name).
+const name = nameIndex === -1 ? 'codewarden-review' : (args[nameIndex + 1] ?? '');
 if (!APP_NAME.test(name)) {
   print('codewarden setup:app: --name must be 1 to 34 letters, digits, spaces, - or _.');
   process.exit(2);
