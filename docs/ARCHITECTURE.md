@@ -112,7 +112,7 @@ type Finding = {
     advisoryIds: string[];
   };
   secret?: { redactedMatch: string; fingerprint: string }; // the raw secret is never stored
-  provenance: { sarifRunIndex: number; sarifResultIndex: number; scannerVersion: string };
+  provenance: { runIndex: number; resultIndex: number; scannerVersion: string };
 };
 ```
 
@@ -447,8 +447,9 @@ Validation errors list variable names, never values.
     changed lines are reported. Semgrep: `--disable-nosem`, and the worker deletes
     `.semgrepignore` from its checkout (no flag ignores it). gitleaks (D27): always `--config`
     (otherwise a repo `.gitleaks.toml` is loaded), `--ignore-gitleaks-allow`, and the checkout
-    deletes `.gitleaksignore` (read from the scanned directory whatever `-i` says). OSV-Scanner:
-    task 1.6. Flags confirmed in
+    deletes `.gitleaksignore` (read from the scanned directory whatever `-i` says). OSV-Scanner
+    (D28): always `--config` with an empty vendored file (a repo `osv-scanner.toml` can ignore
+    advisories) and `--no-call-analysis=all`. Flags confirmed in
     the pinned versions' help: Semgrep `--disable-nosem`; gitleaks `--ignore-gitleaks-allow`,
     `-c/--config`, and `-i/--gitleaks-ignore-path` (default `.`, so the working directory's
     `.gitleaksignore` applies); OSV-Scanner `--config` (overrides any config file). Still to

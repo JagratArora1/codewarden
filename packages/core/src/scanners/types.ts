@@ -33,3 +33,11 @@ export class ScannerConfigError extends Error {
     this.name = 'ScannerConfigError';
   }
 }
+
+/** Scanner output that is not in the expected format at all (not a malformed record). */
+export class ScannerOutputError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ScannerOutputError';
+  }
+}

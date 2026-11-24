@@ -105,7 +105,12 @@ export {
   firstSentence,
   type SarifFindingsOptions,
 } from './scanners/sarif-findings.js';
-export { ScannerConfigError, type ScannerCommand, type ScannerOutput } from './scanners/types.js';
+export {
+  ScannerConfigError,
+  ScannerOutputError,
+  type ScannerCommand,
+  type ScannerOutput,
+} from './scanners/types.js';
 export {
   GITLEAKS_CONFIG_FILE,
   gitleaksCommand,
@@ -121,3 +126,12 @@ export {
   secretDigest,
   secretMarker,
 } from './redaction.js';
+export {
+  OSV_DEFAULT_SEVERITY,
+  OSV_SCANNER_CONFIG_FILE,
+  osvScannerCommand,
+  parseOsvScannerJson,
+  type OsvScannerCommandOptions,
+  type ParseOsvScannerOptions,
+} from './scanners/osv-scanner.js';
+export { parseScanRoot, toScanRelativePath, type Resolved, type ScanRoot } from './scan-path.js';

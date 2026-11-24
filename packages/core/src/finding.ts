@@ -129,9 +129,13 @@ export const SecretInfoSchema = z.strictObject({
 });
 export type SecretInfo = z.infer<typeof SecretInfoSchema>;
 
+/**
+ * Where in the scanner's output a finding came from: for SARIF, the run and result index; for
+ * OSV-Scanner's JSON, the source (lockfile) index and the result's position within it.
+ */
 export const FindingProvenanceSchema = z.strictObject({
-  sarifRunIndex: z.int().min(0),
-  sarifResultIndex: z.int().min(0),
+  runIndex: z.int().min(0),
+  resultIndex: z.int().min(0),
   scannerVersion: singleLine(64),
 });
 export type FindingProvenance = z.infer<typeof FindingProvenanceSchema>;
@@ -380,8 +384,8 @@ function byPosition(a: ValidEntry, b: ValidEntry): number {
     (la.startColumn ?? 0) - (lb.startColumn ?? 0) ||
     la.endLine - lb.endLine ||
     (la.endColumn ?? 0) - (lb.endColumn ?? 0) ||
-    pa.sarifRunIndex - pb.sarifRunIndex ||
-    pa.sarifResultIndex - pb.sarifResultIndex ||
+    pa.runIndex - pb.runIndex ||
+    pa.resultIndex - pb.resultIndex ||
     a.index - b.index
   );
 }

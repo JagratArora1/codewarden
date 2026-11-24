@@ -15,14 +15,18 @@
       "args": [
         "scan",
         "--config",
-        "packages/core/rules/semgrep/javascript.yml",
+        "packages/core/rules/semgrep",
         "--no-rewrite-rule-ids",
         "--disable-nosem",
         "--metrics=off",
         "--disable-version-check",
         "--sarif",
         "."
-      ]
+      ],
+      "env": {
+        "SEMGREP_SEND_METRICS": "off",
+        "SEMGREP_ENABLE_VERSION_CHECK": "0"
+      }
     },
     {
       "file": "gitleaks.sarif",
@@ -31,14 +35,18 @@
       "args": [
         "dir",
         ".",
+        "--config",
+        "packages/core/rules/gitleaks/gitleaks.toml",
         "--report-format",
         "sarif",
         "--report-path",
         "-",
         "--no-banner",
         "--exit-code",
-        "0"
-      ]
+        "0",
+        "--ignore-gitleaks-allow"
+      ],
+      "env": {}
     },
     {
       "file": "gitleaks-redacted.sarif",
@@ -47,6 +55,8 @@
       "args": [
         "dir",
         ".",
+        "--config",
+        "packages/core/rules/gitleaks/gitleaks.toml",
         "--report-format",
         "sarif",
         "--report-path",
@@ -54,21 +64,10 @@
         "--no-banner",
         "--exit-code",
         "0",
+        "--ignore-gitleaks-allow",
         "--redact"
-      ]
-    },
-    {
-      "file": "osv-scanner.sarif",
-      "tool": "osv-scanner",
-      "cwd": "packages/core/src/fixtures/vulnerable-app",
-      "args": [
-        "scan",
-        "source",
-        "-r",
-        "--format",
-        "sarif",
-        "."
-      ]
+      ],
+      "env": {}
     },
     {
       "file": "osv-scanner.json",
@@ -77,11 +76,34 @@
       "args": [
         "scan",
         "source",
-        "-r",
+        "--recursive",
         "--format",
         "json",
+        "--config",
+        "packages/core/rules/osv-scanner/osv-scanner.toml",
+        "--allow-no-lockfiles",
+        "--no-call-analysis=all",
         "."
-      ]
+      ],
+      "env": {}
+    },
+    {
+      "file": "osv-scanner.sarif",
+      "tool": "osv-scanner",
+      "cwd": "packages/core/src/fixtures/vulnerable-app",
+      "args": [
+        "scan",
+        "source",
+        "--recursive",
+        "--format",
+        "sarif",
+        "--config",
+        "packages/core/rules/osv-scanner/osv-scanner.toml",
+        "--allow-no-lockfiles",
+        "--no-call-analysis=all",
+        "."
+      ],
+      "env": {}
     }
   ]
 }

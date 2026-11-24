@@ -452,3 +452,36 @@ gitleaks.toml` only extends the built-in rules.
   secret, which the fixture's `github-pat` rule can't tell apart).
 - **Why:** The secret scanner must not be switchable by the code it scans, and the raw secret
   must exist only in memory, for as short a path as possible.
+
+## D28. OSV-Scanner adapter: JSON output, explicit empty config, one finding per advisory group
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/scanners/osv-scanner.ts`:
+  - `osvScannerCommand()` runs `osv-scanner scan source --recursive --format json --config
+<vendored empty config> --allow-no-lockfiles --no-call-analysis=all .` (flags verified
+    against 2.7.0). Verified 2026-11-24: without `--config`, a repo `osv-scanner.toml` with an
+    `[[IgnoredVulns]]` entry hid the lodash command-injection advisory; with our config it is
+    reported. Without `--allow-no-lockfiles`, a directory with no lockfiles exits 128 with no
+    output, which would look like a scanner failure. Call analysis stays off because its help
+    says it can run build scripts. Online mode is the default for now (it sends package names
+    and versions to the OSV API); the sandbox's offline database is task 6.1.
+  - JSON rather than SARIF: the JSON carries structured fixed versions per package, the group's
+    CVSS score (`max_severity`), GHSA severity labels and CWE IDs. The SARIF has fixed versions
+    only in prose, level `warning` for everything, and CVE-keyed rules.
+  - `parseOsvScannerJson()` validates in layers (output, source, package, vulnerability) and
+    makes one finding per advisory group (OSV-Scanner groups aliases of one vulnerability),
+    falling back to one per vulnerability when there are no groups. Rule ID: the group's first
+    ID; advisory IDs: every ID and alias; fixed versions: only from `affected` entries for the
+    scanned package (siblings such as `lodash-es` are ignored); severity: the group's CVSS score,
+    else the highest GHSA label, else `medium` (an empty score is "no score", not 0.0); title:
+    the advisory summary; location: the lockfile, line 1 (OSV-Scanner reports no line).
+  - Scan-root path resolution moved from `sarif.ts` to `scan-path.ts`, shared by both readers.
+  - The finding provenance fields are renamed `runIndex` and `resultIndex` (were
+    `sarifRunIndex`, `sarifResultIndex`; refines D22), because JSON-sourced findings have no
+    SARIF run. Nothing stored findings yet, so no migration is needed.
+  - The fixture capture now uses the adapters' own commands.
+- **Alternatives:** SARIF (see above); one finding per vulnerability record (duplicates for
+  aliased advisories); a severity of `info` for unscored advisories (would hide them below most
+  `--fail-on` thresholds).
+- **Why:** Dependency findings need fixed versions to be actionable, and the dependency scanner,
+  like the others, must not be configurable by the code under review.

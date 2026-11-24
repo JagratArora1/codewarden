@@ -1,8 +1,10 @@
 # Captured scanner output (test fixture)
 
 Real output of the pinned scanners on `../vulnerable-app`, written by `npm run fixtures:capture`
-(`src/test-support/capture-scanner-output.ts`). `capture.json` records the date, platform,
-scanner versions, working directory and exact arguments of every run.
+(`src/test-support/capture-scanner-output.ts`). The commands are the adapters' own
+(`semgrepCommand()`, `gitleaksCommand()`, `osvScannerCommand()`), so the files show what the
+production flags produce. `capture.json` records the date, platform, scanner versions, working
+directory, arguments and environment variables of every run.
 
 | File | Scanner | Notes |
 | --- | --- | --- |
@@ -34,7 +36,9 @@ CODEWARDEN_OSV_SCANNER_BIN=<path to osv-scanner> npm run fixtures:capture
 ```
 
 OSV-Scanner queries the public OSV database, so its results depend on the day of the capture
-(2026-11-24 for the committed files). Semgrep ran natively on Windows from a Python 3.15
+(2026-11-24 for the committed files). The row order of the "Fixed Versions" table inside its
+SARIF help text also varies between runs, so a re-capture can change that file without any
+real difference. Semgrep ran natively on Windows from a Python 3.15
 virtual environment with two deviations from Semgrep's pinned dependencies: `ruamel.yaml.clib`
 (an optional C speed-up with no Python 3.15 wheel) was left out, and `pywin32` 312 replaced 311
 (no Python 3.15 wheel for 311). See docs/SETUP.md.

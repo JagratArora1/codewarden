@@ -1,7 +1,14 @@
-import { posix } from 'node:path';
 import { z } from 'zod';
-import { isSafeRelativePath } from './finding.js';
 import { describeIssues } from './issues.js';
+import {
+  fail,
+  hasScheme,
+  ok,
+  parseScanRoot,
+  toScanRelativePath,
+  type Resolved,
+  type ScanRoot,
+} from './scan-path.js';
 import { DEFAULT_SARIF_LEVEL, type SarifLevel } from './severity.js';
 import { toSingleLine } from './text.js';
 
@@ -214,29 +221,7 @@ export interface SarifReadResult {
 // ---------------------------------------------------------------------------------------------
 // Paths
 
-interface ScanRoot {
-  /** `/`-separated, normalised, with a trailing `/`. */
-  readonly prefix: string;
-  /** Windows roots compare case-insensitively and treat `\` in URIs as a separator. */
-  readonly windows: boolean;
-}
-
-function parseRoot(root: string): ScanRoot {
-  const windows = /^[A-Za-z]:[\\/]/u.test(root);
-  if (!windows && !root.startsWith('/')) {
-    throw new SarifError('readSarif: root must be an absolute path');
-  }
-  const normalised = posix.normalize(windows ? root.replaceAll('\\', '/') : root);
-  return { prefix: normalised.endsWith('/') ? normalised : `${normalised}/`, windows };
-}
-
-type Resolved<T> =
-  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly reason: string };
-const ok = <T>(value: T): Resolved<T> => ({ ok: true, value });
-const fail = <T>(reason: string): Resolved<T> => ({ ok: false, reason });
-
 const MAX_URI_BASE_DEPTH = 8;
-const hasScheme = (uri: string): boolean => /^[A-Za-z][A-Za-z0-9+.-]+:/u.test(uri);
 
 /** Follow `uriBaseId` through `originalUriBaseIds` and join the URIs. */
 function combineUri(
@@ -255,57 +240,6 @@ function combineUri(
   if (!baseUri.ok) return baseUri;
   if (baseUri.value === '') return ok(uri);
   return ok(baseUri.value.endsWith('/') ? `${baseUri.value}${uri}` : `${baseUri.value}/${uri}`);
-}
-
-/** Percent-decode; a raw path that merely contains `%` is kept as written. */
-function decodePath(text: string): string {
-  try {
-    return decodeURIComponent(text);
-  } catch {
-    return text;
-  }
-}
-
-/**
- * Turn a SARIF URI into a path relative to the scan root, or refuse it. Parsing is done here
- * rather than with `fileURLToPath`, so the result is the same on Windows and Linux.
- */
-function toRelativePath(uri: string, root: ScanRoot): Resolved<string> {
-  let path: string;
-  if (/^file:/iu.test(uri)) {
-    let rest = uri.slice('file:'.length);
-    if (rest.startsWith('//')) {
-      const slash = rest.indexOf('/', 2);
-      const host = slash === -1 ? rest.slice(2) : rest.slice(2, slash);
-      if (host !== '' && host.toLowerCase() !== 'localhost') {
-        return fail('file URI names a remote host');
-      }
-      rest = slash === -1 ? '/' : rest.slice(slash);
-    }
-    path = decodePath(rest);
-    if (/^\/[A-Za-z]:/u.test(path)) path = path.slice(1);
-  } else if (hasScheme(uri)) {
-    return fail('URI scheme is not file');
-  } else {
-    path = decodePath(uri);
-  }
-  if (root.windows) path = path.replaceAll('\\', '/');
-
-  let relative: string;
-  if (path.startsWith('/') || /^[A-Za-z]:\//u.test(path)) {
-    const normalised = posix.normalize(path);
-    const head = normalised.slice(0, root.prefix.length);
-    const inside = root.windows
-      ? head.toLowerCase() === root.prefix.toLowerCase()
-      : head === root.prefix;
-    if (!inside) return fail('path is outside the scan root');
-    relative = normalised.slice(root.prefix.length);
-  } else {
-    relative = posix.normalize(path);
-  }
-  if (relative === '..' || relative.startsWith('../')) return fail('path is outside the scan root');
-  if (!isSafeRelativePath(relative)) return fail('path is not a file path inside the scan root');
-  return ok(relative);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -398,7 +332,7 @@ function resolveResult(raw: unknown, resultIndex: number, ctx: RunContext): Resu
 
   const uri = combineUri(artifactLocation, ctx.envelope.originalUriBaseIds);
   if (!uri.ok) return skip(uri.reason);
-  const path = toRelativePath(uri.value, ctx.root);
+  const path = toScanRelativePath(uri.value, ctx.root);
   if (!path.ok) return skip(path.reason);
 
   const region = physical.region;
@@ -463,7 +397,8 @@ function executionSuccessful(invocations: readonly unknown[] | undefined): boole
  * SARIF 2.1.0 log at all; everything below that level is skipped and counted.
  */
 export function readSarif(text: string, options: ReadSarifOptions): SarifReadResult {
-  const root = parseRoot(options.root);
+  const root = parseScanRoot(options.root);
+  if (root === undefined) throw new SarifError('readSarif: root must be an absolute path');
   const maxResults = options.maxResults ?? DEFAULT_MAX_SARIF_RESULTS;
 
   let json: unknown;

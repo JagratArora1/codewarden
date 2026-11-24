@@ -99,8 +99,8 @@ function toDraft(record: SarifRecord, scannerVersion: string | undefined): Findi
     owasp: tags,
     snippet: record.snippet,
     provenance: {
-      sarifRunIndex: record.runIndex,
-      sarifResultIndex: record.resultIndex,
+      runIndex: record.runIndex,
+      resultIndex: record.resultIndex,
       scannerVersion: scannerVersion ?? record.toolVersion,
     },
   };

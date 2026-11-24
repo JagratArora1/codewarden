@@ -133,8 +133,8 @@ function toDraft(
     cwe: ['CWE-798'],
     secret: { redactedMatch: marker, fingerprint },
     provenance: {
-      sarifRunIndex: record.runIndex,
-      sarifResultIndex: record.resultIndex,
+      runIndex: record.runIndex,
+      resultIndex: record.resultIndex,
       scannerVersion,
     },
   };

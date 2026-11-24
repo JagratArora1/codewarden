@@ -1,0 +1,6 @@
+# codewarden's OSV-Scanner configuration: deliberately empty (no ignored vulnerabilities, no
+# package overrides).
+#
+# It is always passed with --config. Without --config, OSV-Scanner 2.7.0 reads an
+# osv-scanner.toml from the scanned directory, where [[IgnoredVulns]] entries hide advisories,
+# so the code under review could switch its own findings off (verified 2026-11-24; D28).

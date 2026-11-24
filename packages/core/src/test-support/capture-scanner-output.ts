@@ -10,8 +10,11 @@
 // which either survives.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gitleaksCommand } from '../scanners/gitleaks.js';
+import { osvScannerCommand } from '../scanners/osv-scanner.js';
+import { semgrepCommand } from '../scanners/semgrep.js';
 import {
   FIXTURE_APP_DIR,
   fixtureSecret,
@@ -21,7 +24,6 @@ import {
 
 const OUTPUT_DIR = fileURLToPath(new URL('../fixtures/scanner-output/', import.meta.url));
 const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
-const RULES = fileURLToPath(new URL('../../rules/semgrep/javascript.yml', import.meta.url));
 const NEUTRAL_ROOT = process.platform === 'win32' ? 'C:/scan-root' : '/scan-root';
 
 const semgrep = process.env.CODEWARDEN_SEMGREP_BIN ?? 'semgrep';
@@ -33,78 +35,37 @@ interface Capture {
   readonly bin: string;
   readonly tool: string;
   readonly args: readonly string[];
+  readonly env: Readonly<Record<string, string>>;
   /** Exit codes that mean "ran fine" (OSV-Scanner exits 1 when it finds vulnerabilities). */
   readonly okExitCodes: readonly number[];
 }
 
 const repoRelative = (path: string): string => relative(REPO_ROOT, path).replaceAll('\\', '/');
+const isInside = (dir: string, path: string): boolean =>
+  isAbsolute(path) && !relative(dir, path).startsWith('..');
+
+// The same commands the adapters build, so the fixtures show what production flags produce.
+const semgrepRun = semgrepCommand();
+const gitleaksRun = gitleaksCommand();
+const osvRun = osvScannerCommand();
+const withFormat = (args: readonly string[], format: string): string[] =>
+  args.map((arg, index) => (args[index - 1] === '--format' ? format : arg));
 
 const CAPTURES: readonly Capture[] = [
-  {
-    file: 'semgrep.sarif',
-    bin: semgrep,
-    tool: 'semgrep',
-    args: [
-      'scan',
-      '--config',
-      RULES,
-      '--no-rewrite-rule-ids',
-      '--disable-nosem',
-      '--metrics=off',
-      '--disable-version-check',
-      '--sarif',
-      '.',
-    ],
-    okExitCodes: [0],
-  },
-  {
-    file: 'gitleaks.sarif',
-    bin: gitleaks,
-    tool: 'gitleaks',
-    args: [
-      'dir',
-      '.',
-      '--report-format',
-      'sarif',
-      '--report-path',
-      '-',
-      '--no-banner',
-      '--exit-code',
-      '0',
-    ],
-    okExitCodes: [0],
-  },
+  { file: 'semgrep.sarif', bin: semgrep, ...semgrepRun },
+  { file: 'gitleaks.sarif', bin: gitleaks, ...gitleaksRun },
   {
     file: 'gitleaks-redacted.sarif',
     bin: gitleaks,
-    tool: 'gitleaks',
-    args: [
-      'dir',
-      '.',
-      '--report-format',
-      'sarif',
-      '--report-path',
-      '-',
-      '--no-banner',
-      '--exit-code',
-      '0',
-      '--redact',
-    ],
-    okExitCodes: [0],
+    ...gitleaksRun,
+    args: [...gitleaksRun.args, '--redact'],
   },
+  { file: 'osv-scanner.json', bin: osvScanner, ...osvRun },
   {
     file: 'osv-scanner.sarif',
     bin: osvScanner,
-    tool: 'osv-scanner',
-    args: ['scan', 'source', '-r', '--format', 'sarif', '.'],
-    okExitCodes: [0, 1],
-  },
-  {
-    file: 'osv-scanner.json',
-    bin: osvScanner,
-    tool: 'osv-scanner',
-    args: ['scan', 'source', '-r', '--format', 'json', '.'],
-    okExitCodes: [0, 1],
+    ...osvRun,
+    args: withFormat(osvRun.args, 'sarif'),
   },
 ];
 
@@ -114,17 +75,17 @@ const VERSION_ARGS: Readonly<Record<string, readonly string[]>> = {
   'osv-scanner': ['--version'],
 };
 
-const childEnv = {
-  ...process.env,
-  SEMGREP_SEND_METRICS: 'off',
-  SEMGREP_ENABLE_VERSION_CHECK: '0',
-  PYTHONUTF8: '1',
-};
-
-function run(bin: string, args: readonly string[], okExitCodes: readonly number[]): string {
+function run(
+  bin: string,
+  args: readonly string[],
+  okExitCodes: readonly number[],
+  env: Readonly<Record<string, string>> = {},
+): string {
   const result = spawnSync(bin, args, {
     cwd: FIXTURE_APP_DIR,
-    env: childEnv,
+    // A development script: the full environment plus the command's own variables. The
+    // production runner (task 1.7) uses a minimal environment instead.
+    env: { ...process.env, PYTHONUTF8: '1', ...env },
     encoding: 'utf8',
     timeout: 300_000,
     maxBuffer: 64 * 1024 * 1024,
@@ -167,7 +128,8 @@ const versions = Object.fromEntries(
 );
 
 for (const capture of CAPTURES) {
-  const output = sanitise(run(capture.bin, capture.args, capture.okExitCodes), capture.file);
+  const raw = run(capture.bin, capture.args, capture.okExitCodes, capture.env);
+  const output = sanitise(raw, capture.file);
   writeFileSync(join(OUTPUT_DIR, capture.file), output, 'utf8');
   process.stdout.write(`wrote ${capture.file} (${String(output.length)} characters)\n`);
 }
@@ -181,7 +143,9 @@ const manifest = {
     file: capture.file,
     tool: capture.tool,
     cwd: repoRelative(FIXTURE_APP_DIR),
-    args: capture.args.map((arg) => (arg === RULES ? repoRelative(RULES) : arg)),
+    // Config paths inside the repo are recorded relative to it.
+    args: capture.args.map((arg) => (isInside(REPO_ROOT, arg) ? repoRelative(arg) : arg)),
+    env: capture.env,
   })),
 };
 writeFileSync(join(OUTPUT_DIR, 'capture.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');

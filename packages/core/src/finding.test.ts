@@ -17,7 +17,7 @@ type SastDraft = Extract<FindingDraft, { category: 'sast' }>;
 type SecretDraft = Extract<FindingDraft, { category: 'secret' }>;
 type DependencyDraft = Extract<FindingDraft, { category: 'dependency' }>;
 
-const provenance = { sarifRunIndex: 0, sarifResultIndex: 0, scannerVersion: '1.184.0' };
+const provenance = { runIndex: 0, resultIndex: 0, scannerVersion: '1.184.0' };
 
 function sastDraft(overrides: Partial<SastDraft> = {}): SastDraft {
   return {
