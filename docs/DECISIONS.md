@@ -990,3 +990,34 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
     never appears in any request, only its marker.
 - **Why:** A missing key must not break scanning, a dismissed false positive shouldn't fail a
   build, and no secret from the scanned code may reach the model.
+
+## D47. Webhook receiver: dedupe, review starter and audit sink behind interfaces
+
+- **Date:** 2026-11-24
+- **Decision:** `POST /webhooks` (task 4.2) handles a request in this order:
+  - Bodies over 25 MiB get 413 (Hono's `bodyLimit`).
+  - The signature check runs on the raw bytes. A failure gets 401 and an audit entry with actor
+    `unverified-sender`. That entry holds the delivery ID and event name only when they are well
+    formed; if the audit write fails, the answer is still 401.
+  - A signed request without well-formed `X-GitHub-Delivery` and `X-GitHub-Event` headers gets 400.
+  - `ping` gets 200. Events other than `pull_request`, and pull requests that `shouldReview`
+    rejects, get 200 `ignored`.
+  - A review-triggering pull request is parsed with zod, which keeps IDs, commits and the fork
+    flag and drops titles, bodies and users; an invalid payload gets 400. It is then deduped on
+    its delivery ID (a redelivery gets 200) and handed to a `ReviewStarter`. The answer is 202
+    for `started` or `already-started`, with an audit entry `review.requested`.
+  - If starting the review fails, the delivery is released so a redelivery is handled again:
+    503 when no review queue is wired in, otherwise a fixed 500.
+- **Implementations:** dependencies are injected as interfaces, each with an interim default:
+  - `DeliveryStore`: in memory (TTL and entry cap) until the Postgres store in 4.3. On Vercel it
+    only catches redeliveries that reach the same function instance; the workflow ID
+    `review:<repo id>:<PR>:<head sha>` is the real guarantee against a duplicate review.
+  - `ReviewStarter`: `unavailableReviewStarter` (always 503) until the Temporal starter in 4.4.
+  - `AuditSink`: writes to the log until the Postgres `audit_log` sink in 4.3.
+- **Workflow input:** `ReviewRequestSchema` is a strict zod schema, so the worker can validate
+  what it receives.
+- **Why:** the receiver can be finished and tested before Postgres and Temporal exist. A failed
+  start never swallows a delivery, and nothing from the PR's text reaches logs, audit rows or
+  the workflow.
+- **Open:** audit writes for forged requests could be used to flood the audit log. Add a
+  per-source cap with the rate limits in 4.8.

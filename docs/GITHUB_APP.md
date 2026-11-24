@@ -202,8 +202,8 @@ with the receiver's status code and never prints the channel URL.
 To check the path end to end: the App's settings → **Advanced** → **Recent Deliveries** → pick
 a delivery (GitHub may have sent a `ping` when the App was created; its docs say a ping follows
 webhook creation but don't mention App registration, so **verify when registering**) →
-**Redeliver**. Until task 4.2 lands, a correctly signed delivery gets 501 and a badly signed
-one 401; afterwards a delivery is acknowledged with 202.
+**Redeliver**. A correctly signed `ping` gets 200 and a badly signed delivery 401. A pull
+request event gets 503 until the worker is wired in (task 4.4), and 202 after that.
 
 smee-client re-serialises the JSON body before posting it to the receiver. GitHub's signature
 covers the original bytes, so if a payload's encoding doesn't survive that round trip, its

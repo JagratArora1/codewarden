@@ -1,3 +1,4 @@
+export { AUDIT_ACTIONS, createLogAuditSink, type AuditEntry, type AuditSink } from './audit.js';
 export {
   GITHUB_APP_CREDENTIAL_VARS,
   loadGitHubAppConfig,
@@ -5,6 +6,28 @@ export {
   type GitHubAppConfig,
   type ReceiverConfig,
 } from './config.js';
-export { REVIEW_TRIGGER_ACTIONS, shouldReview, type PullRequestEventSummary } from './events.js';
-export { createReceiver } from './receiver.js';
+export {
+  createMemoryDeliveryStore,
+  type DeliveryStore,
+  type MemoryDeliveryStoreOptions,
+} from './deliveries.js';
+export {
+  PullRequestEventSchema,
+  REVIEW_TRIGGER_ACTIONS,
+  shouldReview,
+  summarisePullRequestEvent,
+  type PullRequestEvent,
+  type PullRequestEventSummary,
+} from './events.js';
+export { createReceiver, MAX_WEBHOOK_BODY_BYTES, type ReceiverDeps } from './receiver.js';
+export {
+  ReviewQueueUnavailableError,
+  ReviewRequestSchema,
+  reviewRequestFrom,
+  reviewWorkflowId,
+  unavailableReviewStarter,
+  type ReviewRequest,
+  type ReviewStarter,
+  type StartReviewResult,
+} from './review-request.js';
 export { verifyWebhookSignature } from './signature.js';

@@ -12,6 +12,6 @@ const config = loadReceiverConfig();
 const port = loadReceiverPort();
 const log = createLogger({ name: 'codewarden-receiver' });
 
-serve({ fetch: createReceiver(config).fetch, hostname: '127.0.0.1', port }, (info) => {
+serve({ fetch: createReceiver(config, { log }).fetch, hostname: '127.0.0.1', port }, (info) => {
   log.info({ port: info.port, webhooks: config.webhooks }, 'local webhook receiver listening');
 });
