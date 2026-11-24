@@ -852,3 +852,24 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
 - **Why:** Labels are the expensive, human part of the dataset, so they live apart from
   regenerable scanner output, and the code, not a convention, keeps drafts out of published
   numbers (D35).
+
+## D41. Triage orchestration: severity order, a budget per review, needs_human instead of silence
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/triage/orchestrator.ts` (tasks 2.5 and 2.6):
+  - `triageFindings` triages findings in the order `scanDirectory` returns them (most severe
+    first), up to `maxFindingsPerPr`; the rest are `skipped-limit`. Calls run a few at a time
+    (default 4), each finding isolated from the others. The review context is rendered once, so
+    the cached prefix is identical for every call.
+  - Budget: a call starts only while `BudgetGuard.canSpend()` holds, so with N calls in flight
+    the per-review cap can be exceeded by at most N calls' cost.
+  - A refusal, an unusable answer or a failed call gives the finding a visible `needs_human`
+    stand-in verdict (the scanner's severity, low confidence, a fixed reason), never silence.
+    After a 401 or 403 the rest are `skipped-unavailable`, because every call would fail the
+    same way; other API errors (429, 5xx) affect only their own finding.
+  - Logging: one `triage.call` line per call with the finding ID, request ID, outcome, refusal
+    category, requested and served model, fallback flag, tokens, cache-hit ratio, cost and
+    latency, and `PROMPT_VERSION`. A test plants markers in the code window, the scanner message
+    and the model's reasoning and checks that none reaches the log.
+- **Why:** Spend must stop at the review's cap, a finding must never vanish because the model
+  couldn't judge it, and logs are read by people who must not see the scanned code.
