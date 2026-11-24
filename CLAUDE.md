@@ -57,26 +57,29 @@ On a new computer, set up the tools, logins and secrets first: see [docs/SETUP.m
 
 Run everything from the repo root.
 
-| Purpose                                        | Command                                                                         |
-| ---------------------------------------------- | ------------------------------------------------------------------------------- |
-| Install (clean, from lockfile)                 | `npm ci`                                                                        |
-| Add a dependency                               | `npm install --before=<today minus 14 days> <pkg>@<exact> -w @codewarden/<pkg>` |
-| Build all packages                             | `npm run build` (`tsc -b tsconfig.build.json`)                                  |
-| Clean build output                             | `npm run clean`                                                                 |
-| Typecheck everything (no build needed)         | `npm run typecheck`                                                             |
-| Lint / autofix                                 | `npm run lint` / `npm run lint:fix`                                             |
-| Format / check formatting                      | `npm run format` / `npm run format:check`                                       |
-| Tests / watch                                  | `npm test` / `npm run test:watch`                                               |
-| One test file                                  | `npx vitest run packages/core/src/config.test.ts`                               |
-| **Full check (must pass before every commit)** | `npm run check`                                                                 |
-| Run the CLI from source                        | `npm run dev:cli -- scan <path>`                                                |
-| Run the built CLI                              | `node packages/cli/dist/bin.js scan <path>`                                     |
-| Local services (needs Docker)                  | `docker compose up -d postgres temporal`                                        |
-| Temporal without Docker                        | `temporal server start-dev` (Temporal CLI)                                      |
-| Build the scanner image (needs Docker)         | `docker compose --profile build build scanners`                                 |
-| Evals (from M3)                                | `npm run eval` (replay, offline) / `npm run eval -- --live` (paid)              |
-| Build only the receiver (what Vercel runs)     | `npm run build:github-app`                                                      |
-| Manual production deploy (see Deployment)      | `npx --yes vercel@65.12.1 deploy --prod --yes`                                  |
+| Purpose                                        | Command                                                                          |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| Install (clean, from lockfile)                 | `npm ci`                                                                         |
+| Add a dependency                               | `npm install --before=<today minus 14 days> <pkg>@<exact> -w @codewarden/<pkg>`  |
+| Build all packages                             | `npm run build` (`tsc -b tsconfig.build.json`)                                   |
+| Clean build output                             | `npm run clean`                                                                  |
+| Typecheck everything (no build needed)         | `npm run typecheck`                                                              |
+| Lint / autofix                                 | `npm run lint` / `npm run lint:fix`                                              |
+| Format / check formatting                      | `npm run format` / `npm run format:check`                                        |
+| Tests / watch                                  | `npm test` / `npm run test:watch`                                                |
+| One test file                                  | `npx vitest run packages/core/src/config.test.ts`                                |
+| **Full check (must pass before every commit)** | `npm run check`                                                                  |
+| Run the CLI from source                        | `npm run dev:cli -- scan <path>`                                                 |
+| Run the built CLI                              | `node packages/cli/dist/bin.js scan <path>`                                      |
+| Local services (needs Docker)                  | `docker compose up -d postgres temporal`                                         |
+| Temporal without Docker                        | `temporal server start-dev` (Temporal CLI)                                       |
+| Build the scanner image (needs Docker)         | `docker compose --profile build build scanners`                                  |
+| Plant the fixture's fake secret (gitignored)   | `npm run fixtures:plant`                                                         |
+| Re-capture real scanner output for fixtures    | `npm run fixtures:capture` (set `CODEWARDEN_{SEMGREP,GITLEAKS,OSV_SCANNER}_BIN`) |
+| Real-scanner tests (opt-in, no network)        | set `CODEWARDEN_SEMGREP_BIN` and `CODEWARDEN_GITLEAKS_BIN`, then `npm test`      |
+| Evals (from M3)                                | `npm run eval` (replay, offline) / `npm run eval -- --live` (paid)               |
+| Build only the receiver (what Vercel runs)     | `npm run build:github-app`                                                       |
+| Manual production deploy (see Deployment)      | `npx --yes vercel@65.12.1 deploy --prod --yes`                                   |
 
 `npm run check` = `format:check && lint && typecheck && build && test`. It takes a few minutes on
 Windows (typed linting dominates).

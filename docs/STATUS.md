@@ -1,10 +1,10 @@
 # Status
 
-**Current milestone:** M1 (scanner adapters, SARIF, finding model, CLI `scan`). M0 is complete; M1 tasks 1.1 to 1.6 are done.
+**Current milestone:** M1 (scanner adapters, SARIF, finding model, CLI `scan`). M0 is complete; M1 tasks 1.1 to 1.7 are done.
 
 **Live:** https://codewarden-theta.vercel.app (Vercel project `codewarden`): the webhook receiver, health check only; webhooks answer 503 until the App exists.
 
-## Last session (2026-11-24): tasks 1.1 to 1.6
+## Last session (2026-11-24): tasks 1.1 to 1.7
 
 - 1.1 `core/src/finding.ts`: the finding model (a zod union on `category`), line-independent fingerprint IDs and `buildFindings`; `core/src/severity.ts`: the severity scale and mapping table (D22, D23).
 - 1.2 `core/src/sarif.ts`: `readSarif(text, { root })`, validated per run and per result, with scan-root-relative path resolution; `text.ts` and `issues.ts` shared helpers; a repo test rejects invisible Unicode format characters (D24).
@@ -12,12 +12,12 @@
 - 1.4 `core/src/scanners/semgrep.ts`: `semgrepCommand()` (vendored rules, `--no-rewrite-rule-ids`, `--disable-nosem`, no telemetry, registry configs refused) and `parseSemgrepSarif()`; `scanners/sarif-findings.ts` shared by SARIF adapters (D26).
 - 1.5 `core/src/scanners/gitleaks.ts`: `gitleaksCommand()` (explicit vendored config, `--ignore-gitleaks-allow`, no `--redact`) and `parseGitleaksSarif()` (marker and digest only; raw values in a non-serialisable `secretValues`); `core/src/redaction.ts` holds the marker helpers (D27).
 - 1.6 `core/src/scanners/osv-scanner.ts`: `osvScannerCommand()` (JSON, empty vendored config, `--allow-no-lockfiles`, no call analysis) and `parseOsvScannerJson()` (one finding per advisory group with fixed versions and CVSS-based severity); path resolution moved to `scan-path.ts`; provenance fields renamed `runIndex`/`resultIndex` (D28).
+- 1.7 `core/src/scanners/runner.ts` (`ScannerRunner`, `ScannerRunError`) and `local-runner.ts` (no shell, allow-listed env, timeout, output cap, process-tree kill, `version()`); an opt-in test runs the real Semgrep and gitleaks and matches the captured finding IDs (D29).
 - Semgrep 1.184.0 runs natively on Windows from `.codewarden/venvs/semgrep` (SETUP.md). gitleaks 8.30.1 is in `~/.local/bin`, OSV-Scanner 2.7.0 in `~/go/bin`. ESLint now ignores `.codewarden/`.
-- Local env fix: stale `node_modules/@codewarden/*` links (the repo moved); `npm ci` fixed them.
 
 ## Next task
 
-PLAN.md task **1.7**: the `ScannerRunner` interface and the local-exec runner: run a `ScannerCommand` (from the adapters) with `execFile`/`spawn`, no shell, a timeout, an output byte cap and a minimal environment (plus the command's `env`); accept only the command's `okExitCodes`. Tests with a fake scanner script.
+PLAN.md task **1.8**: the unified diff parser (D16): changed files and added-line ranges; renames, deletions, binary files, CRLF, `\ No newline at end of file`; then `inDiff` filtering of findings (dependency findings count when their lockfile changed). Tests.
 
 ## Open issues and blockers
 

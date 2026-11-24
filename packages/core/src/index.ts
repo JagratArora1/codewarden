@@ -135,3 +135,23 @@ export {
   type ParseOsvScannerOptions,
 } from './scanners/osv-scanner.js';
 export { parseScanRoot, toScanRelativePath, type Resolved, type ScanRoot } from './scan-path.js';
+export {
+  parseVersion,
+  RUN_FAILURE_REASONS,
+  ScannerRunError,
+  VERSION_ARGS,
+  type RunFailureReason,
+  type ScannerRunner,
+  type ScannerRunOptions,
+  type ScannerRunResult,
+} from './scanners/runner.js';
+export {
+  ALLOWED_ENV_VARS,
+  createLocalRunner,
+  DEFAULT_MAX_OUTPUT_BYTES,
+  DEFAULT_STDERR_TAIL_BYTES,
+  DEFAULT_TIMEOUT_MS,
+  minimalEnv,
+  type LocalRunnerOptions,
+  type ScannerBinary,
+} from './scanners/local-runner.js';

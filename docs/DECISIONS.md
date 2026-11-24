@@ -485,3 +485,35 @@ gitleaks.toml` only extends the built-in rules.
   `--fail-on` thresholds).
 - **Why:** Dependency findings need fixed versions to be actionable, and the dependency scanner,
   like the others, must not be configurable by the code under review.
+
+## D29. Scanner runner: one interface, a local-exec runner with an allow-listed environment
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/scanners/runner.ts` defines `ScannerRunner` (`run(command, { cwd })`
+  and `version(tool)`) and `ScannerRunError` (reasons `spawn-failed`, `timeout`,
+  `output-too-large`, `exit-code`; the message never includes scanner output, the stderr tail
+  is kept separately as untrusted). `core/src/scanners/local-runner.ts` implements it for
+  development:
+  - `spawn` with an argument array, `shell: false`, stdin closed, hidden windows; on POSIX the
+    scanner leads its own process group so a kill reaches `semgrep-core` too, on Windows
+    `taskkill /T /F` does the same.
+  - Environment: an allow-list (PATH, PATHEXT, HOME, USERPROFILE, temp directories, LANG,
+    LC_ALL, SYSTEMROOT, WINDIR, APPDATA, LOCALAPPDATA; matched case-insensitively) plus
+    `PYTHONUTF8=1` and the command's own variables. API keys, tokens, `DATABASE_URL` and scanner
+    settings such as `GITLEAKS_CONFIG` never reach a scanner.
+  - Limits: 10-minute timeout and a 64 MiB stdout cap by default; past either, the process tree
+    is killed. Only the command's `okExitCodes` count as success.
+  - `version(tool)` runs the scanner's version command and parses `x.y.z`, because gitleaks'
+    SARIF reports `v8.0.0`.
+  - Scanner binaries are configured per tool (`{ command, prefixArgs }`), so a Python
+    interpreter with `-m semgrep` works as well as an executable.
+  - Tests drive a fake scanner script; an opt-in test (`real-scanners.test.ts`, skipped unless
+    `CODEWARDEN_SEMGREP_BIN` and `CODEWARDEN_GITLEAKS_BIN` are set) runs the real Semgrep and
+    gitleaks and checks that live finding IDs equal the captured ones. OSV-Scanner is excluded
+    from it because its online mode calls the OSV API and tests must not touch the network.
+- **Alternatives:** `execFile` with `maxBuffer` (it can't keep only a stderr tail or report
+  which limit fired); passing the parent environment (leaks credentials into processes that
+  read attacker-controlled files); a deny-list (misses variables added later).
+- **Why:** Local execution has no sandbox, so the runner must at least not hand scanners
+  secrets or let them run or write without bound. The interface lets the Docker runner (task
+  6.2) replace it without touching adapters.
