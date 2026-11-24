@@ -517,3 +517,29 @@ gitleaks.toml` only extends the built-in rules.
 - **Why:** Local execution has no sandbox, so the runner must at least not hand scanners
   secrets or let them run or write without bound. The interface lets the Docker runner (task
   6.2) replace it without touching adapters.
+
+## D30. Diff parser: count-driven hunks, safe paths, and what "in the diff" means
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/diff.ts` (implements D16):
+  - `parseUnifiedDiff(text)` reads `git diff`, `git format-patch` and plain `diff -u` output into
+    files (old and new path, status added/deleted/modified/renamed/copied, binary flag) and the
+    new version's added-line ranges. Hunks are consumed by their `@@` line counts, so content
+    lines that look like headers (`--- old comment` for a removed `-- old comment`) stay content.
+    Paths come from `---`/`+++` and `rename`/`copy` lines first (the `diff --git` header is
+    ambiguous with spaces), with `a/`/`b/` stripped when both sides use them, timestamps cut at
+    the tab, and git's C-quoted paths decoded (octal escapes are UTF-8 bytes). CRLF and
+    `\ No newline at end of file` are handled; binary changes have no lines.
+  - Nothing throws: unsafe paths (`..`, absolute) drop the file, malformed hunk headers and
+    truncated hunks are reported as value-free problems, and parsing continues.
+  - `isInDiff(finding, diff)`: a code or secret finding is in the diff when its line range
+    overlaps an added range (any finding in a changed binary file counts); a dependency finding
+    when its lockfile gained lines; never in deleted, renamed-only or mode-only files.
+    `markInDiff` returns new findings with `inDiff` set.
+  - Tested against real `git diff` output from a scratch repository covering every case
+    (`src/fixtures/diffs/git-sample.diff`, stored `-text` so its CRLF lines survive).
+- **Known limit:** a lockfile change marks every dependency finding on that lockfile as in the
+  diff, including vulnerable versions that were already there. The worker (task 4.6) should
+  report only dependency findings absent from a scan of the base commit.
+- **Why:** PR reviews must comment only on what the PR changed (findings elsewhere are noise
+  and belong to a full scan), and the diff comes from the untrusted PR author.

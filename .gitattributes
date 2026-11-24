@@ -2,3 +2,6 @@
 * text=auto eol=lf
 *.png binary
 *.jpg binary
+
+# Diff fixtures are byte-exact test input (some contain CRLF content lines): no conversion.
+packages/core/src/fixtures/diffs/*.diff -text

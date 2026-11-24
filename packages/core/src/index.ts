@@ -155,3 +155,13 @@ export {
   type LocalRunnerOptions,
   type ScannerBinary,
 } from './scanners/local-runner.js';
+export {
+  DIFF_FILE_STATUSES,
+  isInDiff,
+  markInDiff,
+  parseUnifiedDiff,
+  type DiffFile,
+  type DiffFileStatus,
+  type LineRange,
+  type ParsedDiff,
+} from './diff.js';

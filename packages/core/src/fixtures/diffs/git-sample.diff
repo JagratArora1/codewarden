@@ -1,0 +1,97 @@
+diff --git a/db/schema.sql b/db/schema.sql
+index 7c1077c..d016c88 100644
+--- a/db/schema.sql
++++ b/db/schema.sql
+@@ -1,3 +1,3 @@
+ SELECT 1;
+--- old comment
+ SELECT 2;
++SELECT 3;
+diff --git "a/docs/caf\303\251 menu.md" "b/docs/caf\303\251 menu.md"
+index 587be6b..b77b4eb 100644
+--- "a/docs/caf\303\251 menu.md"	
++++ "b/docs/caf\303\251 menu.md"	
+@@ -1 +1,2 @@
+ x
++y
+diff --git a/docs/logo.png b/docs/logo.png
+index a6a3e7f..47230d9 100644
+Binary files a/docs/logo.png and b/docs/logo.png differ
+diff --git a/docs/note.txt b/docs/note.txt
+index 13d69e3..a0b4ae7 100644
+--- a/docs/note.txt
++++ b/docs/note.txt
+@@ -1 +1,2 @@
+-no newline yet
+\ No newline at end of file
++no newline yet
++now two lines
+\ No newline at end of file
+diff --git a/src/moved.js b/lib/moved.js
+similarity index 100%
+rename from src/moved.js
+rename to lib/moved.js
+diff --git a/src/renamed.js b/lib/renamed.js
+similarity index 81%
+rename from src/renamed.js
+rename to lib/renamed.js
+index b53116a..36637d8 100644
+--- a/src/renamed.js
++++ b/lib/renamed.js
+@@ -1,6 +1,6 @@
+ edit 1
+ edit 2
+-edit 3
++edit 3 changed
+ edit 4
+ edit 5
+ edit 6
+diff --git a/run.sh b/run.sh
+old mode 100644
+new mode 100755
+diff --git a/src/app.js b/src/app.js
+index ac9837c..71d988d 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -2,7 +2,7 @@ line 1
+ line 2
+ line 3
+ line 4
+-line 5
++line 5 changed
+ line 6
+ line 7
+ line 8
+@@ -23,6 +23,8 @@ line 22
+ line 23
+ line 24
+ line 25
++line 25b added
++line 25c added
+ line 26
+ line 27
+ line 28
+diff --git a/src/crlf.txt b/src/crlf.txt
+index c30dea8..d5a6cc6 100644
+--- a/src/crlf.txt
++++ b/src/crlf.txt
+@@ -1,2 +1,3 @@
+ a
+-b
++B
++c
+diff --git a/src/new.js b/src/new.js
+new file mode 100644
+index 0000000..17b617d
+--- /dev/null
++++ b/src/new.js
+@@ -0,0 +1,2 @@
++new file
++second
+diff --git a/src/old.js b/src/old.js
+deleted file mode 100644
+index 4202011..0000000
+--- a/src/old.js
++++ /dev/null
+@@ -1 +0,0 @@
+-to be deleted
