@@ -1,7 +1,8 @@
 # codewarden architecture
 
-Status: design for milestones M1 to M8. Only M0 (the scaffold) is built, plus the webhook
-receiver's health check, signature check and Vercel deployment (§13). Sections marked
+Status: design for milestones M1 to M8. Built so far: M0 (the scaffold), the finding model
+(§4.1, task 1.1), and the webhook receiver's health check, signature check and Vercel
+deployment (§13). Sections marked
 **verify** depend on API or tool behaviour to confirm against the docs or source when
 implementing.
 
@@ -117,6 +118,23 @@ type Finding = {
 
 Severity mapping (Semgrep `ERROR/WARNING/INFO`, SARIF `level`, CVSS from OSV) lives in one table
 in core, tested per scanner.
+
+As built in task 1.1 (`core/src/finding.ts`, `core/src/severity.ts`; DECISIONS D22, D23):
+
+- The zod schema is a union on `category` rather than optional fields: a `secret` finding always
+  has `secret`, a `dependency` finding always has `dependency`, and nothing else has either.
+- `id` hashes `[scheme version, tool, ruleId, path, content, occurrence]`. Content is the
+  whitespace-collapsed matched code (SAST), the secret's digest prefix (never the raw secret), or
+  the package's ecosystem, name and version. Line numbers aren't hashed, so an ID survives code
+  moving above it; identical content in one file is numbered by position.
+- Adapters create findings only through `buildFindings(drafts)`, which cleans scanner text
+  (control characters, terminal escapes, bidi controls), caps lengths, normalises CWE and OWASP
+  tags, and returns invalid drafts separately with reasons but no values, so one bad result never
+  stops a run.
+- Paths are scan-root-relative and `/`-separated; anything absolute or containing `.`/`..`
+  segments is rejected. Other odd characters are allowed and must be escaped by renderers. Code
+  that reads files by `location.path` still resolves it against the root and checks it stays
+  inside (symlinks included).
 
 ### 4.2 Triage verdict (structured output, zod)
 
@@ -419,6 +437,13 @@ Validation errors list variable names, never values.
    (gRPC) can start a workflow on Temporal Cloud from a Node.js Vercel function within the
    webhook timeout, and pick a Postgres driver that suits short-lived functions (Neon's pooled
    connection string or its serverless driver).
+10. **Suppressions inside the scanned repo.** The scanned code is attacker-controlled, and each
+    scanner may read configuration or suppressions from it: Semgrep `.semgrepignore` and
+    `nosemgrep` comments; gitleaks `.gitleaks.toml`, `.gitleaksignore` and `gitleaks:allow`
+    comments; OSV-Scanner `osv-scanner.toml` ignore entries (verify each for the pinned versions).
+    A PR could add one to hide its own finding. Decide in tasks 1.4 to 1.6 whether to pass
+    explicit configs, turn in-repo suppressions off (Semgrep has a flag for `nosemgrep`; verify),
+    or honour them but report every suppression a diff adds.
 
 ## 13. Deployment
 

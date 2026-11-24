@@ -264,3 +264,65 @@ supersedes it.
   function, so it can be live now and become the App's webhook URL in M4. Building in Actions
   ships exactly what CI tested. The long-running worker and the Docker sandbox can't run on
   Vercel at all (ARCHITECTURE §13.1).
+
+## D22. Finding model: a category union with line-independent fingerprints
+
+- **Date:** 2026-11-24
+- **Decision:**
+  - `FindingSchema` (`core/src/finding.ts`) is a zod discriminated union on `category`, built from
+    strict objects: a `secret` finding always carries `secret`, a `dependency` finding always
+    carries `dependency`, and no other finding carries either. Tools per category: `sast` from
+    Semgrep; `secret` from gitleaks or Semgrep; `dependency` from OSV-Scanner.
+  - Finding ID: the first 32 hex characters (128 bits) of sha256 over
+    `JSON.stringify(['codewarden-finding/v1', tool, ruleId, path, content, occurrence])`.
+    `content` is the matched code with whitespace collapsed and NFC applied (SAST), the secret's
+    digest prefix (secrets: never the raw text or the line holding it), or the package's
+    ecosystem, name and version (dependencies; the advisory is the rule ID). Line numbers are not
+    an input. Findings with identical inputs are numbered (`occurrence`) in position order. A
+    known-answer test pins the scheme; changing it means bumping the version tag.
+  - Adapters create findings only through `buildFindings(drafts)`. It strips control characters
+    (including ESC) and Unicode bidi controls from scanner text, caps lengths by truncating, and
+    normalises CWE (`CWE-89`) and OWASP (`A03:2021`) tags, dropping tags it can't read. So a
+    finding is never lost over its metadata. Drafts that still fail (unsafe path, impossible
+    lines) come back in `rejected` with field names and reasons, never values, for the caller to
+    count and report.
+  - Paths are repo-relative and `/`-separated, with no absolute or drive prefix, empty segments,
+    or `.`/`..` segments (`\` also counts as a separator for the dot check, because Windows treats
+    it as one). Other characters are allowed, so renderers must escape paths.
+- **Alternatives:**
+  - Optional `secret` and `dependency` fields, as first sketched in ARCHITECTURE §4.1: this
+    allows a secret finding with no redacted match.
+  - Line numbers in the fingerprint: IDs would change whenever code above the finding moves, so PR
+    comments, feedback (M7) and eval labels (M3) would lose track of their finding.
+  - Hashing the raw line for secrets: the ID would become a hash of the secret, which can be
+    brute-forced for weak passwords.
+  - Rejecting unusual file names (control characters, bidi marks): a repo could then hide
+    findings just by naming files oddly.
+- **Why:** A stable ID is what links one finding across pushes to its PR comment, its feedback
+  and its eval label. The union makes invalid combinations unrepresentable for every consumer.
+  128 bits makes accidental collisions negligible, and 32 characters is still short enough for
+  comment markers and the MCP `explain_finding` input.
+
+## D23. One severity table; unknown labels are left to the adapter
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/severity.ts` holds the five-level scale (`critical` > `high` > `medium` >
+  `low` > `info`), its ordering for `--fail-on`, and `SEVERITY_MAPPING`:
+  - SARIF level: `error` → high, `warning` → medium, `note` → low, `none` → info. A missing level
+    falls back to `warning`, as SARIF does.
+  - Semgrep: `CRITICAL`/`HIGH`/`MEDIUM`/`LOW`, plus the legacy labels `ERROR` → high, `WARNING` →
+    medium, `INFO` → low.
+  - CVSS base score: the FIRST qualitative bands (9.0+ critical, 7.0+ high, 4.0+ medium, above 0
+    low, 0 info).
+  - GHSA labels as they appear in OSV records: `MODERATE` → medium.
+  - gitleaks: always `high`.
+
+  Label lookups ignore case, match only the table's own keys (so `constructor` doesn't resolve)
+  and return `undefined` for unknown labels or scores outside 0 to 10. Each adapter then chooses
+  and documents its own fallback.
+
+- **Alternatives:** severity constants inside each adapter; secrets as `critical`.
+- **Why:** One table is reviewable in one place and tested per scanner. Secrets are `high` rather
+  than `critical` because a committed secret's impact depends on what it unlocks. They can't be
+  dismissed by triage anyway (ARCHITECTURE §4.2), and a `--fail-on high` gate catches them. The
+  Semgrep and GHSA rows still need checking against the pinned scanners in tasks 1.4 and 1.6.
