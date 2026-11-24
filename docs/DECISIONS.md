@@ -799,3 +799,27 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
 - **Why:** Jagrat's instruction. The cost is real: v0.1 ships without measured triage numbers,
   the project's main differentiator. The harness is ready, so they follow as soon as an API key
   is available.
+
+## D39. Pricing from the live price page, priced per model, and a budget guard that errs high
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/pricing.ts`:
+  - Rates (USD per million tokens) for Fable 5.2 and 5.1, Opus 5.5, Opus 5, Opus 4.8, Sonnet
+    5.5, Sonnet 5 and Haiku 5.5: input, 5-minute and 1-hour cache writes, cache reads and
+    output, copied from https://platform.claude.com/docs/en/about-claude/pricing on 2026-11-24
+    (`PRICING_CHECKED_ON`). The live page corrected the cached table in one way that matters:
+    cache-read multipliers differ by model (Opus 5.5 and Sonnet 5.5 0.05x input, Fable 5.2 and
+    5.1 0.025x, most others 0.1x), so each rate is stored explicitly rather than derived.
+  - `priceUsage` prices each model's usage at that model's rates (a fallback is billed at the
+    fallback model's own rates). Haiku 5.5's long-prompt tier applies to every category when one
+    request's prompt (input plus cache reads plus cache writes) is over 100,000 tokens, as the
+    page states. The Batch API halves input and output; the page lists no batch cache prices, so
+    cache tokens keep standard rates. Cache writes use the 5-minute rate (the only TTL
+    codewarden sets). A model missing from the table is priced at the highest rate of each kind
+    and flagged `estimated`, so a budget errs high. Data-residency pricing (`inference_geo`,
+    1.1x) doesn't apply: codewarden doesn't set it.
+  - `BudgetGuard(limit)` allows another call while the amount spent plus the most expensive call
+    so far fits under the limit; the first call is always allowed, so the per-PR cap can be
+    exceeded by at most one call's cost.
+- **Why:** Cost per PR is a published metric (CLAUDE.md), so the rates must be traceable to a
+  dated source, and the guard must never let a review run past its cap by more than one call.

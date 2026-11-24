@@ -235,16 +235,20 @@ user    [PR context: changed files list, relevant hunks, redacted]              
 
 **Cost and latency tracking.** Every call records `input_tokens`, `output_tokens`,
 `cache_creation_input_tokens`, `cache_read_input_tokens`, served model and wall-clock latency.
-`core/pricing.ts` (M2) holds dated per-model rates. From the Anthropic model table (cached
-2026-11-03; re-check the live pricing page when implementing):
+`core/pricing.ts` holds dated per-model rates, checked against
+https://platform.claude.com/docs/en/about-claude/pricing on 2026-11-24 (D39), in USD per million
+tokens:
 
-| Model               | Input $/MTok                            | Output $/MTok | Cache read $/MTok |
-| ------------------- | --------------------------------------- | ------------- | ----------------- |
-| `claude-opus-5-5`   | 4.00                                    | 20.00         | 0.20              |
-| `claude-sonnet-5-5` | 2.00                                    | 10.00         | 0.10              |
-| `claude-haiku-5-5`  | 0.10 (≤100K-token prompts) / 0.50 above | 0.50 / 2.50   | 0.1 × input       |
+| Model                                          | Input | 5-minute cache write | Cache read | Output |
+| ---------------------------------------------- | ----- | -------------------- | ---------- | ------ |
+| `claude-opus-5-5`                              | 4.00  | 5.00                 | 0.20       | 20.00  |
+| `claude-sonnet-5-5`                            | 2.00  | 2.50                 | 0.10       | 10.00  |
+| `claude-haiku-5-5`                             | 0.10  | 0.125                | 0.01       | 0.50   |
+| `claude-haiku-5-5`, prompt over 100,000 tokens | 0.50  | 0.625                | 0.05       | 2.50   |
 
-5-minute cache writes cost 1.25× input and 1-hour writes 2×. Batch requests cost 50%.
+Cache-read multipliers differ by model (0.05x input on Opus 5.5 and Sonnet 5.5, 0.025x on Fable
+5.x, 0.1x on most others). 1-hour cache writes cost 2x input. The Batch API halves input and
+output. A fallback is billed at the fallback model's rates.
 
 **Where the cheaper models fit.** Default: Opus 5.5 triages (precision-critical). The fast model
 writes the PR summary from already-validated verdicts. Evals measure, before any cascade is built:
