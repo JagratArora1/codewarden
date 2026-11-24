@@ -49,6 +49,31 @@ export interface ScanReport {
   readonly complete: boolean;
   /** Problems reading the diff, in diff mode (value-free). */
   readonly diffProblems: readonly string[];
+  /**
+   * Raw secret values the scan found, for redacting code windows before triage. Not enumerable:
+   * `JSON.stringify`, spreads and loggers never see it. Never log, store or send it.
+   */
+  readonly knownSecrets: readonly KnownSecret[];
+}
+
+class ScanReportResult implements ScanReport {
+  readonly findings: readonly Finding[];
+  readonly scanners: readonly ScannerSummary[];
+  readonly complete: boolean;
+  readonly diffProblems: readonly string[];
+  readonly #knownSecrets: readonly KnownSecret[];
+
+  constructor(fields: Omit<ScanReport, 'knownSecrets'>, knownSecrets: readonly KnownSecret[]) {
+    this.findings = fields.findings;
+    this.scanners = fields.scanners;
+    this.complete = fields.complete;
+    this.diffProblems = fields.diffProblems;
+    this.#knownSecrets = knownSecrets;
+  }
+
+  get knownSecrets(): readonly KnownSecret[] {
+    return this.#knownSecrets;
+  }
 }
 
 interface ToolRun {
@@ -168,10 +193,13 @@ export async function scanDirectory(options: ScanOptions): Promise<ScanReport> {
   if (options.diff !== undefined) {
     findings = markInDiff(findings, options.diff).filter((finding) => finding.inDiff);
   }
-  return {
-    findings: findings.sort(compareFindings),
-    scanners: runs.map((run) => run.summary),
-    complete: runs.every((run) => run.summary.status === 'ok'),
-    diffProblems: options.diff?.problems ?? [],
-  };
+  return new ScanReportResult(
+    {
+      findings: findings.sort(compareFindings),
+      scanners: runs.map((run) => run.summary),
+      complete: runs.every((run) => run.summary.status === 'ok'),
+      diffProblems: options.diff?.problems ?? [],
+    },
+    known,
+  );
 }

@@ -264,3 +264,18 @@ export async function callTriage(
   }
   return { kind: 'verdict', verdict: parsed.data, meta };
 }
+
+/**
+ * True when the environment holds Anthropic credentials. Only the two variables are checked;
+ * an `ant auth login` profile (which the SDK can also use) is not detected here.
+ */
+export function hasAnthropicCredentials(
+  env: Readonly<Record<string, string | undefined>>,
+): boolean {
+  return (env.ANTHROPIC_API_KEY ?? '') !== '' || (env.ANTHROPIC_AUTH_TOKEN ?? '') !== '';
+}
+
+/** The real client, with credentials resolved by the SDK from the environment. */
+export function createMessageFromEnvironment(): CreateMessage {
+  return sdkCreateMessage(new Anthropic());
+}

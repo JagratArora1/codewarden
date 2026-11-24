@@ -1,5 +1,11 @@
 import { Command, InvalidArgumentError, Option } from 'commander';
-import { SCANNER_TOOLS, VERSION, type ScannerTool } from '@codewarden/core';
+import {
+  EFFORT_LEVELS,
+  SCANNER_TOOLS,
+  VERSION,
+  type Effort,
+  type ScannerTool,
+} from '@codewarden/core';
 import {
   FAIL_ON_LEVELS,
   OUTPUT_FORMATS,
@@ -27,6 +33,13 @@ function oneOf<T extends string>(allowed: readonly T[]): (value: string) => T {
   };
 }
 
+function parseModel(value: string): string {
+  if (!/^claude-[a-z0-9.-]+$/u.test(value)) {
+    throw new InvalidArgumentError('expected a Claude model ID such as claude-opus-5-5');
+  }
+  return value;
+}
+
 function parseScanners(value: string): ScannerTool[] {
   const parse = oneOf(SCANNER_TOOLS);
   const tools = value.split(',').map((name) => parse(name.trim()));
@@ -47,6 +60,11 @@ Exit codes:
   0  every scanner ran and no finding reached --fail-on
   1  every scanner ran and at least one finding reached --fail-on
   2  usage or configuration error, or a scanner failed (an incomplete scan is never clean)
+
+Triage:
+  Runs only when ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN is set; otherwise the scan is
+  reported unreviewed. With triage, --fail-on uses the triaged severity and ignores findings
+  judged false positives, except secrets and scanner-critical findings, which can't be dismissed.
 
 Configuration (environment):
   CODEWARDEN_SEMGREP_BIN, CODEWARDEN_GITLEAKS_BIN, CODEWARDEN_OSV_SCANNER_BIN
@@ -104,6 +122,16 @@ export function buildProgram(deps: ProgramDeps = {}): Command {
       false,
     )
     .option('--no-triage', 'skip Claude triage and print raw scanner findings')
+    .addOption(
+      new Option('--model <id>', 'triage model (default: CODEWARDEN_TRIAGE_MODEL)').argParser(
+        parseModel,
+      ),
+    )
+    .addOption(
+      new Option('--effort <level>', `triage effort (${EFFORT_LEVELS.join(' | ')})`).argParser(
+        oneOf<Effort>(EFFORT_LEVELS),
+      ),
+    )
     .addHelpText('after', HELP_AFTER)
     .action(async (target: string, options: ScanOptions) => {
       process.exitCode = await scan(target, {
@@ -113,6 +141,8 @@ export function buildProgram(deps: ProgramDeps = {}): Command {
         root: options.root,
         scanners: options.scanners,
         honourSuppressions: options.honourSuppressions,
+        model: options.model,
+        effort: options.effort,
       });
     });
 

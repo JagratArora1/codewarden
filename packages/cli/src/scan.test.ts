@@ -8,6 +8,8 @@ import {
   FindingSchema,
   readSarif,
   SarifLogSchema,
+  type ApiMessage,
+  type CreateMessage,
   type ScannerBinary,
   type ScannerTool,
 } from '@codewarden/core';
@@ -75,6 +77,7 @@ function run(
   options: Partial<ScanOptions> = {},
   overrides: Partial<Record<ScannerTool, ScannerBinary>> = {},
   env = {},
+  createMessage?: CreateMessage,
 ) {
   const out: string[] = [];
   const err: string[] = [];
@@ -93,6 +96,7 @@ function run(
       }),
     writeOut: (text) => out.push(text),
     writeErr: (text) => err.push(text),
+    ...(createMessage === undefined ? {} : { createMessage }),
   });
   const full: ScanOptions = {
     format: 'text',
@@ -128,10 +132,10 @@ describe('codewarden scan <directory>', E2E, () => {
     expect((await run('.', { failOn: 'low' })).code).toBe(1);
   });
 
-  it('says that triage is not available yet when it was asked for', async () => {
-    expect((await run('.', { triage: true })).err).toMatch(
-      /triage is not available yet \(milestone M2\)/u,
-    );
+  it('runs scan-only, and says so, when there are no Anthropic credentials', async () => {
+    const { err, out } = await run('.', { triage: true });
+    expect(err).toMatch(/no Anthropic credentials \(ANTHROPIC_API_KEY\), so triage is skipped/u);
+    expect(out).not.toContain('Triage:');
   });
 
   it('writes JSON with schema-valid findings and scanner summaries', async () => {
@@ -247,5 +251,106 @@ describe('codewarden scan failures', E2E, () => {
   it('escapes a hostile target name in error messages', async () => {
     const { err } = await run(`evil${String.fromCharCode(27)}[2J`);
     expect(err).toContain('evil\\u{1b}[2J does not exist');
+  });
+});
+
+describe('codewarden scan with triage (fake model)', E2E, () => {
+  // Assembled at runtime; never a real key. The fake client never calls the network.
+  const env = { ANTHROPIC_API_KEY: ['sk', 'ant', 'test', 'not-a-key'].join('-') };
+  const falsePositive = JSON.stringify({
+    verdict: 'false_positive',
+    severity: 'info',
+    exploitability: 'not_exploitable',
+    confidence: 'high',
+    reasoning: 'The value is a constant.',
+    attackScenario: null,
+    fix: null,
+  });
+  const fakeModel =
+    (sent: unknown[]): CreateMessage =>
+    (params) => {
+      sent.push(params);
+      const reply: ApiMessage = {
+        id: 'msg_fake',
+        model: params.model,
+        stop_reason: 'end_turn',
+        stop_details: null,
+        content: [{ type: 'text', text: falsePositive } as { type: string }],
+        usage: {
+          input_tokens: 100,
+          output_tokens: 50,
+          cache_creation_input_tokens: 0,
+          cache_read_input_tokens: 900,
+          iterations: null,
+        },
+      };
+      return Promise.resolve(reply);
+    };
+
+  beforeAll(() => {
+    // Real files behind the replayed findings, so code windows (and their redaction) are exercised.
+    mkdirSync(join(root, 'config'), { recursive: true });
+    writeFileSync(
+      join(root, 'config', 'credentials.local.js'),
+      [
+        "'use strict';",
+        '// fake',
+        '// fake',
+        `module.exports = { API_TOKEN: '${fixtureSecret()}' };`,
+        '',
+      ].join('\n'),
+    );
+    writeFileSync(
+      join(root, 'src', 'server.js'),
+      readFileSync(new URL('vulnerable-app/src/server.js', CORE_FIXTURES), 'utf8'),
+    );
+  });
+
+  it('never sends the planted secret to the model', async () => {
+    const sent: unknown[] = [];
+    await run('.', { triage: true }, {}, env, fakeModel(sent));
+    expect(sent).toHaveLength(9);
+    expect(JSON.stringify(sent)).not.toContain(fixtureSecret());
+    expect(JSON.stringify(sent)).toContain('[REDACTED:github-pat:');
+  });
+
+  it('shows each verdict and a cost and latency summary, with the model and effort asked for', async () => {
+    const sent: { model: string; output_config?: { effort?: string } }[] = [];
+    const { out } = await run(
+      '.',
+      { triage: true, model: 'claude-sonnet-5-5', effort: 'low' },
+      {},
+      env,
+      fakeModel(sent),
+    );
+    expect(sent[0]).toMatchObject({ model: 'claude-sonnet-5-5', output_config: { effort: 'low' } });
+    expect(out).toContain(
+      'Triage: false_positive · severity info · not_exploitable · confidence high · likely false positive',
+    );
+    expect(out).toContain('kept visible: cannot be dismissed');
+    expect(out).toMatch(
+      /Triage: claude-sonnet-5-5, effort low, prompt [0-9a-f]{12}: 9 call\(s\), \$[0-9.]+ at API list prices, median latency [0-9.]+ s, cache hits 90%\./u,
+    );
+  });
+
+  it('gates --fail-on on triaged severities but never lets a secret be dismissed', async () => {
+    expect((await run('.', { triage: true }, {}, env, fakeModel([]))).code).toBe(1);
+    const withoutSecrets = await run(
+      '.',
+      { triage: true, scanners: ['semgrep', 'osv-scanner'] },
+      {},
+      env,
+      fakeModel([]),
+    );
+    expect(withoutSecrets.code).toBe(0);
+  });
+
+  it('includes the triage results in JSON output', async () => {
+    const { out } = await run('.', { triage: true, format: 'json' }, {}, env, fakeModel([]));
+    const document = JSON.parse(out) as {
+      triage: { status: string; calls: number; results: unknown[] };
+    };
+    expect(document.triage).toMatchObject({ status: 'run', calls: 9 });
+    expect(document.triage.results).toHaveLength(9);
   });
 });

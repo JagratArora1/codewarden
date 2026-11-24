@@ -137,11 +137,14 @@ A directory is scanned whole. A file is read as a unified diff (`git diff`, `git
 | `--fail-on <severity>`  | `critical`, `high` (default), `medium`, `low`, `info`, or `never`                |
 | `--scanners <list>`     | Comma-separated subset of `semgrep,gitleaks,osv-scanner`                         |
 | `--honour-suppressions` | Respect `nosemgrep`, `gitleaks:allow` and `osv-scanner.toml` in the scanned code |
-| `--no-triage`           | Skip Claude triage (triage arrives in M2; findings are unreviewed until then)    |
+| `--no-triage`           | Skip Claude triage (it runs only when `ANTHROPIC_API_KEY` is set)                |
+| `--model`, `--effort`   | Triage model and effort (default: `CODEWARDEN_TRIAGE_MODEL`, `_EFFORT`)          |
 
 Exit codes: **0** every scanner ran and no finding reached `--fail-on`; **1** every scanner ran
 and at least one finding did; **2** usage or configuration error, or a scanner failed (an
-incomplete scan is never reported as clean).
+incomplete scan is never reported as clean). With triage, a finding counts at its triaged severity and a likely
+false positive doesn't count, except secrets and scanner-critical findings, which can't be
+dismissed. Without Anthropic credentials the scan runs unreviewed and says so.
 
 Scanner executables come from `CODEWARDEN_SEMGREP_BIN`, `CODEWARDEN_GITLEAKS_BIN` and
 `CODEWARDEN_OSV_SCANNER_BIN` (default: the names on `PATH`), with

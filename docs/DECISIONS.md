@@ -969,3 +969,24 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   fence one backtick longer than any run inside the content, so a patch can't close its block.
 - **Why:** A prompt injection in the scanned code can steer what the model writes, and PR comments
   render as Markdown in the browsers of everyone reviewing the pull request.
+
+## D46. CLI triage: only with credentials, gated on triaged severity, secrets for redaction only
+
+- **Date:** 2026-11-24
+- **Decision:** `codewarden scan` (task 2.8):
+  - Triage runs only when `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set (an `ant auth login`
+    profile is not detected). Otherwise the scan is reported unreviewed with a notice on stderr:
+    the normal case until an API key exists (D38). `--model` and `--effort` override
+    `CODEWARDEN_TRIAGE_MODEL` and `CODEWARDEN_TRIAGE_EFFORT`; the per-review finding limit and
+    budget come from the core config.
+  - With triage, `--fail-on` uses each finding's triaged severity and ignores findings the policy
+    collapsed as likely false positives. Secrets and scanner-critical findings are never collapsed
+    and can't be lowered below the scanner's severity (D33), so they still fail the gate.
+  - All three formats show the verdicts; text adds a summary (model, effort, `PROMPT_VERSION`,
+    calls, cost at API list prices, median latency, cache-hit share).
+  - `scanDirectory`'s report now carries the scan's raw secret values in a non-enumerable
+    `knownSecrets` property (like `GitleaksOutput.secretValues`, D27), so code windows sent to the
+    model are redacted with them. An end-to-end test with a fake model proves the planted token
+    never appears in any request, only its marker.
+- **Why:** A missing key must not break scanning, a dismissed false positive shouldn't fail a
+  build, and no secret from the scanned code may reach the model.

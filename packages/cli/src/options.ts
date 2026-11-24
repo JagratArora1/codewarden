@@ -1,4 +1,4 @@
-import { SEVERITIES, type ScannerTool, type Severity } from '@codewarden/core';
+import { SEVERITIES, type Effort, type ScannerTool, type Severity } from '@codewarden/core';
 
 export const OUTPUT_FORMATS = ['text', 'json', 'sarif'] as const;
 export type OutputFormat = (typeof OUTPUT_FORMATS)[number];
@@ -27,6 +27,9 @@ export interface ScanOptions {
   readonly scanners: readonly ScannerTool[];
   /** Respect nosemgrep, gitleaks:allow and osv-scanner.toml in the scanned code. */
   readonly honourSuppressions: boolean;
+  /** Triage model and effort; default from CODEWARDEN_TRIAGE_MODEL and _EFFORT. */
+  readonly model?: string | undefined;
+  readonly effort?: Effort | undefined;
 }
 
 export type ScanHandler = (target: string, options: ScanOptions) => Promise<number>;

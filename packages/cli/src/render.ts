@@ -2,9 +2,12 @@ import {
   SEVERITIES,
   UNSAFE_CODE_POINT_RANGES,
   VERSION,
+  type Effort,
   type Finding,
   type ScanReport,
   type Severity,
+  type TriagedFinding,
+  type TriageRun,
 } from '@codewarden/core';
 import type { OutputFormat } from './options.js';
 
@@ -13,6 +16,63 @@ import type { OutputFormat } from './options.js';
  * code. Text output escapes control and bidi characters (file paths may legally contain them,
  * DECISIONS D22); JSON and SARIF are escaped by JSON.stringify.
  */
+
+/** A triage run and the settings it used, when triage ran. */
+export interface TriageView {
+  readonly run: TriageRun;
+  readonly model: string;
+  readonly effort: Effort;
+}
+
+export const triageById = (view: TriageView | undefined): ReadonlyMap<string, TriagedFinding> =>
+  new Map((view?.run.results ?? []).map((result) => [result.finding.id, result]));
+
+const median = (values: readonly number[]): number | undefined => {
+  if (values.length === 0) return undefined;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
+};
+
+function triageLine(result: TriagedFinding): string {
+  const outcome = result.outcome;
+  if (outcome === undefined) return `Triage: skipped (${result.note ?? result.status})`;
+  const v = outcome.verdict;
+  const parts = [
+    `Triage: ${v.verdict}`,
+    `severity ${v.severity}`,
+    v.exploitability,
+    `confidence ${v.confidence}`,
+  ];
+  if (result.status === 'needs-human' && result.note !== undefined) parts.push(result.note);
+  if (outcome.visibility === 'collapsed') parts.push('likely false positive');
+  if (outcome.dismissalOverridden) parts.push('kept visible: cannot be dismissed');
+  return parts.map(escapeTerminal).join(' · ');
+}
+
+function triageSummary(view: TriageView): string[] {
+  const { run } = view;
+  const latency = median(
+    run.results.flatMap((r) => (r.meta === undefined ? [] : [r.meta.latencyMs])),
+  );
+  const usage = run.results.flatMap((r) => r.meta?.usage ?? []);
+  const promptTokens = usage.reduce(
+    (sum, u) => sum + u.inputTokens + u.cacheReadInputTokens + u.cacheCreationInputTokens,
+    0,
+  );
+  const cacheRead = usage.reduce((sum, u) => sum + u.cacheReadInputTokens, 0);
+  const lines = [
+    `Triage: ${view.model}, effort ${view.effort}, prompt ${run.promptVersion}: ${run.calls} call(s), $${run.costUsd.toFixed(4)} at API list prices${run.costEstimated ? ' (estimated)' : ''}` +
+      (latency === undefined ? '' : `, median latency ${(latency / 1000).toFixed(1)} s`) +
+      (promptTokens === 0 ? '' : `, cache hits ${Math.round((100 * cacheRead) / promptTokens)}%`) +
+      '.',
+  ];
+  const needHuman = run.results.filter((r) => r.status === 'needs-human').length;
+  const notTriaged = run.results.filter((r) => r.status.startsWith('skipped')).length;
+  if (needHuman + notTriaged > 0)
+    lines.push(`${needHuman} need a human; ${notTriaged} not triaged.`);
+  return lines;
+}
 
 const isUnsafe = (codePoint: number): boolean =>
   UNSAFE_CODE_POINT_RANGES.some(([from, to]) => codePoint >= from && codePoint <= to);
@@ -61,8 +121,12 @@ const preview = (message: string): string => {
 };
 
 /** Human-readable report. */
-export function renderText(report: ScanReport, options: { diffMode: boolean }): string {
+export function renderText(
+  report: ScanReport,
+  options: { diffMode: boolean; triage?: TriageView | undefined },
+): string {
   const lines: string[] = [];
+  const triaged = triageById(options.triage);
   for (const finding of report.findings) {
     lines.push(
       `${finding.scannerSeverity.toUpperCase().padEnd(8)} ${location(finding)}  ${escapeTerminal(finding.title)}`,
@@ -71,6 +135,14 @@ export function renderText(report: ScanReport, options: { diffMode: boolean }): 
     const message = preview(finding.message);
     if (message !== '' && message !== finding.title)
       lines.push(`         ${escapeTerminal(message)}`);
+    const result = triaged.get(finding.id);
+    if (result !== undefined) {
+      lines.push(`         ${triageLine(result)}`);
+      const reasoning = result.outcome?.verdict.reasoning;
+      if (reasoning !== undefined && reasoning !== '') {
+        lines.push(`         ${escapeTerminal(preview(reasoning))}`);
+      }
+    }
     lines.push('');
   }
 
@@ -101,19 +173,44 @@ export function renderText(report: ScanReport, options: { diffMode: boolean }): 
   if (report.diffProblems.length > 0) {
     lines.push(`The diff had ${report.diffProblems.length} problem(s) (details: --format json).`);
   }
+  if (options.triage !== undefined) lines.push(...triageSummary(options.triage));
   if (!report.complete)
     lines.push('The scan is INCOMPLETE: a scanner failed, so this is not a clean result.');
   return `${lines.join('\n')}\n`;
 }
 
 /** Machine-readable report: every finding and scanner summary. */
-export function renderJson(report: ScanReport, options: { diffMode: boolean }): string {
+export function renderJson(
+  report: ScanReport,
+  options: { diffMode: boolean; triage?: TriageView | undefined },
+): string {
+  const view = options.triage;
   const document = {
     tool: 'codewarden',
     version: VERSION,
     complete: report.complete,
     diffMode: options.diffMode,
-    triage: 'not-run',
+    triage:
+      view === undefined
+        ? { status: 'not-run' }
+        : {
+            status: 'run',
+            model: view.model,
+            effort: view.effort,
+            promptVersion: view.run.promptVersion,
+            calls: view.run.calls,
+            costUsd: view.run.costUsd,
+            costEstimated: view.run.costEstimated,
+            results: view.run.results.map((r) => ({
+              findingId: r.finding.id,
+              status: r.status,
+              note: r.note ?? null,
+              verdict: r.outcome?.verdict ?? null,
+              visibility: r.outcome?.visibility ?? null,
+              dismissalOverridden: r.outcome?.dismissalOverridden ?? false,
+              policyNotes: r.outcome?.policyNotes ?? [],
+            })),
+          },
     summary: { total: report.findings.length, bySeverity: summaryCounts(report.findings) },
     findings: report.findings,
     scanners: report.scanners,
@@ -144,7 +241,8 @@ const SECURITY_SEVERITY: Readonly<Record<Severity, string | undefined>> = {
 const toUri = (path: string): string => path.split('/').map(encodeURIComponent).join('/');
 
 /** SARIF 2.1.0 with one run for codewarden; validates against core's `SarifLogSchema`. */
-export function renderSarif(report: ScanReport): string {
+export function renderSarif(report: ScanReport, triage?: TriageView): string {
+  const triaged = triageById(triage);
   const rules: { id: string; findings: Finding[] }[] = [];
   for (const finding of report.findings) {
     const rule = rules.find((r) => r.id === finding.ruleId);
@@ -209,6 +307,14 @@ export function renderSarif(report: ScanReport): string {
               owasp: finding.owasp,
               ...(finding.category === 'dependency' ? { dependency: finding.dependency } : {}),
               ...(finding.category === 'secret' ? { secret: finding.secret } : {}),
+              ...(triaged.has(finding.id)
+                ? {
+                    triage: {
+                      status: triaged.get(finding.id)?.status,
+                      verdict: triaged.get(finding.id)?.outcome?.verdict ?? null,
+                    },
+                  }
+                : {}),
             },
           };
         }),
@@ -221,7 +327,7 @@ export function renderSarif(report: ScanReport): string {
 export function renderReport(
   report: ScanReport,
   format: OutputFormat,
-  options: { diffMode: boolean },
+  options: { diffMode: boolean; triage?: TriageView | undefined },
 ): string {
   switch (format) {
     case 'text':
@@ -229,6 +335,6 @@ export function renderReport(
     case 'json':
       return renderJson(report, options);
     case 'sarif':
-      return renderSarif(report);
+      return renderSarif(report, options.triage);
   }
 }

@@ -83,6 +83,9 @@ describe('scanDirectory', () => {
   it('never returns the planted token, anywhere in the report', async () => {
     const report = await scanDirectory({ root: ROOT, runner: fakeRunner(captured()) });
     expect(JSON.stringify(report)).not.toContain(fixtureSecret());
+    expect(JSON.stringify({ ...report })).not.toContain(fixtureSecret());
+    // ...but hands the value to whoever must redact code windows.
+    expect(report.knownSecrets).toEqual([{ ruleId: 'github-pat', value: fixtureSecret() }]);
   });
 
   it("removes a gitleaks value from another scanner's message", async () => {

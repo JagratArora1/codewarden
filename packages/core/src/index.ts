@@ -216,6 +216,8 @@ export {
 export {
   buildTriageParams,
   callTriage,
+  createMessageFromEnvironment,
+  hasAnthropicCredentials,
   DEFAULT_MAX_TOKENS,
   sdkCreateMessage,
   SERVER_SIDE_FALLBACK_BETA,

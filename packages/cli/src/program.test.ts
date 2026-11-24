@@ -26,6 +26,8 @@ const DEFAULTS: ScanOptions = {
   root: undefined,
   scanners: ['semgrep', 'gitleaks', 'osv-scanner'],
   honourSuppressions: false,
+  model: undefined,
+  effort: undefined,
 };
 
 describe('codewarden CLI', () => {
@@ -62,6 +64,10 @@ describe('codewarden CLI', () => {
         '--scanners',
         'gitleaks, semgrep,gitleaks',
         '--honour-suppressions',
+        '--model',
+        'claude-sonnet-5-5',
+        '--effort',
+        'low',
       ),
     );
     expect(scan).toHaveBeenCalledWith('change.diff', {
@@ -71,6 +77,8 @@ describe('codewarden CLI', () => {
       root: '../repo',
       scanners: ['gitleaks', 'semgrep'],
       honourSuppressions: true,
+      model: 'claude-sonnet-5-5',
+      effort: 'low',
     });
   });
 
@@ -85,6 +93,8 @@ describe('codewarden CLI', () => {
     [['--format', 'xml'], /expected one of: text, json, sarif/u],
     [['--fail-on', 'severe'], /expected one of: critical, high, medium, low, info, never/u],
     [['--scanners', 'semgrep,trivy'], /expected one of: semgrep, gitleaks, osv-scanner/u],
+    [['--model', 'gpt-4o'], /expected a Claude model ID/u],
+    [['--effort', 'extreme'], /expected one of: low, medium, high, xhigh, max/u],
   ])('rejects %j before scanning anything', async (args, message) => {
     const { program, scan, err } = harness();
     await expect(program.parseAsync(argv('scan', '.', ...args))).rejects.toBeInstanceOf(
