@@ -1,0 +1,9 @@
+# codewarden's gitleaks configuration: gitleaks' built-in rules, nothing removed.
+#
+# It is always passed with --config. Without --config, gitleaks 8.30.1 loads a .gitleaks.toml
+# from the scanned directory, so the code under review could switch its own detection off
+# (verified 2026-11-24; docs/DECISIONS.md D27).
+title = "codewarden"
+
+[extend]
+useDefault = true

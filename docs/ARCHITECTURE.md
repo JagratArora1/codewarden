@@ -378,7 +378,8 @@ code, only finding metadata and short redacted snippets.
 ### 8.4 Secret redaction
 
 Before any text leaves for the LLM: (1) every gitleaks match in the scanned files is replaced by
-`[REDACTED:<rule>:<first 6 chars of sha256>]`; (2) generic detectors catch PEM private key blocks,
+`[REDACTED:<rule>:<digest>]`, where the digest is the first 6 hex characters of sha256 over
+`["codewarden-secret/v1", value]` (D27); (2) generic detectors catch PEM private key blocks,
 AWS access keys, GitHub tokens (`ghp_`, `github_pat_`, `ghs_`), Anthropic keys (`sk-ant-`), JWTs,
 connection strings with passwords, and high-entropy values assigned to secret-looking names.
 Redaction is idempotent and covered by tests that plant fake secrets (assembled at runtime so
@@ -444,8 +445,10 @@ Validation errors list variable names, never values.
     comments; OSV-Scanner `osv-scanner.toml` ignore entries. A PR could add one to hide its own
     finding. Policy (D26): PR scans ignore in-repo suppressions, which costs no noise because only
     changed lines are reported. Semgrep: `--disable-nosem`, and the worker deletes
-    `.semgrepignore` from its checkout (no flag ignores it). gitleaks and OSV-Scanner: decided in
-    tasks 1.5 and 1.6. Flags confirmed in
+    `.semgrepignore` from its checkout (no flag ignores it). gitleaks (D27): always `--config`
+    (otherwise a repo `.gitleaks.toml` is loaded), `--ignore-gitleaks-allow`, and the checkout
+    deletes `.gitleaksignore` (read from the scanned directory whatever `-i` says). OSV-Scanner:
+    task 1.6. Flags confirmed in
     the pinned versions' help: Semgrep `--disable-nosem`; gitleaks `--ignore-gitleaks-allow`,
     `-c/--config`, and `-i/--gitleaks-ignore-path` (default `.`, so the working directory's
     `.gitleaksignore` applies); OSV-Scanner `--config` (overrides any config file). Still to

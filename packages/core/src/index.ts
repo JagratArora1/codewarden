@@ -106,3 +106,18 @@ export {
   type SarifFindingsOptions,
 } from './scanners/sarif-findings.js';
 export { ScannerConfigError, type ScannerCommand, type ScannerOutput } from './scanners/types.js';
+export {
+  GITLEAKS_CONFIG_FILE,
+  gitleaksCommand,
+  parseGitleaksSarif,
+  type DetectedSecret,
+  type GitleaksCommandOptions,
+  type GitleaksOutput,
+  type ParseGitleaksOptions,
+} from './scanners/gitleaks.js';
+export {
+  SECRET_DIGEST_LENGTH,
+  SECRET_DIGEST_SCHEME,
+  secretDigest,
+  secretMarker,
+} from './redaction.js';

@@ -4,6 +4,7 @@ import { readSarif, type SarifRecord } from '../sarif.js';
 import { severityFromSarifLevel } from '../severity.js';
 import { findingsFromSarif, firstSentence } from './sarif-findings.js';
 import { ScannerConfigError, type ScannerCommand, type ScannerOutput } from './types.js';
+import { isAbsolutePath } from './util.js';
 
 /** codewarden's own Semgrep rules (MIT), vendored so scans need no network (D25). */
 export const SEMGREP_RULES_DIR = fileURLToPath(new URL('../../rules/semgrep/', import.meta.url));
@@ -23,9 +24,6 @@ export interface SemgrepCommandOptions {
    */
   readonly suppressions?: 'ignore' | 'honour';
 }
-
-const isAbsolutePath = (path: string): boolean =>
-  path.startsWith('/') || /^[A-Za-z]:[\\/]/u.test(path);
 
 /**
  * The Semgrep command for a scan of the working directory (flags verified against Semgrep

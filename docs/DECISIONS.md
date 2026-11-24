@@ -421,3 +421,34 @@ supersedes it.
   matters in evals).
 - **Why:** The reviewer must not be configurable by the code it reviews. Refusing foreign runs
   stops a mis-wired pipeline from labelling one scanner's results as another's.
+
+## D27. gitleaks adapter: explicit config, no gitleaks redaction, raw values hidden from serialisation
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/scanners/gitleaks.ts`:
+  - `gitleaksCommand()` runs `gitleaks dir . --config <vendored config> --report-format sarif
+--report-path - --no-banner --exit-code 0 --ignore-gitleaks-allow`. `dir` scans the files on
+    disk (history is out of scope for PR review). The vendored `packages/core/rules/gitleaks/
+gitleaks.toml` only extends the built-in rules.
+  - Verified on gitleaks 8.30.1 (2026-11-24): without `--config`, a `.gitleaks.toml` in the
+    scanned directory is loaded (an allow-all one hid the fixture secret), so `--config` is
+    always passed. A `.gitleaksignore` in the scanned directory is read even when `-i` points
+    elsewhere, so PR checkouts delete it (task 4.5), like `.semgrepignore` (D26).
+    `--ignore-gitleaks-allow` makes `gitleaks:allow` comments ineffective.
+  - No `--redact`. The adapter needs each value once: findings get
+    `[REDACTED:<rule>:<digest>]` and the digest, messages and titles are scrubbed of the value,
+    and the raw values go to `secretValues` for the redactor (task 1.9). That property lives on
+    the class prototype, so `JSON.stringify`, spreads and pino never serialise it.
+  - The digest is 6 hex characters of sha256 over `["codewarden-secret/v1", value]` (refines
+    ARCHITECTURE §8.4's plain sha256): domain separation keeps it from matching any plain hash of
+    the value, and 24 bits is too few to confirm a guessed weak password with confidence. Output
+    already redacted by gitleaks falls back to a digest of the location.
+  - Severity `high` (D23), CWE-798, lines only (the start column is one too high), and the
+    scanner version from the runner, because gitleaks' SARIF says `v8.0.0`.
+- **Alternatives:** `--redact` (no value to digest or to scrub from LLM context; redaction would
+  then rely on gitleaks' unreliable columns); keeping raw values on the findings (they would
+  reach logs, databases and comments); gitleaks' JSON format (it separates `Secret` from
+  `Match`; revisit if generic rules show the SARIF snippet is the whole match rather than the
+  secret, which the fixture's `github-pat` rule can't tell apart).
+- **Why:** The secret scanner must not be switchable by the code it scans, and the raw secret
+  must exist only in memory, for as short a path as possible.
