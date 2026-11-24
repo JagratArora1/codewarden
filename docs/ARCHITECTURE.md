@@ -205,7 +205,7 @@ type EvalCase = {
 
 **Request shape** (verify every field against SDK 1.6.0 in M2):
 
-- `client.messages.parse({ model, max_tokens, output_config: { effort, format: zodOutputFormat(TriageVerdictSchema) }, system, messages })`.
+- `client.beta.messages.create({ model, max_tokens, output_config: { effort, format: betaZodOutputFormat(TriageVerdictWireSchema) }, betas, fallbacks, system, messages })`, then our own validation (D36: `parse` would throw away usage and the refusal category on a mismatch).
 - Model and effort come from `loadCoreConfig()` (default `claude-opus-5-5`, effort `high`).
   Thinking is adaptive and always on for Opus 5.5; thinking tokens count toward `max_tokens`, so
   size it with room (start at 16,000 for non-streaming calls and measure).
@@ -436,8 +436,8 @@ Validation errors list variable names, never values.
 3. **Semgrep on Windows.** Resolved 2026-11-24: Semgrep 1.184.0 runs natively on Windows from a
    Python virtual environment (docs/SETUP.md), with two dependency adjustments for Python 3.15.
    Gitleaks and OSV-Scanner build with Go locally.
-4. **Structured outputs + fallbacks.** Confirm that `messages.parse` (or the beta equivalent)
-   accepts `fallbacks` in SDK 1.6.0 (task 2.3). Answered for constraints: types, enums, required
+4. **Structured outputs + fallbacks.** Answered (D36): `fallbacks` exists only on the beta
+   params in SDK 1.6.0, so triage uses `client.beta.messages.create`. Answered for constraints: types, enums, required
    keys and `additionalProperties: false` are enforced; string and numeric bounds are not (the
    SDK strips them and checks client-side), per the Claude API reference (D33).
 5. **Cheaper models on security content.** Haiku 5.5 and Sonnet 5.5 refusal rates and recall on

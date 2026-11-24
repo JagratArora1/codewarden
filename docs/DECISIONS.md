@@ -695,3 +695,39 @@ gitleaks.toml` only extends the built-in rules.
 - **Why:** What can't be compressed is human work (label review, accounts, hosting approval, the
   demo video) and calendar time on real PRs. Parallel tracks take coding off the critical path,
   and the cuts leave the eval harness intact. If a human step slips, the date slips with it.
+
+## D36. Claude client wrapper: beta `create` with a schema format, our own validation, results not exceptions
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/triage/client.ts`:
+  - Calls `client.beta.messages.create` with `output_config: { effort, format:
+betaZodOutputFormat(TriageVerdictWireSchema) }` (from `@anthropic-ai/sdk/helpers/beta/zod`),
+    then checks the stop reason and validates the text itself with the same zod schema. Refines
+    D5 and the CLAUDE.md convention: in SDK 1.6.0, `parse()` throws `AnthropicError("Failed to
+parse structured output: ...")` on output that doesn't match (read in `lib/beta-parser.js`),
+    which discards the message, so a refusal or a truncated answer would lose its usage, latency
+    and refusal category, and the error text can quote model output. With `create`, every
+    response keeps them. The beta namespace is required because `fallbacks` exists only on the
+    beta params (checked in the SDK's types; answers ARCHITECTURE §12.4).
+  - Refusal fallback: `betas: ["server-side-fallback-2026-07-01"]`, `fallbacks: "default"`, sent
+    only for models that support it (Fable 5.2 and 5.1, Opus 5.5 and 5, Sonnet 5.5; not Haiku
+    5.5), per the claude-api skill. The answer is read from the text blocks after the last
+    `fallback` block.
+  - Results, not exceptions: `verdict`, `refusal` (with `stop_details.category`) or `invalid`
+    (`max_tokens`, not JSON, schema mismatch; the reason never quotes model output). Each carries
+    the request ID, requested and served model, whether a fallback ran, stop reason, latency and
+    usage per model (from `usage.iterations` when present, else the top-level usage under
+    `response.model`), ready for pricing.
+  - Errors: after the SDK's own retries, typed SDK errors become `TriageApiError` with
+    `retryable` (rate limits, 5xx, connection failures) or not (400, 401, 403, 404, 413, 422),
+    checked most specific first; any other error is a bug and propagates.
+  - The request has no `temperature`, `top_p`, `top_k`, `thinking`, tools or `tool_choice`, and
+    always an explicit effort. `max_tokens` defaults to 16,000. The client is injected
+    (`CreateMessage`), so tests use a fake; a compile-time check proves the SDK's `BetaMessage`
+    satisfies the wrapper's `ApiMessage`.
+- **To verify in task 2.9:** whether the top-level usage of a fallback response equals the sum of
+  its iterations (pricing uses the iterations, so it can't double count either way).
+- **Alternatives:** `messages.parse` (loses metadata on failure); tool use for the output (no
+  tools by design, D6, and forced `tool_choice` is rejected on Opus 5.5).
+- **Why:** Cost, refusal rate and latency are eval metrics; a call that fails validation still
+  costs money and must still be counted.

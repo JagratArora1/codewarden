@@ -213,3 +213,20 @@ export {
   type ReviewContext,
   type TriagePrompt,
 } from './triage/prompt.js';
+export {
+  buildTriageParams,
+  callTriage,
+  DEFAULT_MAX_TOKENS,
+  sdkCreateMessage,
+  SERVER_SIDE_FALLBACK_BETA,
+  supportsServerFallback,
+  TriageApiError,
+  type ApiIterationUsage,
+  type ApiMessage,
+  type ApiUsage,
+  type CallMeta,
+  type CreateMessage,
+  type ModelUsage,
+  type TriageCallOptions,
+  type TriageCallResult,
+} from './triage/client.js';

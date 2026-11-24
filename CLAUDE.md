@@ -161,8 +161,9 @@ Windows (typed linting dominates).
 - Model IDs exactly as written, no date suffixes: `claude-opus-5-5` (default triage),
   `claude-sonnet-5-5`, `claude-haiku-5-5`. Read models from `loadCoreConfig()`, never hard-code
   them at call sites.
-- Structured output: `client.messages.parse` + `zodOutputFormat` from
-  `@anthropic-ai/sdk/helpers/zod`, then our own zod validation. Never forced `tool_choice`
+- Structured output: `client.beta.messages.create` with `output_config.format` set to
+  `betaZodOutputFormat(...)` from `@anthropic-ai/sdk/helpers/beta/zod`, then our own zod
+  validation (D36: `parse` throws away usage on a mismatch; `fallbacks` needs the beta path). Never forced `tool_choice`
   (rejected on Opus 5.5). Never assistant prefill (rejected).
 - Always set `output_config.effort` (Opus 5.5 defaults to `medium`). Thinking is always on for
   Opus 5.5: don't send `thinking: { type: "disabled" }` or `budget_tokens` (both 400). Don't send

@@ -2,20 +2,21 @@
 
 **Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). M7 deferred, dogfooding shortened, eval dataset full size, parallel tracks in worktrees.
 
-**Current milestone:** M2 (Claude triage). M0 and M1 are complete; tasks 2.1 and 2.2 are done. Parallel tracks started 2026-11-24: M3 3.1 to 3.4, M4 4.1 to 4.5, M6 6.1 to 6.5.
+**Current milestone:** M2 (Claude triage). M0 and M1 are complete; tasks 2.1 to 2.3 are done. Parallel tracks started 2026-11-24: M3 3.1 to 3.4, M4 4.1 to 4.5, M6 6.1 to 6.5.
 
 **Live:** https://codewarden-theta.vercel.app (Vercel project `codewarden`): the webhook receiver, health check only; webhooks answer 503 until the App exists.
 
-## Last session (2026-11-24): all of M1 (tasks 1.1 to 1.10), tasks 2.1 and 2.2, the one-week schedule
+## Last session (2026-11-24): all of M1 (tasks 1.1 to 1.10), tasks 2.1 to 2.3, the one-week schedule
 
 - Finding model (D22), severity table (D23), SARIF reader (D24), fixture app with real output from all three scanners (D25); adapters for Semgrep (D26), gitleaks (D27), OSV-Scanner JSON (D28); runner (D29), diff parser (D30), redaction (D31), `scanDirectory` and CLI `scan` (D32). M1 acceptance demonstrated.
 - 2.1 `core/src/triage/verdict.ts`: wire schema and `applyTriagePolicy` (D33).
 - 2.2 `core/src/triage/prompt.ts`: frozen ASCII system prompt, pinned `PROMPT_VERSION`, unforgeable envelopes, realpath-checked code windows redacted whole (redaction now keeps line counts), two cache breakpoints (D34).
+- 2.3 `core/src/triage/client.ts`: `callTriage` via beta `create` + `betaZodOutputFormat` and our own validation, server-side fallbacks where supported, refusals and unusable output as results with usage per model and latency, `TriageApiError` with `retryable` (D36).
 - Schedule to 2026-12-01 and scope cuts agreed with Jagrat (D35).
 
 ## Next task
 
-PLAN.md task **2.3**: the Anthropic client wrapper (`messages.parse` with `zodOutputFormat(TriageVerdictWireSchema)`, explicit `output_config.effort`, `fallbacks: "default"` with beta `server-side-fallback-2026-07-01`, refusal check first, typed errors, usage and latency; mocked-client tests). Then 2.4 to 2.8 in order. Merge track branches as they finish.
+PLAN.md task **2.4**: pricing and the cost tracker: a dated per-model rate table (check the live pricing page or the claude-api skill when implementing), usage per model (`CallMeta.usage`) to USD including cache reads and writes, batch discount, the Haiku 5.5 long-prompt tier, and a per-PR budget guard. Then 2.5 to 2.8. Merge track branches as they finish.
 
 ## Open issues and blockers
 
@@ -24,7 +25,7 @@ PLAN.md task **2.3**: the Anthropic client wrapper (`messages.parse` with `zodOu
 - GitHub's dependency graph may flag the fixture's `lodash@4.17.20` lockfile if Dependabot alerts are enabled; it is deliberate test data.
 - `minimatch` is overridden to 11.0.5 for GHSA-g3hv-75wg-m249 (D15). Remove the override when eslint >= 10.15.0 and typescript-eslint >= 8.73.0 pass the 14-day rule.
 - Semgrep registry rule licensing for a hosted service is undecided (ARCHITECTURE §12.1); codewarden's own rules avoid it for now.
-- Verify in task 2.3: `fallbacks` with `messages.parse` in SDK 1.6.0.
+- Verify in task 2.9: whether a fallback response's top-level usage equals the sum of its iterations (D36).
 - The CI deploy jobs have not run yet (no token).
 
 ## Jagrat must do (the deadline depends on these)
