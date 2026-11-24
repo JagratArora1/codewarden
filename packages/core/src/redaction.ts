@@ -30,6 +30,16 @@ export function secretMarker(ruleId: string, value: string): string {
   return `[REDACTED:${ruleId}:${secretDigest(value)}]`;
 }
 
+const NEWLINE = String.fromCharCode(10);
+
+/**
+ * The marker plus as many line breaks as the value had, so redacting a multi-line value (a PEM
+ * key) keeps every later line on its original line number.
+ */
+function replacementFor(ruleId: string, value: string): string {
+  return secretMarker(ruleId, value) + NEWLINE.repeat(value.split(NEWLINE).length - 1);
+}
+
 /** Any marker this module (or the gitleaks adapter) writes; never redacted again. */
 const MARKER = /\[REDACTED:[A-Za-z0-9._-]{1,128}(?::[0-9a-f]{6})?\]/gu;
 
@@ -149,7 +159,7 @@ function applyDetector(text: string, detector: Detector): { text: string; count:
     const value = text.slice(start, end);
     if (value === '' || overlapsMarker(start, end)) continue;
     if (detector.accept !== undefined && !detector.accept(value)) continue;
-    out += text.slice(last, start) + secretMarker(detector.rule, value);
+    out += text.slice(last, start) + replacementFor(detector.rule, value);
     last = end;
     count += 1;
   }
@@ -171,7 +181,7 @@ export function redactText(text: string, known: readonly KnownSecret[] = []): Re
   for (const secret of ordered) {
     const pieces = result.split(secret.value);
     if (pieces.length > 1) {
-      result = pieces.join(secretMarker(secret.ruleId, secret.value));
+      result = pieces.join(replacementFor(secret.ruleId, secret.value));
       count += pieces.length - 1;
       rules.add(secret.ruleId);
     }

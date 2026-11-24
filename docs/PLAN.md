@@ -7,6 +7,26 @@ are what the milestone must demonstrably do before it is marked complete in STAT
 Before installing any dependency listed under "Dependencies to install", apply the 14-day rule
 (`npm install --before=<today minus 14 days>`; see CLAUDE.md) and record versions in DECISIONS.md.
 
+## Schedule: v0.1 by 2026-12-01 (D34)
+
+M7 is deferred past v0.1, task 8.3's dogfooding is shortened to what fits before 2026-12-01, and
+the eval dataset keeps its full size. Work runs in parallel tracks, each in its own git worktree,
+merged onto `main` one at a time after `npm run check` passes. Track branches don't edit
+STATUS.md and write decisions under provisional headings (`## D-M6-1.`), renumbered on merge.
+
+| Date      | Code                                                                                 | Jagrat                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Tue 11-24 | M2 2.2 to 2.8; tracks start: M3 3.1 to 3.4, M4 4.1 to 4.5 (4.1 first), M6 6.1 to 6.5 | API key with a spend limit; `VERCEL_TOKEN`; Neon project; Temporal; open Docker Desktop and accept terms |
+| Wed 11-25 | 2.9 live run; merge tracks; M3 3.5, 3.6; M4 4.6 to 4.8; M5                           | Register the GitHub App (4.1 guide); start reviewing draft labels                                        |
+| Thu 11-26 | 3.7, 3.8; 4.9 local end-to-end; M6 CI job green                                      | Finish the label review; hand-grade 20 fixes                                                             |
+| Fri 11-27 | 3.9 comparison runs (paid); 3.10 CI gate; 8.1 hosting decision                       | Approve the host and sign up                                                                             |
+| Sat 11-28 | 3.11 README table; 8.2, 8.2a deploy (needs M6's Docker runner); 8.3 starts           | Install the App on meetai and ai-saas-platform; open real PRs                                            |
+| Sun 11-29 | 6.6 threat-model review; 8.4 final eval; 8.8; blog draft (8.5)                       | Keep using it on real PRs; review the blog draft                                                         |
+| Tue 12-01 | 8.6 portfolio card; README demo link                                                 | Record the demo video (8.7); publish the blog post                                                       |
+
+If a human step slips (accounts, label review, hosting approval), the date slips with it; STATUS.md
+says which.
+
 ---
 
 ## M0: Setup ✅
@@ -166,7 +186,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 
 ---
 
-## M7: Feedback loop and optional dashboard
+## M7: Feedback loop and optional dashboard (deferred past v0.1, D34)
 
 **Goal:** reviewer feedback on PR comments becomes labelled eval data after human confirmation.
 
@@ -191,7 +211,7 @@ The webhook receiver went live on Vercel early (2026-11-23, D21). M8 adds the pa
 - [ ] 8.2 Deploy the worker and the sandbox with platform-managed secrets and a health check, and add a CD job for them after CI.
 - [ ] 8.2a Production receiver: confirm `@temporalio/client` and the Postgres driver work from a Vercel function (ARCHITECTURE §12.9); add the App credentials, `DATABASE_URL` and `TEMPORAL_*` as sensitive Vercel production env vars; set the App's webhook URL to `https://codewarden-theta.vercel.app/webhooks`.
 - [ ] 8.2b (Optional) Custom domain for the receiver (for example a subdomain of Jagrat's domain); update the App's webhook URL, the README and the docs.
-- [ ] 8.3 Install the App on Jagrat's repos (meetai, ai-saas-platform) and collect a week of reviews and feedback.
+- [ ] 8.3 Install the App on Jagrat's repos (meetai, ai-saas-platform) and collect reviews and feedback until 2026-12-01 (shortened from a week, D34; the README and blog state the real length and PR count).
 - [ ] 8.4 Final eval on the test split (k = 3) and README results refresh.
 - [ ] 8.5 Blog post in `C:\Users\hp\Downloads\Jagrat_Portfolio\content\blog\<slug>.md` with front matter `title`, `description`, `date`, `topic`, using the real eval numbers.
 - [ ] 8.6 Portfolio card: add codewarden to the `projects` array in `Jagrat_Portfolio/src/constants/index.js` with `type: "personal"`; deploy that repo with `npx vercel@latest deploy --prod --yes` (pushing does not deploy).

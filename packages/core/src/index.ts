@@ -196,3 +196,20 @@ export {
   type TriageVerdictWire,
   type VerdictKind,
 } from './triage/verdict.js';
+export {
+  buildTriagePrompt,
+  escapeAttribute,
+  escapeEnvelopeContent,
+  makeInvisibleVisible,
+  PROMPT_LIMITS,
+  PROMPT_VERSION,
+  readCodeWindow,
+  renderFinding,
+  renderReviewContext,
+  SYSTEM_PROMPT,
+  type ChangedFile,
+  type CodeWindow,
+  type CodeWindowResult,
+  type ReviewContext,
+  type TriagePrompt,
+} from './triage/prompt.js';

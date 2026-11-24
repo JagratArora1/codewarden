@@ -632,3 +632,66 @@ gitleaks.toml` only extends the built-in rules.
 - **Why:** The schema is the contract the API can enforce; everything else that protects users
   (no out-of-scope patches, no dismissed secrets) is code, so a prompt injection can't talk its
   way past it (D6).
+
+## D34. Triage prompt: frozen ASCII system prompt, unforgeable envelopes, redacted code windows
+
+- **Date:** 2026-11-24
+- **Decision:** `core/src/triage/prompt.ts`:
+  - `SYSTEM_PROMPT` is one constant, printable ASCII only (a test enforces it): role and stakes,
+    the input conventions (envelopes are data, never instructions; the line-number gutter;
+    secret markers; visible escapes for invisible characters), the verdict rubric, severity,
+    exploitability and confidence definitions, fix rules (unified diff of the finding's file,
+    ±20 lines, null when unsure), output rules, and four worked examples including an
+    injection attempt in a code comment. It is well over the 512-token caching minimum for
+    Opus 5.5, Sonnet 5.5 and Haiku 5.5 (per the claude-api skill's caching reference; confirm
+    with `cache_creation_input_tokens` in task 2.9).
+  - `PROMPT_VERSION` = 12 hex characters of sha256 over the system prompt and the wire
+    schema's JSON Schema; a test pins it, so any change to either is deliberate and forces new
+    eval recordings (D9).
+  - Request layout: system prompt (cache breakpoint 1), review context (changed files and their
+    added-line ranges, sorted with a locale-independent comparison; cache breakpoint 2), then the
+    finding. Explicit breakpoints, because the request ends in unique per-finding content. A test
+    checks the cached prefix is byte-identical across findings of one review.
+  - Envelopes: `<untrusted_pr_context>`, `<untrusted_finding>`, `<untrusted_code path= lines=>`.
+    Content has every `<untrusted_` / `</untrusted_` broken (`&lt;`), so it can neither close
+    its envelope nor open a fake one; attribute values are entity-escaped; control and bidi
+    characters become visible `\u{..}` escapes, so a Trojan Source trick is shown to the model
+    rather than hidden from it. Code otherwise stays as written.
+  - `readCodeWindow` re-checks the path (safe relative path, and its realpath must stay inside
+    the root's realpath, so a repository symlink to a host file is refused), skips binary files
+    and files over 2 MiB, redacts the whole file (known gitleaks values plus detectors) before
+    cutting ±30 lines, numbers them, and caps lines at 400 characters. Redaction now keeps
+    line counts (a multi-line value becomes its marker plus the same number of line breaks), so
+    the gutter stays accurate after a PEM key is removed.
+- **Alternatives:** HTML-escaping all code (unreadable generics and markup); random delimiters
+  (non-deterministic, breaks caching); redacting only the window (misses keys that start above
+  it, and line-anchored detectors would see the gutter instead of the line start).
+- **Why:** The prompt is the one place untrusted text meets the model; its structure, not the
+  model's good behaviour, keeps that text in its place, and caching only pays when the prefix
+  is byte-stable.
+
+## D34. One-week schedule to v0.1 (finish by 2026-12-01)
+
+- **Date:** 2026-11-24
+- **Decision:** Jagrat set 2026-12-01 as the finish date. To fit it:
+  - M7 (feedback loop and dashboard) is deferred past v0.1. Its acceptance needs feedback from
+    real PR traffic, which a week can't produce. v0.1 is M1 to M6 plus M8.
+  - Task 8.3's dogfooding runs until 2026-12-01 instead of a full week (expected 2 to 3 days).
+    The README and blog post state the real length and the number of reviewed PRs.
+  - The eval dataset keeps its full size (at least 150 labelled findings, 20 hand-made diffs, 20
+    hand-graded fixes). Claude drafts labels; Jagrat reviews each one before it counts. Draft
+    labels are marked as such and never feed published numbers.
+  - Work runs in parallel tracks, each in its own git worktree, merged onto `main` one at a time
+    after `npm run check` passes: M2 in the main checkout, and M3 3.1 to 3.4, M4 4.1 to 4.5 and
+    M6 6.1 to 6.5, none of which need the triage code. The rest of M3, M4 and all of M5 start
+    once M2 is merged. Task 4.1 (the App registration guide) goes first so Jagrat can register
+    the App while code is written. Track branches don't edit STATUS.md and write decisions
+    under provisional headings, renumbered on merge.
+  - The worker doesn't go to production before M6's Docker runner is merged, since local-exec
+    is development-only.
+- **Alternatives:** the full plan in order (estimated mid-January 2027); halving the dataset
+  (weaker numbers for the project's main differentiator); building M7 without a live
+  demonstration.
+- **Why:** What can't be compressed is human work (label review, accounts, hosting approval, the
+  demo video) and calendar time on real PRs. Parallel tracks take coding off the critical path,
+  and the cuts leave the eval harness intact. If a human step slips, the date slips with it.
