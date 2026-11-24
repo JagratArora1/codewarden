@@ -1,3 +1,4 @@
+import { parseEnv as parseDotenv } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import { ConfigError } from '@codewarden/core';
 import { GITHUB_APP_CREDENTIAL_VARS, loadGitHubAppConfig, loadReceiverConfig } from './config.js';
@@ -31,6 +32,21 @@ describe('loadGitHubAppConfig', () => {
     const { privateKey } = loadGitHubAppConfig(validEnv);
     expect(privateKey.split('\n')).toHaveLength(3);
     expect(privateKey.startsWith(`${armour('BEGIN')}\n`)).toBe(true);
+  });
+
+  it('reads a multi-line double-quoted key from a .env file, even with CRLF line endings', () => {
+    // node:util parseEnv is the parser behind `node --env-file` (and `tsx --env-file`).
+    const dotenv = [
+      'GITHUB_APP_ID=123456',
+      `GITHUB_APP_PRIVATE_KEY="${armour('BEGIN')}`,
+      'TUlJRWZha2VrZXlmb3J0ZXN0cw==',
+      `${armour('END')}"`,
+      `GITHUB_WEBHOOK_SECRET=${WEBHOOK_SECRET}`,
+      '',
+    ].join('\r\n');
+    const { privateKey } = loadGitHubAppConfig(parseDotenv(dotenv));
+    expect(privateKey.split('\n')).toHaveLength(3);
+    expect(privateKey).not.toContain('\r');
   });
 
   it('refuses to start without a strong webhook secret', () => {

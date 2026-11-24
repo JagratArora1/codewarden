@@ -1,22 +1,26 @@
 import { z } from 'zod';
 import { parseEnv, type Env } from '@codewarden/core';
 
+const portSchema = z.coerce.number().int().min(1).max(65535).default(3000);
+
 const githubAppEnvSchema = z.object({
   GITHUB_APP_ID: z.string().regex(/^\d+$/, 'must be the numeric App ID'),
   GITHUB_APP_PRIVATE_KEY: z
     .string()
-    .transform((value) => value.replace(/\\n/g, '\n').trim())
+    // Accepts a multi-line value (a double-quoted .env value), one line with literal `\n`
+    // escapes, and Windows line endings.
+    .transform((value) => value.replace(/\\n/g, '\n').replace(/\r/g, '').trim())
     .refine(
       (value) =>
         /^-----BEGIN [A-Z ]*PRIVATE KEY-----\n[\s\S]+\n-----END [A-Z ]*PRIVATE KEY-----$/.test(
           value,
         ),
       {
-        message: 'must be a PEM private key (literal \\n escapes are accepted)',
+        message: 'must be a PEM private key (multi-line, or one line with literal \\n escapes)',
       },
     ),
   GITHUB_WEBHOOK_SECRET: z.string().min(32, 'must be at least 32 characters of random data'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  PORT: portSchema,
   TEMPORAL_ADDRESS: z.string().min(1).default('localhost:7233'),
   TEMPORAL_NAMESPACE: z.string().min(1).default('default'),
   TEMPORAL_TASK_QUEUE: z.string().min(1).default('codewarden-review'),
@@ -83,4 +87,9 @@ export function loadReceiverConfig(env: Env = process.env): ReceiverConfig {
   });
   if (!anyCredentialSet) return { webhooks: 'not-configured' };
   return { webhooks: 'configured', app: loadGitHubAppConfig(env) };
+}
+
+/** The port a self-hosted receiver listens on (`PORT`, default 3000). Not used on Vercel. */
+export function loadReceiverPort(env: Env = process.env): number {
+  return parseEnv(z.object({ PORT: portSchema }), env).PORT;
 }

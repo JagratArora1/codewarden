@@ -873,3 +873,30 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
     and the model's reasoning and checks that none reaches the log.
 - **Why:** Spend must stop at the review's cap, a finding must never vanish because the model
   couldn't judge it, and logs are read by people who must not see the scanned code.
+
+## D42. GitHub App for the trial: smee.io relay to a local receiver
+
+- **Date:** 2026-11-24
+- **Decision:** For the v0.1 trial on Jagrat's PC (D37), the App's webhook URL is a smee.io
+  channel. `npm run dev:webhooks` (`apps/github-app/src/forward-webhooks.ts`) relays it with
+  `smee-client@5.0.0` (devDependency, published 2025-11-13; the CLI GitHub's docs use) to
+  `npm run dev:receiver` (`local.ts`), the same `createReceiver` served by
+  `@hono/node-server@2.1.6` (published 2026-11-02) on 127.0.0.1 only. Both scripts run through
+  `tsx --env-file=.env`; the channel URL is `CODEWARDEN_WEBHOOK_PROXY_URL`, validated as
+  `https://smee.io/<id>` and replaced by `<smee channel>` in every relay log line. The private
+  key loader now also accepts a multi-line double-quoted `.env` value and CRLF line endings.
+  The registration guide is `docs/GITHUB_APP.md`: Checks write, Contents read, Pull requests
+  write and the mandatory Metadata read; Pull request and Pull request review comment events
+  (`installation` and `installation_repositories` arrive without subscribing; Checks write
+  auto-subscribes `check_run` and `check_suite`); "Only on this account".
+- **Alternatives:** `gh webhook forward` (not checked for App webhooks; smee.io is what
+  GitHub's App tutorial uses); `npx smee-client` without a pin (resolves fresh transitive
+  versions, bypassing the 14-day rule); a tunnel such as ngrok or Cloudflare Tunnel (another
+  account, and it exposes a port on the PC); the Vercel receiver (needs Neon and Temporal Cloud,
+  which v0.1 doesn't have).
+- **Why:** GitHub documents smee.io for local App development, and it needs no account. The
+  relay can't weaken verification: the receiver checks every signature, so the channel URL only
+  lets its holder read payload metadata, which the guide says. smee-client re-serialises JSON
+  bodies, so a payload whose encoding doesn't survive `JSON.stringify(JSON.parse(body))` would
+  fail verification; verify on real events in task 4.9. `tsx --env-file-if-exists` hung on
+  Windows in testing, so the scripts require a `.env`.
