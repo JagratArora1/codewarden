@@ -64,7 +64,15 @@ describe('repository hygiene', () => {
   // category Cf: bidi controls, zero-width spaces and joiners, byte order marks) may hide in our
   // own files. Fixture directories are skipped because hostile-input fixtures may need them.
   const root = fileURLToPath(new URL('../../../', import.meta.url));
-  const skip = new Set(['node_modules', 'dist', '.git', 'fixtures', 'coverage', '.vercel']);
+  const skip = new Set([
+    'node_modules',
+    'dist',
+    '.git',
+    'fixtures',
+    'coverage',
+    '.vercel',
+    '.codewarden',
+  ]);
   const extensions = /\.(?:ts|js|json|md|ya?ml|toml)$|Dockerfile$/u;
   const invisible = /\p{Cf}/u;
 
@@ -89,6 +97,19 @@ describe('repository hygiene', () => {
   it('has no invisible format characters in source or docs', () => {
     const offenders = [...sourceFiles(root)].filter((file) =>
       invisible.test(readFileSync(file, 'utf8')),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it('has no control characters other than tab and newline (LF only) in source or docs', () => {
+    const allowed = new Set([0x09, 0x0a]);
+    const offenders = [...sourceFiles(root)].filter((file) =>
+      Array.from(readFileSync(file, 'utf8')).some((ch) => {
+        const codePoint = ch.codePointAt(0) ?? 0;
+        return (
+          (codePoint < 0x20 || (codePoint >= 0x7f && codePoint <= 0x9f)) && !allowed.has(codePoint)
+        );
+      }),
     );
     expect(offenders).toEqual([]);
   });

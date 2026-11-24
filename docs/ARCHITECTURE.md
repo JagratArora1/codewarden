@@ -420,8 +420,9 @@ Validation errors list variable names, never values.
    permissively licensed rules. Decide in M1/M6.
 2. **OSV offline database.** Size, update cadence and how the sandbox gets a fresh copy without
    network (a separate download step outside the sandbox). Verify OSV-Scanner v2 offline flags.
-3. **Semgrep on Windows.** Native Windows support for local-exec development is uncertain; WSL or
-   Docker may be required. Gitleaks and OSV-Scanner build with Go locally.
+3. **Semgrep on Windows.** Resolved 2026-11-24: Semgrep 1.184.0 runs natively on Windows from a
+   Python virtual environment (docs/SETUP.md), with two dependency adjustments for Python 3.15.
+   Gitleaks and OSV-Scanner build with Go locally.
 4. **Structured outputs + fallbacks.** Confirm that `messages.parse` (or the beta equivalent)
    accepts `fallbacks` in SDK 1.6.0, and which JSON Schema constraints are enforced server-side.
 5. **Cheaper models on security content.** Haiku 5.5 and Sonnet 5.5 refusal rates and recall on
@@ -440,10 +441,15 @@ Validation errors list variable names, never values.
 10. **Suppressions inside the scanned repo.** The scanned code is attacker-controlled, and each
     scanner may read configuration or suppressions from it: Semgrep `.semgrepignore` and
     `nosemgrep` comments; gitleaks `.gitleaks.toml`, `.gitleaksignore` and `gitleaks:allow`
-    comments; OSV-Scanner `osv-scanner.toml` ignore entries (verify each for the pinned versions).
-    A PR could add one to hide its own finding. Decide in tasks 1.4 to 1.6 whether to pass
-    explicit configs, turn in-repo suppressions off (Semgrep has a flag for `nosemgrep`; verify),
-    or honour them but report every suppression a diff adds.
+    comments; OSV-Scanner `osv-scanner.toml` ignore entries. A PR could add one to hide its own
+    finding. Decide in tasks 1.4 to 1.6 whether to pass explicit configs, turn in-repo
+    suppressions off, or honour them but report every suppression a diff adds. Flags confirmed in
+    the pinned versions' help: Semgrep `--disable-nosem`; gitleaks `--ignore-gitleaks-allow`,
+    `-c/--config`, and `-i/--gitleaks-ignore-path` (default `.`, so the working directory's
+    `.gitleaksignore` applies); OSV-Scanner `--config` (overrides any config file). Still to
+    verify: whether Semgrep can be told to ignore a repo's `.semgrepignore`, and whether gitleaks
+    reads a `.gitleaks.toml` from the scanned directory when `--config` is absent. Also: never
+    enable OSV-Scanner `--call-analysis`, whose help says it can run build scripts.
 
 ## 13. Deployment
 

@@ -18,6 +18,9 @@ evals/results/*
 !evals/results/.gitkeep
 !evals/results/published/
 
+# Fake secret planted into the fixture app by `npm run fixtures:plant` (never committed)
+packages/core/src/fixtures/vulnerable-app/config/credentials.local.js
+
 # Scanner scratch space (checked-out PRs, raw tool output)
 .codewarden/
 *.sarif.tmp

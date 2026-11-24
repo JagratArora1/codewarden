@@ -1,0 +1,98 @@
+# codewarden's own Semgrep rules for JavaScript and TypeScript (MIT, like the rest of the repo).
+# Vendored so scans need no network (the sandbox has none) and so codewarden doesn't depend on
+# registry rule licence terms for a hosted service (docs/ARCHITECTURE.md §12.1). Run with
+# --no-rewrite-rule-ids so these IDs reach SARIF unchanged.
+rules:
+  - id: codewarden.javascript.sql-injection
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Request input reaches the text of a SQL query. An attacker can change the query's meaning
+      (SQL injection). Pass the value as a query parameter instead of building the SQL string.
+    pattern-sources:
+      - pattern: $URL.searchParams.get(...)
+      - pattern: $REQ.query
+      - pattern: $REQ.body
+      - pattern: $REQ.params
+    pattern-sinks:
+      - patterns:
+          - pattern: $DB.query($SQL, ...)
+          - focus-metavariable: $SQL
+    metadata:
+      category: security
+      cwe:
+        - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      owasp:
+        - A03:2021 - Injection
+      confidence: MEDIUM
+
+  - id: codewarden.javascript.command-injection
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Request input reaches a shell command. An attacker can run arbitrary commands on the
+      server (OS command injection). Use execFile with an argument array and validate the input.
+    pattern-sources:
+      - pattern: $URL.searchParams.get(...)
+      - pattern: $REQ.query
+      - pattern: $REQ.body
+      - pattern: $REQ.params
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: exec($CMD, ...)
+              - pattern: execSync($CMD, ...)
+              - pattern: $CP.exec($CMD, ...)
+              - pattern: $CP.execSync($CMD, ...)
+          - focus-metavariable: $CMD
+    metadata:
+      category: security
+      cwe:
+        - "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+      owasp:
+        - A03:2021 - Injection
+      confidence: MEDIUM
+
+  - id: codewarden.javascript.template-injection
+    mode: taint
+    languages: [javascript, typescript]
+    severity: CRITICAL
+    message: >-
+      Request input is compiled as a template. Template engines such as lodash's template()
+      evaluate JavaScript, so an attacker can run code on the server. Never compile templates
+      from user input.
+    pattern-sources:
+      - pattern: $URL.searchParams.get(...)
+      - pattern: $REQ.query
+      - pattern: $REQ.body
+      - pattern: $REQ.params
+    pattern-sinks:
+      - patterns:
+          - pattern: $LODASH.template($TPL, ...)
+          - focus-metavariable: $TPL
+    metadata:
+      category: security
+      cwe:
+        - "CWE-94: Improper Control of Generation of Code ('Code Injection')"
+      owasp:
+        - A03:2021 - Injection
+      confidence: HIGH
+
+  - id: codewarden.javascript.sql-string-concatenation
+    languages: [javascript, typescript]
+    severity: LOW
+    message: >-
+      SQL text is built by string concatenation. If any concatenated part can come from user
+      input this is SQL injection; prefer query parameters even for values that look constant.
+    pattern-either:
+      - pattern: $DB.query("..." + $X, ...)
+      - pattern: $DB.query(`...${$X}...`, ...)
+    metadata:
+      category: security
+      cwe:
+        - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      owasp:
+        - A03:2021 - Injection
+      confidence: LOW

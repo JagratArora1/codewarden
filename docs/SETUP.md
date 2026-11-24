@@ -33,16 +33,29 @@ git config --global user.email "<your GitHub email or no-reply address>"
 
 ## 2. Tools for this project
 
-| Tool                   | When             | Install                                                                                             |
-| ---------------------- | ---------------- | --------------------------------------------------------------------------------------------------- |
-| Go 1.27.3              | M1 (scans)       | https://go.dev/dl/ (put `go\bin` and `%USERPROFILE%\go\bin` on PATH)                                |
-| gitleaks v8.30.1       | M1               | `go install github.com/zricethezav/gitleaks/v8@v8.30.1`                                             |
-| OSV-Scanner v2.7.0     | M1               | `go install github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.7.0`                                |
-| Semgrep 1.184.0        | M1               | Docker (the scanner image) or WSL with `pip install semgrep==1.184.0`; native Windows is unverified |
-| Temporal CLI           | M4               | for `temporal server start-dev`; pick a release at least 14 days old                                |
-| Docker Desktop + WSL 2 | M6 (M4 optional) | see "Docker" below                                                                                  |
+| Tool                   | When             | Install                                                              |
+| ---------------------- | ---------------- | -------------------------------------------------------------------- |
+| Go 1.27.3              | M1 (scans)       | https://go.dev/dl/ (put `go\bin` and `%USERPROFILE%\go\bin` on PATH) |
+| gitleaks v8.30.1       | M1               | `go install github.com/zricethezav/gitleaks/v8@v8.30.1`              |
+| OSV-Scanner v2.7.0     | M1               | `go install github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.7.0` |
+| Semgrep 1.184.0        | M1               | native Windows in a venv (below), Docker (the scanner image), or WSL |
+| Temporal CLI           | M4               | for `temporal server start-dev`; pick a release at least 14 days old |
+| Docker Desktop + WSL 2 | M6 (M4 optional) | see "Docker" below                                                   |
 
 On the original machine, Go was unpacked to `%USERPROFILE%\sdk\go` and both `%USERPROFILE%\sdk\go\bin` and `%USERPROFILE%\go\bin` were added to the user PATH. In Git Bash, if `go` isn't found, run `export PATH="$HOME/sdk/go/bin:$HOME/go/bin:$PATH"`.
+
+**Semgrep on native Windows** (verified 2026-11-24 with Python 3.15.1; the Windows wheel ships `semgrep-core.exe`). Install into a virtual environment under the gitignored `.codewarden/`, wheels only, with pip's upload cutoff applying the 14-day rule to every dependency. Semgrep pins `ruamel.yaml.clib==0.2.15` and `pywin32==311`, which have no Python 3.15 wheels, so install Semgrep without dependencies and then its dependencies with those two adjusted (`ruamel.yaml.clib` is an optional speed-up of `ruamel.yaml`; `pywin32` 312 replaces 311). The dependency list is Semgrep's own `Requires-Dist` metadata:
+
+```bash
+python -m venv .codewarden/venvs/semgrep
+V=.codewarden/venvs/semgrep/Scripts
+$V/python -m pip install --only-binary=:all: --uploaded-prior-to P14D --no-deps semgrep==1.184.0
+$V/python -c "from importlib.metadata import requires; print('\n'.join(r for r in requires('semgrep') if 'extra ==' not in r))"
+# install that list with the same flags, minus ruamel.yaml.clib and with pywin32==312
+SEMGREP_SEND_METRICS=off $V/semgrep --version   # 1.184.0
+```
+
+With an older Python (3.12 or 3.13) the plain `pip install --only-binary=:all: --uploaded-prior-to P14D semgrep==1.184.0` should work without the adjustments (not tried).
 
 ## 3. Clone, install and check
 

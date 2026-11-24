@@ -9,6 +9,8 @@ export default defineConfig(
       '**/node_modules/**',
       '**/dist/**',
       '**/coverage/**',
+      // Local scratch space (gitignored): checkouts, raw scanner output, the Semgrep venv.
+      '.codewarden/**',
       // Deliberately vulnerable sample code used as scanner input.
       '**/fixtures/**',
       'evals/recordings/**',

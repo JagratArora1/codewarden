@@ -358,3 +358,37 @@ supersedes it.
   skipped result is counted so a report can say so. The Cf test exists because an editing step
   once turned `\u` escapes into literal invisible characters in this repo's source; that is
   exactly the Trojan Source pattern codewarden is meant to catch.
+
+## D25. Fixture project, codewarden's own Semgrep rules, a planted secret, captured real output
+
+- **Date:** 2026-11-24
+- **Decision:**
+  - `packages/core/src/fixtures/vulnerable-app/` is a small Node `http` app with labelled true
+    positives (SQL injection, command injection, lodash template injection), one deliberate false
+    positive (a constant concatenated into SQL), one safe parameterised query, and `lodash@4.17.20`
+    pinned in a hand-written lockfile that is never installed.
+  - Semgrep runs codewarden's own rules (`packages/core/rules/semgrep/javascript.yml`, MIT): three
+    taint rules and one pattern rule. Scans use `--no-rewrite-rule-ids` so rule IDs don't depend
+    on where the rules file lives (Semgrep rewrites them by default; confirmed in its help).
+  - The fake secret is a GitHub-style token derived from a fixed phrase and assembled at runtime
+    (`src/test-support/fixture-secret.ts`). `npm run fixtures:plant` writes it into a gitignored
+    file; committed outputs carry `__CODEWARDEN_FIXTURE_SECRET__` instead, and tests swap it back
+    in memory.
+  - `npm run fixtures:capture` runs the pinned scanners with argument arrays (no shell), replaces
+    the token and the machine's absolute scan root (with `C:/scan-root`), refuses to write a file
+    in which either survives, and records date, platform, versions and arguments in
+    `capture.json`. Output from 2026-11-24 is committed under `src/fixtures/scanner-output/`.
+  - Test-only helpers live in `src/test-support/`, which is typechecked and linted but excluded
+    from the package build.
+  - Refines D23: Semgrep's SARIF carries only the SARIF level (`CRITICAL` and `ERROR` → `error`,
+    `LOW` → `note`), so `severityFromSemgrep` applies only where the rule's own label is
+    available (Semgrep JSON output or the rules file). Task 1.4 chooses.
+- **Alternatives:** Semgrep registry rules (need the network, licence for a hosted service
+  undecided, ARCHITECTURE §12.1); OWASP Juice Shop as the fixture (too big for unit tests; it is
+  the eval source in M3); committing the secret (GitHub push protection and our own scanning
+  would flag the repo); hand-written SARIF (would encode guesses about scanner output, and the
+  real output disproved several: see the scanner-output README).
+- **Why:** Adapters must be tested against what scanners really emit. The capture already found
+  a wrong gitleaks SARIF version, an off-by-one gitleaks column, Windows backslash paths in
+  Semgrep, OWASP tags with an `OWASP-` prefix and CVE-keyed OSV rules, none of which the hand-made
+  tests of task 1.2 covered.

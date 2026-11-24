@@ -1,0 +1,87 @@
+{
+  "capturedAt": "2026-11-24",
+  "platform": "win32-x64",
+  "scanRoot": "C:/scan-root",
+  "versions": {
+    "semgrep": "1.184.0",
+    "gitleaks": "8.30.1",
+    "osv-scanner": "osv-scanner version: 2.7.0\nosv-scalibr version: 0.5.3\ncommit: n/a\nbuilt at: n/a"
+  },
+  "captures": [
+    {
+      "file": "semgrep.sarif",
+      "tool": "semgrep",
+      "cwd": "packages/core/src/fixtures/vulnerable-app",
+      "args": [
+        "scan",
+        "--config",
+        "packages/core/rules/semgrep/javascript.yml",
+        "--no-rewrite-rule-ids",
+        "--disable-nosem",
+        "--metrics=off",
+        "--disable-version-check",
+        "--sarif",
+        "."
+      ]
+    },
+    {
+      "file": "gitleaks.sarif",
+      "tool": "gitleaks",
+      "cwd": "packages/core/src/fixtures/vulnerable-app",
+      "args": [
+        "dir",
+        ".",
+        "--report-format",
+        "sarif",
+        "--report-path",
+        "-",
+        "--no-banner",
+        "--exit-code",
+        "0"
+      ]
+    },
+    {
+      "file": "gitleaks-redacted.sarif",
+      "tool": "gitleaks",
+      "cwd": "packages/core/src/fixtures/vulnerable-app",
+      "args": [
+        "dir",
+        ".",
+        "--report-format",
+        "sarif",
+        "--report-path",
+        "-",
+        "--no-banner",
+        "--exit-code",
+        "0",
+        "--redact"
+      ]
+    },
+    {
+      "file": "osv-scanner.sarif",
+      "tool": "osv-scanner",
+      "cwd": "packages/core/src/fixtures/vulnerable-app",
+      "args": [
+        "scan",
+        "source",
+        "-r",
+        "--format",
+        "sarif",
+        "."
+      ]
+    },
+    {
+      "file": "osv-scanner.json",
+      "tool": "osv-scanner",
+      "cwd": "packages/core/src/fixtures/vulnerable-app",
+      "args": [
+        "scan",
+        "source",
+        "-r",
+        "--format",
+        "json",
+        "."
+      ]
+    }
+  ]
+}
