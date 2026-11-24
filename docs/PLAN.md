@@ -7,7 +7,7 @@ are what the milestone must demonstrably do before it is marked complete in STAT
 Before installing any dependency listed under "Dependencies to install", apply the 14-day rule
 (`npm install --before=<today minus 14 days>`; see CLAUDE.md) and record versions in DECISIONS.md.
 
-## Schedule: v0.1 by 2026-12-01 (D34)
+## Schedule: v0.1 by 2026-12-01 (D35)
 
 M7 is deferred past v0.1, task 8.3's dogfooding is shortened to what fits before 2026-12-01, and
 the eval dataset keeps its full size. Work runs in parallel tracks, each in its own git worktree,
@@ -83,7 +83,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 **Goal:** every finding gets a schema-valid verdict, with cost, cache use and latency recorded.
 
 - [x] 2.1 Triage schema (ARCHITECTURE §4.2) and the post-validation policy (patch scope, undismissable findings). Tests. (`core/src/triage/verdict.ts`; D33.)
-- [ ] 2.2 Prompt builder: frozen system prompt (role, rubric, severity definitions, injection policy, worked examples; at least 512 tokens so it caches on Opus 5.5), untrusted-data envelopes, code window extraction, `PROMPT_VERSION` hash. Tests: byte-stability and envelope escaping.
+- [x] 2.2 Prompt builder: frozen system prompt (role, rubric, severity definitions, injection policy, worked examples; at least 512 tokens so it caches on Opus 5.5), untrusted-data envelopes, code window extraction, `PROMPT_VERSION` hash. Tests: byte-stability and envelope escaping. (`core/src/triage/prompt.ts`; D34.)
 - [ ] 2.3 Anthropic client wrapper: `client.messages.parse` with `zodOutputFormat`, explicit `output_config.effort`, `max_tokens`, two `cache_control` breakpoints, refusal handling, `fallbacks: "default"` (verify the SDK 1.6.0 call path), typed error mapping (`Anthropic.RateLimitError` etc.). Tests with a mocked client; no network.
 - [ ] 2.4 Pricing and cost tracker: dated per-model rate table (re-check live pricing), usage → USD including cache reads and writes, batch discount, Haiku 5.5 long-prompt tier, attribution to the served model. Per-PR budget guard. Tests.
 - [ ] 2.5 Latency and usage logging through `createLogger`: model, tokens, cache hit ratio, cost, latency, finding ID. Never prompt or code content. Test that a log line contains no snippet text.
@@ -186,7 +186,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 
 ---
 
-## M7: Feedback loop and optional dashboard (deferred past v0.1, D34)
+## M7: Feedback loop and optional dashboard (deferred past v0.1, D35)
 
 **Goal:** reviewer feedback on PR comments becomes labelled eval data after human confirmation.
 
@@ -211,7 +211,7 @@ The webhook receiver went live on Vercel early (2026-11-23, D21). M8 adds the pa
 - [ ] 8.2 Deploy the worker and the sandbox with platform-managed secrets and a health check, and add a CD job for them after CI.
 - [ ] 8.2a Production receiver: confirm `@temporalio/client` and the Postgres driver work from a Vercel function (ARCHITECTURE §12.9); add the App credentials, `DATABASE_URL` and `TEMPORAL_*` as sensitive Vercel production env vars; set the App's webhook URL to `https://codewarden-theta.vercel.app/webhooks`.
 - [ ] 8.2b (Optional) Custom domain for the receiver (for example a subdomain of Jagrat's domain); update the App's webhook URL, the README and the docs.
-- [ ] 8.3 Install the App on Jagrat's repos (meetai, ai-saas-platform) and collect reviews and feedback until 2026-12-01 (shortened from a week, D34; the README and blog state the real length and PR count).
+- [ ] 8.3 Install the App on Jagrat's repos (meetai, ai-saas-platform) and collect reviews and feedback until 2026-12-01 (shortened from a week, D35; the README and blog state the real length and PR count).
 - [ ] 8.4 Final eval on the test split (k = 3) and README results refresh.
 - [ ] 8.5 Blog post in `C:\Users\hp\Downloads\Jagrat_Portfolio\content\blog\<slug>.md` with front matter `title`, `description`, `date`, `topic`, using the real eval numbers.
 - [ ] 8.6 Portfolio card: add codewarden to the `projects` array in `Jagrat_Portfolio/src/constants/index.js` with `type: "personal"`; deploy that repo with `npx vercel@latest deploy --prod --yes` (pushing does not deploy).

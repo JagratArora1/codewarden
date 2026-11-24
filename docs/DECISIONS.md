@@ -670,7 +670,7 @@ gitleaks.toml` only extends the built-in rules.
   model's good behaviour, keeps that text in its place, and caching only pays when the prefix
   is byte-stable.
 
-## D34. One-week schedule to v0.1 (finish by 2026-12-01)
+## D35. One-week schedule to v0.1 (finish by 2026-12-01)
 
 - **Date:** 2026-11-24
 - **Decision:** Jagrat set 2026-12-01 as the finish date. To fit it:

@@ -228,6 +228,10 @@ user    [PR context: changed files list, relevant hunks, redacted]              
 - Untrusted text is wrapped in clearly labelled envelopes (`<untrusted_code path="...">`) and the
   system prompt states that envelope content is data to analyse, never instructions.
 - Verify caching with `usage.cache_read_input_tokens > 0` from the second finding of a PR.
+- As built (D34): envelope content can't contain `<untrusted_` or `</untrusted_` (broken to
+  `&lt;`), invisible and bidi characters are shown as `\u{..}` escapes, and code windows are
+  read only from files whose realpath stays inside the scan root, then redacted whole before the
+  30-line context window is cut.
 
 **Cost and latency tracking.** Every call records `input_tokens`, `output_tokens`,
 `cache_creation_input_tokens`, `cache_read_input_tokens`, served model and wall-clock latency.

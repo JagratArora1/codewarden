@@ -1,20 +1,21 @@
 # Status
 
-**Target:** v0.1 by **2026-12-01** (D34; day-by-day table in PLAN.md "Schedule"). M7 deferred, dogfooding shortened, eval dataset full size, parallel tracks in worktrees.
+**Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). M7 deferred, dogfooding shortened, eval dataset full size, parallel tracks in worktrees.
 
-**Current milestone:** M2 (Claude triage). M0 and M1 are complete; task 2.1 is done. Parallel tracks started 2026-11-24: M3 3.1 to 3.4, M4 4.1 to 4.5, M6 6.1 to 6.5.
+**Current milestone:** M2 (Claude triage). M0 and M1 are complete; tasks 2.1 and 2.2 are done. Parallel tracks started 2026-11-24: M3 3.1 to 3.4, M4 4.1 to 4.5, M6 6.1 to 6.5.
 
 **Live:** https://codewarden-theta.vercel.app (Vercel project `codewarden`): the webhook receiver, health check only; webhooks answer 503 until the App exists.
 
-## Last session (2026-11-24): all of M1 (tasks 1.1 to 1.10), task 2.1, the one-week schedule
+## Last session (2026-11-24): all of M1 (tasks 1.1 to 1.10), tasks 2.1 and 2.2, the one-week schedule
 
 - Finding model (D22), severity table (D23), SARIF reader (D24), fixture app with real output from all three scanners (D25); adapters for Semgrep (D26), gitleaks (D27), OSV-Scanner JSON (D28); runner (D29), diff parser (D30), redaction (D31), `scanDirectory` and CLI `scan` (D32). M1 acceptance demonstrated.
 - 2.1 `core/src/triage/verdict.ts`: wire schema and `applyTriagePolicy` (D33).
-- Schedule to 2026-12-01 and scope cuts agreed with Jagrat (D34).
+- 2.2 `core/src/triage/prompt.ts`: frozen ASCII system prompt, pinned `PROMPT_VERSION`, unforgeable envelopes, realpath-checked code windows redacted whole (redaction now keeps line counts), two cache breakpoints (D34).
+- Schedule to 2026-12-01 and scope cuts agreed with Jagrat (D35).
 
 ## Next task
 
-PLAN.md task **2.2**: the prompt builder (frozen system prompt of at least 512 tokens, untrusted-data envelopes, ±30-line code windows with realpath re-check and redaction, `PROMPT_VERSION`). Then 2.3 to 2.8 in order. Merge track branches as they finish.
+PLAN.md task **2.3**: the Anthropic client wrapper (`messages.parse` with `zodOutputFormat(TriageVerdictWireSchema)`, explicit `output_config.effort`, `fallbacks: "default"` with beta `server-side-fallback-2026-07-01`, refusal check first, typed errors, usage and latency; mocked-client tests). Then 2.4 to 2.8 in order. Merge track branches as they finish.
 
 ## Open issues and blockers
 
@@ -34,5 +35,5 @@ PLAN.md task **2.2**: the prompt builder (frozen system prompt of at least 512 t
 
 ## Last verified commands (2026-11-24, Windows 11, Node 24.22.1, npm 12.2.1)
 
-- `npm ci`, then `npm run check`: pass (386 tests, 2 opt-in skipped). CI green through task 1.9.
+- `npm ci`, then `npm run check`: pass (422 tests, 2 opt-in skipped). CI green through task 2.1.
 - With `CODEWARDEN_{SEMGREP,GITLEAKS,OSV_SCANNER}_BIN` set: `npm run fixtures:plant`, then `npm run dev:cli -- scan packages/core/src/fixtures/vulnerable-app --no-triage` (9 findings, exit 1, about 70 s on Windows).

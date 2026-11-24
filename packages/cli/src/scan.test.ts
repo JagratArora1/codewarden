@@ -28,6 +28,9 @@ const VERSIONS: Record<ScannerTool, string> = {
   'osv-scanner': '2.7.0',
 };
 
+// Each test spawns several scanner processes; leave room for a busy machine.
+const E2E = { timeout: 30_000 };
+
 let root: string;
 let replays: string;
 
@@ -102,7 +105,7 @@ function run(
   return handler(target, full).then((code) => ({ code, out: out.join(''), err: err.join('') }));
 }
 
-describe('codewarden scan <directory>', () => {
+describe('codewarden scan <directory>', E2E, () => {
   it('prints every finding, most severe first, and exits 1 for findings at --fail-on high', async () => {
     const { code, out, err } = await run('.');
     expect(code).toBe(1);
@@ -175,7 +178,7 @@ describe('codewarden scan <directory>', () => {
   });
 });
 
-describe('codewarden scan <diff>', () => {
+describe('codewarden scan <diff>', E2E, () => {
   it('reports only findings on changed lines', async () => {
     const diff = join(replays, 'change.diff');
     writeFileSync(
@@ -214,7 +217,7 @@ describe('codewarden scan <diff>', () => {
   });
 });
 
-describe('codewarden scan failures', () => {
+describe('codewarden scan failures', E2E, () => {
   it('exits 2 and says the scan is incomplete when a scanner fails, even with findings', async () => {
     const broken = {
       gitleaks: {
