@@ -184,7 +184,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 - [x] 6.3 Integration tests (skipped without Docker): egress attempt fails, write to `/src` fails, memory and time limits fire. (`core/src/scanners/sandbox-isolation.test.ts`, D57; pass locally against the image.)
 - [x] 6.4 Hostile repo fixtures: symlink to host files, huge files, deep trees, odd file names. (`core/src/scanners/sandbox-hostile-repo.test.ts`, D57; smaller wide directory on Windows hosts.)
 - [ ] 6.5 CI job that builds the image and runs the integration tests on GitHub's Linux runners.
-- [ ] 6.6 Threat-model review: update ARCHITECTURE §8 and run codewarden on its own repo.
+- [x] 6.6 Threat-model review: update ARCHITECTURE §8 and run codewarden on its own repo. (D58: §8.2 updated with three new threats; the self-scan finds only the deliberate fixtures.)
 
 **Acceptance:** the integration suite passes in CI and demonstrates each isolation property.
 

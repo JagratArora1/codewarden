@@ -1354,3 +1354,24 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
       and no containers were left behind.
     - It took about 5 minutes on the busy PC, against 1 minute for local scanners.
 - **Still open:** 6.6, the threat-model review.
+
+## D58. Threat-model review after M4 and M6; codewarden scans itself clean
+
+- **Date:** 2026-11-25
+- **Decision:** ARCHITECTURE §8.2 now describes the mitigations as built:
+  - the checkout isolation (D51);
+  - the CI sandbox and hostile-repository proofs (D57);
+  - audited forged webhooks and redelivery dedupe (D56);
+  - rate limits counted from audit rows and the daily budget (D55);
+  - the append-only triggers (D49).
+
+  It adds three threats: a PR author quoting codewarden's markers (D53), a compromised host
+  holding the App key (the file infector found on 2026-11-25), and a leaked smee.io channel.
+
+- **Self-scan:** `codewarden scan` over an export of the committed tree (204 files, scanners
+  local, triage off) is complete with 8 findings. All of them are in
+  `packages/core/src/fixtures/`, the deliberately vulnerable test data: 4 Semgrep and 4
+  `lodash` 4.17.20 advisories. There are none in codewarden's code or in its own dependencies.
+  gitleaks finds nothing, because the planted fixture secret is gitignored.
+- **Why:** M6's acceptance asks for a reviewed threat model. The self-scan is the dogfooding
+  check that codewarden's own code passes its own review.
