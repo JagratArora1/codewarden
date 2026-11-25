@@ -1,7 +1,7 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { parseEnv, type Env } from '@codewarden/core';
+import { parseEnv, type Env, type ScannerTool } from '@codewarden/core';
 
 /**
  * How scanners are executed.
@@ -23,6 +23,10 @@ const workerEnvSchema = z
     CODEWARDEN_SANDBOX_MEMORY_MB: z.coerce.number().int().min(256).max(8192).default(1024),
     CODEWARDEN_SANDBOX_CPUS: z.coerce.number().positive().max(8).default(1),
     CODEWARDEN_WORKSPACE_DIR: z.string().min(1).optional(),
+    CODEWARDEN_SEMGREP_BIN: z.string().min(1).default('semgrep'),
+    CODEWARDEN_GITLEAKS_BIN: z.string().min(1).default('gitleaks'),
+    CODEWARDEN_OSV_SCANNER_BIN: z.string().min(1).default('osv-scanner'),
+    CODEWARDEN_OSV_DB_DIR: z.string().min(1).optional(),
     CODEWARDEN_CHECKOUT_MAX_FILES: z.coerce.number().int().min(1).max(1_000_000).default(50_000),
     CODEWARDEN_CHECKOUT_MAX_MB: z.coerce.number().int().min(1).max(20_000).default(500),
     CODEWARDEN_CHECKOUT_TIMEOUT_SECONDS: z.coerce.number().int().min(10).max(3600).default(300),
@@ -44,7 +48,11 @@ export interface WorkerConfig {
     readonly timeoutSeconds: number;
     readonly memoryMb: number;
     readonly cpus: number;
+    /** The OSV offline database for the Docker sandbox (M6); without it OSV-Scanner fails there. */
+    readonly osvDatabaseDir: string | undefined;
   };
+  /** Scanner executables for the local-exec mode (development only). */
+  readonly binaries: Readonly<Record<ScannerTool, string>>;
   readonly checkout: {
     /** Workspaces are created here, and cleanup deletes only inside it. */
     readonly workspaceRoot: string;
@@ -68,6 +76,12 @@ export function loadWorkerConfig(env: Env = process.env): WorkerConfig {
       timeoutSeconds: parsed.CODEWARDEN_SCAN_TIMEOUT_SECONDS,
       memoryMb: parsed.CODEWARDEN_SANDBOX_MEMORY_MB,
       cpus: parsed.CODEWARDEN_SANDBOX_CPUS,
+      osvDatabaseDir: parsed.CODEWARDEN_OSV_DB_DIR,
+    },
+    binaries: {
+      semgrep: parsed.CODEWARDEN_SEMGREP_BIN,
+      gitleaks: parsed.CODEWARDEN_GITLEAKS_BIN,
+      'osv-scanner': parsed.CODEWARDEN_OSV_SCANNER_BIN,
     },
     checkout: {
       workspaceRoot: parsed.CODEWARDEN_WORKSPACE_DIR ?? join(tmpdir(), 'codewarden-reviews'),

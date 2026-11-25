@@ -12,6 +12,20 @@ export {
   type CheckoutDeps,
   type CheckoutLimits,
 } from './checkout.js';
+export {
+  readStoredReport,
+  REPORT_FILE,
+  ReportMissingError,
+  scanPullRequest,
+  type ScanDeps,
+  type StoredReport,
+} from './scan.js';
+export {
+  TRIAGE_FILE,
+  triagePullRequest,
+  TriageUnavailableError,
+  type TriageDeps,
+} from './triage.js';
 export { loadWorkerConfig, SANDBOX_MODES, type SandboxMode, type WorkerConfig } from './config.js';
 export {
   CHECK_CONCLUSIONS,

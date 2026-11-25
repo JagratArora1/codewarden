@@ -55,6 +55,8 @@ function recordingActivities(calls: Map<number, string[]>): ReviewActivities {
       limits: { maxFiles: 10, maxBytes: 1000, timeoutMs: 10_000 },
       token: () => Promise.reject(new Error('not used')),
     },
+    scan: { runnerFor: () => ({}) as never, gitTimeoutMs: 10_000 },
+    triage: { env: {} },
   });
   const note = (input: { pullNumber: number }, call: string): void => {
     calls.set(input.pullNumber, [...(calls.get(input.pullNumber) ?? []), call]);
@@ -82,7 +84,12 @@ function recordingActivities(calls: Map<number, string[]>): ReviewActivities {
     },
     triage: ({ request: req }) => {
       note(req, 'triage');
-      return Promise.resolve({ triagedCount: 3, costUsd: 0.01, budgetExhausted: false });
+      return Promise.resolve({
+        status: 'run',
+        triagedCount: 3,
+        costUsd: 0.01,
+        budgetExhausted: false,
+      });
     },
     postReview: ({ request: req, checkRunId }) => {
       note(req, `postReview:${String(checkRunId)}`);

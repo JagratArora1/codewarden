@@ -11,7 +11,9 @@ describe('loadWorkerConfig', () => {
       timeoutSeconds: 300,
       memoryMb: 1024,
       cpus: 1,
+      osvDatabaseDir: undefined,
     });
+    expect(config.binaries.semgrep).toBe('semgrep');
     expect(config.temporal.taskQueue).toBe('codewarden-review');
     expect(config.checkout).toMatchObject({
       maxFiles: 50_000,

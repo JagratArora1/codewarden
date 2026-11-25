@@ -30,6 +30,8 @@ export interface ScanResult {
 }
 
 export interface TriageResult {
+  /** `skipped` without Anthropic credentials: the review posts unreviewed findings. */
+  readonly status: 'run' | 'skipped';
   readonly triagedCount: number;
   readonly costUsd: number;
   /** The per-review budget ran out; the remaining findings are posted untriaged with a note. */
@@ -86,4 +88,5 @@ export const NON_RETRYABLE_ERRORS = [
   'ConfigError',
   'CheckoutTooLargeError',
   'WorkspaceOutsideRootError',
+  'ReportMissingError',
 ] as const;

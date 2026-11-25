@@ -1,7 +1,12 @@
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NativeConnection, Worker } from '@temporalio/worker';
-import { createLogger } from '@codewarden/core';
+import {
+  createDockerRunner,
+  createLocalRunner,
+  createLogger,
+  type ScannerRunner,
+} from '@codewarden/core';
 import { createReviewActivities, NotImplementedError } from './activities.js';
 import { loadWorkerConfig } from './config.js';
 
@@ -15,6 +20,30 @@ const log = createLogger({ name: 'codewarden-worker' });
 const workflowsPath = fileURLToPath(
   new URL(`./workflows${extname(fileURLToPath(import.meta.url))}`, import.meta.url),
 );
+
+const scanTimeoutMs = config.sandbox.timeoutSeconds * 1000;
+/** The Docker sandbox in production; local scanner processes in development only (D29). */
+function runnerFor(root: string): ScannerRunner {
+  if (config.sandbox.mode === 'local') {
+    return createLocalRunner({
+      binaries: {
+        semgrep: { command: config.binaries.semgrep },
+        gitleaks: { command: config.binaries.gitleaks },
+        'osv-scanner': { command: config.binaries['osv-scanner'] },
+      },
+      timeoutMs: scanTimeoutMs,
+    });
+  }
+  return createDockerRunner({
+    image: config.sandbox.image,
+    sourceDir: root,
+    ...(config.sandbox.osvDatabaseDir === undefined
+      ? {}
+      : { osvDatabaseDir: config.sandbox.osvDatabaseDir }),
+    limits: { memory: `${String(config.sandbox.memoryMb)}m`, cpus: config.sandbox.cpus },
+    timeoutMs: scanTimeoutMs,
+  });
+}
 
 const connection = await NativeConnection.connect({ address: config.temporal.address });
 try {
@@ -34,6 +63,8 @@ try {
         // Installation access tokens come from the App's credentials with Octokit (task 4.7).
         token: () => Promise.reject(new NotImplementedError('4.7')),
       },
+      scan: { runnerFor, gitTimeoutMs: config.checkout.timeoutSeconds * 1000 },
+      triage: { env: process.env, logger: log },
     }),
   });
   log.info(

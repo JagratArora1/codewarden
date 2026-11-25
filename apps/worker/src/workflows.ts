@@ -9,8 +9,9 @@ import {
 /*
  * Workflow code: deterministic, bundled by the Temporal worker, no I/O. Everything that touches
  * GitHub, the disk, scanners or Claude is an activity. Timeouts are constants because workflow
- * code can't read the environment; the scan timeout covers three scanners at the configured
- * per-scanner maximum (CODEWARDEN_SCAN_TIMEOUT_SECONDS, at most 1800 s) running in sequence.
+ * code can't read the environment. The scanners run in parallel, so the scan timeout covers
+ * two rounds at the per-scanner maximum (CODEWARDEN_SCAN_TIMEOUT_SECONDS, at most 1800 s)
+ * plus the diff and margin.
  */
 const nonRetryableErrorTypes = [...NON_RETRYABLE_ERRORS];
 
@@ -41,7 +42,7 @@ const workspaces = proxyActivities<Pick<ReviewActivities, 'checkout' | 'cleanup'
 
 /** Scanners are deterministic, so one retry (for a crashed container) is enough. */
 const scanning = proxyActivities<Pick<ReviewActivities, 'scan'>>({
-  startToCloseTimeout: '95 minutes',
+  startToCloseTimeout: '70 minutes',
   retry: { initialInterval: '30 seconds', maximumAttempts: 2, nonRetryableErrorTypes },
 });
 

@@ -79,6 +79,9 @@ export class GitCommandError extends Error {
 /** Large enough for `ls-tree` of a big repository; past it the tree is too large anyway. */
 const MAX_GIT_OUTPUT_BYTES = 64 * 1024 * 1024;
 const SUPPRESSION_FILES = new Set(['.semgrepignore', '.gitleaksignore']);
+/** An empty directory (hooks path, init template) and an empty file (global git config). */
+const EMPTY_DIR = 'empty';
+const NO_CONFIG_FILE = 'gitconfig';
 
 /** The git subcommand in an argument list: the first argument that isn't an option or a `-c` value. */
 export function gitSubcommand(args: readonly string[]): string {
@@ -151,6 +154,64 @@ function checkLimits(entries: readonly TreeEntry[], limits: CheckoutLimits): voi
   if (total > limits.maxBytes) throw new CheckoutTooLargeError('bytes');
 }
 
+/** Git's environment: host config ignored, no prompts or LFS, and the token header if given. */
+function gitEnv(workspace: string, token?: string): Record<string, string> {
+  const auth: Record<string, string> =
+    token === undefined
+      ? {}
+      : {
+          GIT_CONFIG_COUNT: '1',
+          GIT_CONFIG_KEY_0: 'http.https://github.com/.extraHeader',
+          GIT_CONFIG_VALUE_0: `Authorization: Basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`,
+        };
+  return minimalEnv(process.env, {
+    GIT_CONFIG_NOSYSTEM: '1',
+    GIT_CONFIG_GLOBAL: join(workspace, NO_CONFIG_FILE),
+    GIT_TERMINAL_PROMPT: '0',
+    GIT_LFS_SKIP_SMUDGE: '1',
+    ...auth,
+  });
+}
+
+/** `-c` options for every command; `scheme` is the one protocol allowed (none for local work). */
+function safetyArgs(workspace: string, scheme?: string): string[] {
+  return [
+    '-c',
+    `core.hooksPath=${join(workspace, EMPTY_DIR)}`,
+    '-c',
+    'core.symlinks=false',
+    '-c',
+    'core.longpaths=true',
+    '-c',
+    'submodule.recurse=false',
+    '-c',
+    'protocol.allow=never',
+    ...(scheme === undefined ? [] : ['-c', `protocol.${scheme}.allow=always`]),
+    '-c',
+    'advice.detachedHead=false',
+  ];
+}
+
+/**
+ * The unified diff (no context lines) from `base` to `head` in a checked-out workspace, with the
+ * same isolation as the checkout and no network. External diff drivers and textconv never run.
+ */
+export async function diffWorkspace(
+  workspace: string,
+  base: string,
+  head: string,
+  options: { readonly git?: GitRunner; readonly timeoutMs: number },
+): Promise<string> {
+  const git = options.git ?? defaultGit;
+  const args = ['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--unified=0', base, head];
+  const result = await git([...safetyArgs(workspace), ...args], {
+    cwd: join(workspace, WORKSPACE_LAYOUT.head),
+    env: gitEnv(workspace),
+    timeoutMs: options.timeoutMs,
+  });
+  return result.stdout;
+}
+
 async function removeSuppressionFiles(dir: string, entries: readonly TreeEntry[]): Promise<void> {
   for (const entry of entries) {
     const parts = entry.path.split('/');
@@ -175,41 +236,15 @@ export async function checkoutPullRequest(
     ),
   );
   try {
-    const empty = join(workspace, 'empty');
-    const noConfig = join(workspace, 'gitconfig');
+    const empty = join(workspace, EMPTY_DIR);
     const gitDir = join(workspace, WORKSPACE_LAYOUT.gitDir);
     const head = join(workspace, WORKSPACE_LAYOUT.head);
     const base = join(workspace, WORKSPACE_LAYOUT.base);
     await mkdir(empty);
-    await writeFile(noConfig, '');
+    await writeFile(join(workspace, NO_CONFIG_FILE), '');
 
-    const token = await deps.token(request.installationId);
-    const basic = Buffer.from(`x-access-token:${token}`).toString('base64');
-    const env = minimalEnv(process.env, {
-      GIT_CONFIG_NOSYSTEM: '1',
-      GIT_CONFIG_GLOBAL: noConfig,
-      GIT_TERMINAL_PROMPT: '0',
-      GIT_LFS_SKIP_SMUDGE: '1',
-      GIT_CONFIG_COUNT: '1',
-      GIT_CONFIG_KEY_0: 'http.https://github.com/.extraHeader',
-      GIT_CONFIG_VALUE_0: `Authorization: Basic ${basic}`,
-    });
-    const safety = [
-      '-c',
-      `core.hooksPath=${empty}`,
-      '-c',
-      'core.symlinks=false',
-      '-c',
-      'core.longpaths=true',
-      '-c',
-      'submodule.recurse=false',
-      '-c',
-      'protocol.allow=never',
-      '-c',
-      `protocol.${scheme}.allow=always`,
-      '-c',
-      'advice.detachedHead=false',
-    ];
+    const env = gitEnv(workspace, await deps.token(request.installationId));
+    const safety = safetyArgs(workspace, scheme);
     const run = (cwd: string, args: readonly string[]) =>
       git([...safety, ...args], { cwd, env, timeoutMs: deps.limits.timeoutMs });
 

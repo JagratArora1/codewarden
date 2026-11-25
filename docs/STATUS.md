@@ -2,7 +2,7 @@
 
 **Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). M7 deferred, dogfooding shortened, eval dataset full size, parallel tracks in worktrees.
 
-**Current milestone:** M2 (Claude triage). M0 and M1 are complete; tasks 2.1 to 2.8 are done; M2 acceptance needs the live run (2.9) once a key exists (2.3b cancelled, 2.9 deferred). Tracks (stopped; this session coordinates): landed M3 3.1 (D40), M4 4.1 (App guide `docs/GITHUB_APP.md`, smee relay, D42) 4.2 (receiver: dedupe, 202, audit, D47) and 4.3 (`packages/db`, migrations, append-only audit, D49) 4.4 (Temporal workflow and starter, D50) and 4.5 (checkout, D51), M6 6.2 (Docker runner, OSV database refresher, D43).
+**Current milestone:** M2 (Claude triage). M0 and M1 are complete; tasks 2.1 to 2.8 are done; M2 acceptance needs the live run (2.9) once a key exists (2.3b cancelled, 2.9 deferred). Tracks (stopped; this session coordinates): landed M3 3.1 (D40), M4 4.1 (App guide `docs/GITHUB_APP.md`, smee relay, D42) 4.2 (receiver: dedupe, 202, audit, D47) and 4.3 (`packages/db`, migrations, append-only audit, D49) 4.4 (Temporal workflow and starter, D50) 4.5 (checkout, D51) and 4.6 (scan and triage activities, D52), M6 6.2 (Docker runner, OSV database refresher, D43).
 
 **Live:** https://codewarden-theta.vercel.app (Vercel project `codewarden`): the webhook receiver, health check only; webhooks answer 503 until the App exists.
 
@@ -14,11 +14,11 @@
 
 ## Next task
 
-M4 4.6 and 4.7 (scan, triage and GitHub activities; 4.7 brings Octokit and installation tokens), then the M6 leftovers (6.1, 6.3, 6.4 uncommitted in `../m6`; the image's version-check build step fails; 6.5), M3 3.2 to 3.4 (`../m3`), M4 4.8, M5.
+M4 4.7 (Octokit, installation tokens, merge base, check runs, review comments), then the M6 leftovers (6.1, 6.3, 6.4 uncommitted in `../m6`; the image's version-check build step fails; 6.5), M3 3.2 to 3.4 (`../m3`), M4 4.8, M5.
 
 ## Open issues and blockers
 
-- Task 4.6 should report only dependency findings absent from a base-commit scan (D30). Renderers for PR comments (2.7, 4.7) must escape paths and text as the CLI does.
+- The PR diff is two-dot against the event's base SHA; task 4.7 should diff against the merge base from the compare API (D52). Renderers for PR comments (2.7, 4.7) must escape paths and text as the CLI does.
 - OSV-Scanner runs online (sends package names and versions to the OSV API); the sandbox needs its offline database (task 6.1, ARCHITECTURE §12.2).
 - The fixture's `lodash@4.17.20` lockfile may raise Dependabot alerts (deliberate test data). Semgrep registry rule licensing for a hosted service is undecided (ARCHITECTURE §12.1); codewarden's own rules avoid it.
 - `minimatch` is overridden to 11.0.5 for GHSA-g3hv-75wg-m249 (D15). Remove the override when eslint >= 10.15.0 and typescript-eslint >= 8.73.0 pass the 14-day rule.

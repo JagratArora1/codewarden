@@ -1152,3 +1152,45 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   left behind), and the cleanup path guard.
 - **Why:** checking out hostile repositories must not run their code, leak the token or reach
   host files, and size limits have to apply before the disk fills.
+
+## D52. Scan and triage activities: workspace files, base comparison, skip without a key
+
+- **Date:** 2026-11-25
+- **Decision:** The scan and triage activities (task 4.6) wrap core's `scanDirectory` and
+  `triageFindings`.
+  - **Scan:**
+    - Diffs head against base with the checkout's isolated git (no network, no external diff
+      drivers or textconv).
+    - Scans `head/` with all three scanners, keeping findings on added lines.
+    - Scans `base/` with OSV-Scanner only, and drops head dependency findings whose ID is
+      already there (D30).
+    - A failure on either side makes the report incomplete and names the scanner (base failures
+      as `<tool> (base)`).
+    - The scanners run in parallel, so the scan activity's timeout drops from 95 to 70 minutes
+      (D50 assumed sequential runs).
+  - **Hand-over through the workspace:** `report.json` holds the redacted findings, the changed
+    files and completeness. `secrets.json` holds the raw secret values (mode 0600) for
+    redacting code windows. Both sit next to the checkout, which already contains those values,
+    and are deleted with it. `triage.json` holds the verdicts for `postReview`. The workflow
+    carries only `reportId` and counts. Reading is validated with zod; a `reportId` other than
+    `report.json` gets `ReportMissingError` (non-retryable). This assumes the activities of one
+    review run on the same worker, which holds for the single-PC trial (D37); a multi-worker
+    deployment needs shared storage (task 4.8 or later).
+  - **Triage:** without `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`, the activity records
+    `skipped` and returns at once, so the review posts unreviewed findings (the v0.1 case,
+    D38). With credentials, it uses the core config's model, effort, per-PR finding cap and
+    budget. If the model answered no finding because the API was unavailable, it throws the
+    retryable `TriageUnavailableError`, so Temporal retries. Partial results are kept rather
+    than paid for twice.
+  - **Runners:** `runnerFor(root)` gives the Docker sandbox runner (with `CODEWARDEN_OSV_DB_DIR`,
+    the variable name the M6 work uses) or, in development only, the local runner with the
+    CLI's `CODEWARDEN_*_BIN` variables.
+- **Known gap:** the diff is two-dot against the event's base SHA, the base branch tip. Once
+  that branch has moved on, lines it changed since the PR forked can count as the PR's. Task 4.7
+  should get the merge base from the compare API, fetch it in the checkout, and diff against it.
+- **Tests:** the real captured scanner output of the fixture app is replayed over a real git
+  checkout. They cover the base comparison both ways, changed files, the secret kept out of the
+  report, an incomplete scan, triage skipped without credentials, and triage with a fake model
+  that never receives the planted secret.
+- **Why:** the workflow stays small and retry-safe, a missing API key never blocks a review, and
+  a pre-existing vulnerable package isn't blamed on the PR.
