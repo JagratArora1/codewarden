@@ -32,6 +32,8 @@ const github = proxyActivities<
 /** Fetching the PR's commits and deleting the workspace. */
 const workspaces = proxyActivities<Pick<ReviewActivities, 'checkout' | 'cleanup'>>({
   startToCloseTimeout: '10 minutes',
+  // The activity heartbeats every 10 s: a dead worker is noticed within a minute.
+  heartbeatTimeout: '1 minute',
   retry: {
     initialInterval: '10 seconds',
     backoffCoefficient: 2,
@@ -43,12 +45,16 @@ const workspaces = proxyActivities<Pick<ReviewActivities, 'checkout' | 'cleanup'
 /** Scanners are deterministic, so one retry (for a crashed container) is enough. */
 const scanning = proxyActivities<Pick<ReviewActivities, 'scan'>>({
   startToCloseTimeout: '70 minutes',
+  // The activity heartbeats every 10 s: a dead worker is noticed within a minute.
+  heartbeatTimeout: '1 minute',
   retry: { initialInterval: '30 seconds', maximumAttempts: 2, nonRetryableErrorTypes },
 });
 
 /** The Anthropic SDK retries each call first; these attempts cover longer outages. */
 const triaging = proxyActivities<Pick<ReviewActivities, 'triage'>>({
   startToCloseTimeout: '30 minutes',
+  // The activity heartbeats every 10 s: a dead worker is noticed within a minute.
+  heartbeatTimeout: '1 minute',
   retry: {
     initialInterval: '30 seconds',
     backoffCoefficient: 2,

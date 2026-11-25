@@ -1292,3 +1292,24 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
     receiver is hosted (8.2a).
 - **Why:** costs and review volume stay bounded per installation, from data the system already
   keeps.
+
+## D56. Heartbeats for long activities; M4 acceptance demonstrated
+
+- **Date:** 2026-11-25
+- **Decision:** checkout, scan and triage heartbeat every 10 s (`withHeartbeat`), and the workflow
+  gives them a 1-minute `heartbeatTimeout`. Without heartbeats, Temporal can't tell that a dead
+  worker's activity is gone: it waits out the start-to-close timeout (70 minutes for the scan)
+  before retrying. With them, the attempt times out within a minute and is retried on a live
+  worker. The GitHub activities are short (2-minute timeout) and need no heartbeat.
+- **M4 acceptance, demonstrated on `codewarden-e2e` (2026-11-25):**
+  - A PR gets a check run and inline comments (D54). GitHub's **Redeliver** of PR #1's
+    `opened` webhook carried the same `X-GitHub-Delivery` (verified now; D47 assumed it). The
+    receiver answered 200 "redelivery ignored" from the Postgres dedupe, and no workflow or
+    review started.
+  - A forged signature got 401 and a `webhook.signature_invalid` audit row holding the delivery
+    ID and event name.
+  - The worker was killed (with its scanner processes) mid-scan at 08:11:39 UTC and restarted.
+    The scan's retry started at 08:12:42 on the new worker, after the heartbeat timeout. The
+    workflow completed at 08:13:30 with the check run concluded and no duplicate comments.
+- **Open:** a worker killed during the checkout leaves that attempt's workspace behind (the retry
+  makes a new one). Sweep workspaces older than a day at worker start if it happens in practice.

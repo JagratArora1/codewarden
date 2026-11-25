@@ -152,7 +152,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 - [x] 4.8 Per-installation rate limit and daily budget from `usage_ledger`; audit log writes everywhere. (`apps/github-app/src/limiter.ts`, `packages/db/src/usage.ts`, D55: hourly limit counted from audit rows, daily budget from the ledger, audit rows for every GitHub action and triage run.)
 - [x] 4.9 Local end-to-end with `docker compose up postgres temporal` and webhook forwarding (smee.io or `gh webhook forward`; verify) on a throwaway test repo. (2026-11-25, before 4.8, D54: smee.io relay, private `codewarden-e2e`; PR #1 got a `failure` check run and 8 inline comments in about a minute, a second push repeated none; how to run it: [docs/GITHUB_APP.md](GITHUB_APP.md) step 8.)
 
-**Acceptance**
+**Acceptance** ✅ (demonstrated 2026-11-25 on `codewarden-e2e`, D54 and D56)
 
 - A PR on the test repo gets a check run and inline comments; a redelivered webhook creates no duplicate.
 - A forged signature gets 401 and an audit row.

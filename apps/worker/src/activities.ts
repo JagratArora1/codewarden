@@ -1,5 +1,6 @@
 import { checkoutPullRequest, removeWorkspace, type CheckoutDeps } from './checkout.js';
 import { createGitHubActivities, type GitHubActivityDeps } from './github-activities.js';
+import { withHeartbeat } from './heartbeat.js';
 import type { ReviewActivities } from './review-contract.js';
 import { scanPullRequest, type ScanDeps } from './scan.js';
 import { triagePullRequest, type AuditRecorder, type TriageDeps } from './triage.js';
@@ -32,9 +33,9 @@ export function createReviewActivities(deps: ReviewActivityDeps): ReviewActiviti
   });
   return {
     startCheckRun: (request) => github.startCheckRun(request),
-    checkout: (request) => checkoutPullRequest(request, deps.checkout),
-    scan: (input) => scanPullRequest(input, deps.scan),
-    triage: (input) => triagePullRequest(input, deps.triage),
+    checkout: (request) => withHeartbeat(() => checkoutPullRequest(request, deps.checkout)),
+    scan: (input) => withHeartbeat(() => scanPullRequest(input, deps.scan)),
+    triage: (input) => withHeartbeat(() => triagePullRequest(input, deps.triage)),
     postReview: (input) => github.postReview(input),
     concludeCheckRun: (input) => github.concludeCheckRun(input),
     cleanup: ({ workspace }) => removeWorkspace(workspace, deps.checkout.workspaceRoot),
