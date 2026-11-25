@@ -1,0 +1,303 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { z } from 'zod';
+import {
+  CONFIDENCE_LEVELS,
+  EXPLOITABILITY,
+  isSeverityAtLeast,
+  SeveritySchema,
+  VERDICTS,
+  type Severity,
+  type TriageVerdict,
+} from '@codewarden/core';
+import { reviewWorkflowId, type ReviewRequest } from '@codewarden/github-app';
+import { ownerAndRepo, type GitHub, type GitHubApi } from './github.js';
+import type {
+  CheckConclusion,
+  CheckRun,
+  ConcludeCheckRunInput,
+  PostedReview,
+  PostReviewInput,
+} from './review-contract.js';
+import {
+  commentLine,
+  markedFindings,
+  renderCheckOutput,
+  renderFindingComment,
+  renderReviewBody,
+  reviewMarker,
+  severityOf,
+  type ReviewedFinding,
+} from './review-render.js';
+import { readStoredReport } from './scan.js';
+import { TRIAGE_FILE } from './triage.js';
+
+/** The check run's name in the PR's checks list. */
+export const CHECK_NAME = 'codewarden';
+/** A shown finding at this severity or above fails the check run. */
+export const FAIL_AT: Severity = 'high';
+const MAX_INLINE_COMMENTS = 30;
+const PAGE_SIZE = 100;
+const MAX_PAGES = 10;
+const COMMIT_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
+
+export interface GitHubActivityDeps {
+  readonly github: Pick<GitHub, 'api' | 'appSlug'>;
+}
+
+const CheckRunSchema = z.object({
+  id: z.number().int().positive(),
+  external_id: z.string().nullable(),
+  status: z.string(),
+});
+const CheckRunListSchema = z.object({ check_runs: z.array(CheckRunSchema) });
+const AuthoredSchema = z.array(
+  z.object({ body: z.string().nullable(), user: z.object({ login: z.string() }).nullable() }),
+);
+const CompareSchema = z.object({
+  merge_base_commit: z.object({ sha: z.string().regex(COMMIT_SHA) }),
+});
+
+const VerdictSchema = z.object({
+  verdict: z.enum(VERDICTS),
+  severity: SeveritySchema,
+  exploitability: z.enum(EXPLOITABILITY),
+  confidence: z.enum(CONFIDENCE_LEVELS),
+  reasoning: z.string(),
+  attackScenario: z.string().optional(),
+  fix: z.object({ summary: z.string(), patch: z.string() }).optional(),
+});
+const TriageFileSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('skipped'), reason: z.string() }),
+  z.object({
+    status: z.literal('run'),
+    costUsd: z.number(),
+    results: z.array(
+      z.object({
+        findingId: z.string(),
+        status: z.string(),
+        outcome: z
+          .object({ verdict: VerdictSchema, visibility: z.enum(['shown', 'collapsed']) })
+          .nullable(),
+        note: z.string().nullable(),
+      }),
+    ),
+  }),
+]);
+
+const toVerdict = (wire: z.infer<typeof VerdictSchema>): TriageVerdict => ({
+  verdict: wire.verdict,
+  severity: wire.severity,
+  exploitability: wire.exploitability,
+  confidence: wire.confidence,
+  reasoning: wire.reasoning,
+  attackScenario: wire.attackScenario,
+  fix: wire.fix,
+});
+
+const isStatus = (error: unknown, status: number): boolean =>
+  typeof error === 'object' && error !== null && 'status' in error && error.status === status;
+
+async function listAll(
+  api: GitHubApi,
+  route: string,
+  params: Readonly<Record<string, unknown>>,
+): Promise<unknown[]> {
+  const all: unknown[] = [];
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const items = z
+      .array(z.unknown())
+      .parse((await api.request(route, { ...params, per_page: PAGE_SIZE, page })).data);
+    all.push(...items);
+    if (items.length < PAGE_SIZE) break;
+  }
+  return all;
+}
+
+/** The PR's merge base: the diff and the base scan use it, as GitHub's own PR diff does. */
+export async function mergeBase(
+  github: Pick<GitHub, 'api'>,
+  request: ReviewRequest,
+): Promise<string> {
+  const { owner, repo } = ownerAndRepo(request.repositoryFullName);
+  const { data } = await github
+    .api(request.installationId)
+    .request('GET /repos/{owner}/{repo}/compare/{basehead}', {
+      owner,
+      repo,
+      basehead: `${request.baseSha}...${request.headSha}`,
+      per_page: 1,
+    });
+  return CompareSchema.parse(data).merge_base_commit.sha;
+}
+
+export function createGitHubActivities(deps: GitHubActivityDeps) {
+  return {
+    /** Creates the check run `in_progress`, or reuses the one this workflow already created. */
+    async startCheckRun(request: ReviewRequest): Promise<CheckRun> {
+      const api = deps.github.api(request.installationId);
+      const { owner, repo } = ownerAndRepo(request.repositoryFullName);
+      const externalId = reviewWorkflowId(request);
+      const listed = CheckRunListSchema.parse(
+        (
+          await api.request('GET /repos/{owner}/{repo}/commits/{ref}/check-runs', {
+            owner,
+            repo,
+            ref: request.headSha,
+            check_name: CHECK_NAME,
+            per_page: PAGE_SIZE,
+          })
+        ).data,
+      );
+      const open = listed.check_runs.find(
+        (run) => run.external_id === externalId && run.status !== 'completed',
+      );
+      if (open !== undefined) return { checkRunId: open.id };
+      const created = CheckRunSchema.parse(
+        (
+          await api.request('POST /repos/{owner}/{repo}/check-runs', {
+            owner,
+            repo,
+            name: CHECK_NAME,
+            head_sha: request.headSha,
+            status: 'in_progress',
+            external_id: externalId,
+            output: {
+              title: 'Reviewing',
+              summary: 'codewarden is scanning the changes in this pull request.',
+            },
+          })
+        ).data,
+      );
+      return { checkRunId: created.id };
+    },
+
+    /** Concludes the check run after a failed review, with fixed text only. */
+    async concludeCheckRun(input: ConcludeCheckRunInput): Promise<void> {
+      const { owner, repo } = ownerAndRepo(input.request.repositoryFullName);
+      await deps.github
+        .api(input.request.installationId)
+        .request('PATCH /repos/{owner}/{repo}/check-runs/{check_run_id}', {
+          owner,
+          repo,
+          check_run_id: input.checkRunId,
+          status: 'completed',
+          conclusion: input.conclusion,
+          output: {
+            title: 'Review failed',
+            summary:
+              'codewarden could not finish reviewing this commit. Push a new commit to try again.',
+          },
+        });
+    },
+
+    /**
+     * Posts one PR review for the commit: inline comments on added lines, other findings in the
+     * body, each marked so it is never posted twice. Markers count only in the App's own comments,
+     * so nobody can silence a finding by quoting its marker. Then concludes the check run.
+     */
+    async postReview(input: PostReviewInput): Promise<PostedReview> {
+      const { request, scan } = input;
+      const api = deps.github.api(request.installationId);
+      const { owner, repo } = ownerAndRepo(request.repositoryFullName);
+      const workflowId = reviewWorkflowId(request);
+      const { report } = await readStoredReport(input.workspace, scan.reportId);
+      const triage = TriageFileSchema.parse(
+        JSON.parse(await readFile(join(input.workspace, TRIAGE_FILE), 'utf8')),
+      );
+      const results = new Map(
+        triage.status === 'run' ? triage.results.map((result) => [result.findingId, result]) : [],
+      );
+
+      const reviewed = report.findings.map((finding) => {
+        const result = results.get(finding.id);
+        const outcome = result?.outcome ?? undefined;
+        return {
+          finding,
+          verdict: outcome === undefined ? undefined : toVerdict(outcome.verdict),
+          note: result?.note ?? undefined,
+          collapsed: outcome?.visibility === 'collapsed',
+        };
+      });
+      const shown: ReviewedFinding[] = reviewed.filter((item) => !item.collapsed);
+      const collapsed = reviewed.length - shown.length;
+
+      const bot = `${await deps.github.appSlug()}[bot]`;
+      const pull = { owner, repo, pull_number: request.pullNumber };
+      const authored = AuthoredSchema.parse([
+        ...(await listAll(api, 'GET /repos/{owner}/{repo}/pulls/{pull_number}/comments', pull)),
+        ...(await listAll(api, 'GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews', pull)),
+      ]);
+      const ours = authored
+        .filter((item) => item.user?.login === bot)
+        .map((item) => item.body ?? '');
+      const marked = new Set(ours.flatMap(markedFindings));
+      const alreadyPosted = ours.some((body) => body.includes(reviewMarker(workflowId)));
+
+      const added = new Map(report.changedFiles.map((file) => [file.path, file.addedLines]));
+      const inline: { reviewed: ReviewedFinding; line: number }[] = [];
+      const listed: ReviewedFinding[] = [];
+      for (const item of shown.filter((entry) => !marked.has(entry.finding.id))) {
+        const line = commentLine(item.finding, added.get(item.finding.location.path) ?? []);
+        if (line !== undefined && inline.length < MAX_INLINE_COMMENTS) {
+          inline.push({ reviewed: item, line });
+        } else {
+          listed.push(item);
+        }
+      }
+
+      let commentsPosted = 0;
+      if (!alreadyPosted && inline.length + listed.length > 0) {
+        const post = (comments: typeof inline, inBody: readonly ReviewedFinding[]) =>
+          api.request('POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews', {
+            ...pull,
+            commit_id: request.headSha,
+            event: 'COMMENT',
+            body: renderReviewBody({
+              workflowId,
+              inline: comments.map((comment) => comment.reviewed),
+              listed: inBody,
+              collapsed,
+              triage: triage.status,
+            }),
+            comments: comments.map(({ reviewed: item, line }) => ({
+              path: item.finding.location.path,
+              line,
+              side: 'RIGHT',
+              body: renderFindingComment(item, triage.status),
+            })),
+          });
+        try {
+          await post(inline, listed);
+          commentsPosted = inline.length;
+        } catch (error) {
+          // GitHub refuses the whole review if any line isn't in its diff: list them instead.
+          if (!isStatus(error, 422)) throw error;
+          await post([], [...inline.map((comment) => comment.reviewed), ...listed]);
+        }
+      }
+
+      const conclusion: CheckConclusion = !scan.complete
+        ? 'neutral'
+        : shown.some((item) => isSeverityAtLeast(severityOf(item), FAIL_AT))
+          ? 'failure'
+          : 'success';
+      await api.request('PATCH /repos/{owner}/{repo}/check-runs/{check_run_id}', {
+        owner,
+        repo,
+        check_run_id: input.checkRunId,
+        status: 'completed',
+        conclusion,
+        output: renderCheckOutput({
+          conclusion,
+          scan,
+          shown,
+          collapsed,
+          triage: triage.status,
+          costUsd: triage.status === 'run' ? triage.costUsd : 0,
+        }),
+      });
+      return { conclusion, commentsPosted };
+    },
+  };
+}

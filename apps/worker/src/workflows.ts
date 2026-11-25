@@ -66,10 +66,11 @@ export async function reviewPullRequest(request: ReviewRequest): Promise<ReviewO
   const { checkRunId } = await github.startCheckRun(request);
   let workspace: string | undefined;
   try {
-    workspace = (await workspaces.checkout(request)).workspace;
-    const scan = await scanning.scan({ request, workspace });
+    const checkedOut = await workspaces.checkout(request);
+    workspace = checkedOut.workspace;
+    const scan = await scanning.scan({ request, workspace, diffBase: checkedOut.diffBase });
     const triage = await triaging.triage({ request, workspace, reportId: scan.reportId });
-    const posted = await github.postReview({ request, checkRunId, scan, triage });
+    const posted = await github.postReview({ request, workspace, checkRunId, scan, triage });
     return {
       conclusion: posted.conclusion,
       findingCount: scan.findingCount,

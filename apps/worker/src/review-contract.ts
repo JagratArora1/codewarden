@@ -21,6 +21,11 @@ export interface Workspace {
   readonly workspace: string;
 }
 
+export interface CheckedOutWorkspace extends Workspace {
+  /** The commit in `base/` and the diff's base: the PR's merge base (D53). */
+  readonly diffBase: string;
+}
+
 export interface ScanResult {
   readonly reportId: string;
   readonly findingCount: number;
@@ -40,6 +45,7 @@ export interface TriageResult {
 
 export interface PostReviewInput {
   readonly request: ReviewRequest;
+  readonly workspace: string;
   readonly checkRunId: number;
   readonly scan: ScanResult;
   readonly triage: TriageResult;
@@ -61,8 +67,12 @@ export interface ConcludeCheckRunInput {
 /** The activities, implemented by `createReviewActivities` (stubs until tasks 4.5 to 4.7). */
 export interface ReviewActivities {
   startCheckRun(request: ReviewRequest): Promise<CheckRun>;
-  checkout(request: ReviewRequest): Promise<Workspace>;
-  scan(input: { readonly request: ReviewRequest; readonly workspace: string }): Promise<ScanResult>;
+  checkout(request: ReviewRequest): Promise<CheckedOutWorkspace>;
+  scan(input: {
+    readonly request: ReviewRequest;
+    readonly workspace: string;
+    readonly diffBase: string;
+  }): Promise<ScanResult>;
   triage(input: {
     readonly request: ReviewRequest;
     readonly workspace: string;

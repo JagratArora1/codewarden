@@ -122,6 +122,17 @@ describe('checkoutPullRequest', { timeout: 60_000 }, () => {
     expect(lstatSync(join(head, '.git')).isFile()).toBe(true);
   });
 
+  it('checks out the merge base as base/ and returns it as the diff base', async () => {
+    const forked = request({ baseSha: headSha });
+    const { workspace, diffBase } = await checkoutPullRequest(
+      forked,
+      deps({ mergeBase: () => Promise.resolve(baseSha) }),
+    );
+    expect(diffBase).toBe(baseSha);
+    expect(existsSync(join(workspace, 'base', 'new.js'))).toBe(false);
+    expect(existsSync(join(workspace, 'head', 'new.js'))).toBe(true);
+  });
+
   it('sends the token only in the environment, scoped to github.com', async () => {
     const calls: { args: readonly string[]; env: Readonly<Record<string, string>> }[] = [];
     const recording: GitRunner = (args, options) => {

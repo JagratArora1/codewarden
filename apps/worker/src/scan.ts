@@ -58,14 +58,18 @@ export class ReportMissingError extends Error {
  * A scanner that failed on either side makes the report incomplete.
  */
 export async function scanPullRequest(
-  input: { readonly request: ReviewRequest; readonly workspace: string },
+  input: {
+    readonly request: ReviewRequest;
+    readonly workspace: string;
+    readonly diffBase: string;
+  },
   deps: ScanDeps,
 ): Promise<ScanResult> {
   const { request, workspace } = input;
   const head = join(workspace, WORKSPACE_LAYOUT.head);
   const base = join(workspace, WORKSPACE_LAYOUT.base);
   const diff = parseUnifiedDiff(
-    await diffWorkspace(workspace, request.baseSha, request.headSha, {
+    await diffWorkspace(workspace, input.diffBase, request.headSha, {
       timeoutMs: deps.gitTimeoutMs,
       ...(deps.git === undefined ? {} : { git: deps.git }),
     }),

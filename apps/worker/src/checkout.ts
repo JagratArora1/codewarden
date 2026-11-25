@@ -47,6 +47,8 @@ export interface CheckoutDeps {
   /** An installation access token with contents read on the repository. */
   readonly token: (installationId: number) => Promise<string>;
   readonly limits: CheckoutLimits;
+  /** The PR's merge base (GitHub's compare API, D53). Default: the event's base SHA. */
+  readonly mergeBase?: (request: ReviewRequest) => Promise<string>;
   /** Default `https://github.com/<owner>/<repo>.git`; tests use a local `file://` repository. */
   readonly remoteUrl?: (request: ReviewRequest) => string;
   readonly git?: GitRunner;
@@ -127,6 +129,8 @@ const defaultRemoteUrl = (request: ReviewRequest): string =>
 
 export interface CheckedOut {
   readonly workspace: string;
+  /** The commit checked out in `base/`, which the scan diffs against. */
+  readonly diffBase: string;
 }
 
 interface TreeEntry {
@@ -256,7 +260,11 @@ export async function checkoutPullRequest(
       head,
     ]);
     await run(head, ['remote', 'add', 'origin', remote]);
-    const commits = [...new Set([request.headSha, request.baseSha])];
+    const diffBase = deps.mergeBase === undefined ? request.baseSha : await deps.mergeBase(request);
+    if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u.test(diffBase)) {
+      throw new GitCommandError('merge-base', 'not a commit ID');
+    }
+    const commits = [...new Set([request.headSha, diffBase])];
     await run(head, [
       'fetch',
       '--quiet',
@@ -275,13 +283,13 @@ export async function checkoutPullRequest(
     for (const entries of trees) checkLimits(entries, deps.limits);
 
     await run(head, ['checkout', '--quiet', '--detach', request.headSha]);
-    await run(head, ['worktree', 'add', '--quiet', '--detach', base, request.baseSha]);
+    await run(head, ['worktree', 'add', '--quiet', '--detach', base, diffBase]);
 
     // With head === base there is one tree, used for both directories.
     const [headTree = [], baseTree = headTree] = trees;
     await removeSuppressionFiles(head, headTree);
     await removeSuppressionFiles(base, baseTree);
-    return { workspace };
+    return { workspace, diffBase };
   } catch (error) {
     await rm(workspace, { recursive: true, force: true, maxRetries: 3 });
     throw error;

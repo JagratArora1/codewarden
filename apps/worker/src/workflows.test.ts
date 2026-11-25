@@ -1,6 +1,4 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WorkflowFailedError } from '@temporalio/client';
 import { TestWorkflowEnvironment } from '@temporalio/testing';
@@ -11,7 +9,7 @@ import {
   REVIEW_WORKFLOW_TYPE,
   type ReviewRequest,
 } from '@codewarden/github-app';
-import { createReviewActivities } from './activities.js';
+import { NotImplementedError } from './activities.js';
 import type { ReviewActivities, ReviewOutcome } from './review-contract.js';
 
 /**
@@ -28,9 +26,9 @@ class ConfigError extends Error {
   }
 }
 
-/** PR numbers pick the behaviour: 2 and 5 fail the scan; 3 uses the real (unimplemented) stubs. */
+/** PR numbers pick the behaviour: 2 and 5 fail the scan; 3 fails at once, non-retryably. */
 const FAILING_SCAN = new Set([2, 5]);
-const STUBS = 3;
+const NOT_RETRYABLE = 3;
 
 function request(pullNumber: number): ReviewRequest {
   return {
@@ -49,28 +47,22 @@ function request(pullNumber: number): ReviewRequest {
 
 /** Fake activities that record their calls per PR number. */
 function recordingActivities(calls: Map<number, string[]>): ReviewActivities {
-  const stubs = createReviewActivities({
-    checkout: {
-      workspaceRoot: join(tmpdir(), 'codewarden-workflow-tests'),
-      limits: { maxFiles: 10, maxBytes: 1000, timeoutMs: 10_000 },
-      token: () => Promise.reject(new Error('not used')),
-    },
-    scan: { runnerFor: () => ({}) as never, gitTimeoutMs: 10_000 },
-    triage: { env: {} },
-  });
   const note = (input: { pullNumber: number }, call: string): void => {
     calls.set(input.pullNumber, [...(calls.get(input.pullNumber) ?? []), call]);
   };
   return {
     startCheckRun: (req) => {
       note(req, 'startCheckRun');
-      return req.pullNumber === STUBS
-        ? stubs.startCheckRun(req)
+      return req.pullNumber === NOT_RETRYABLE
+        ? Promise.reject(new NotImplementedError('test'))
         : Promise.resolve({ checkRunId: 7 });
     },
     checkout: (req) => {
       note(req, 'checkout');
-      return Promise.resolve({ workspace: `/tmp/review-${String(req.pullNumber)}` });
+      return Promise.resolve({
+        workspace: `/tmp/review-${String(req.pullNumber)}`,
+        diffBase: 'b'.repeat(40),
+      });
     },
     scan: ({ request: req }) => {
       note(req, 'scan');
@@ -151,10 +143,10 @@ describe.skipIf(address === '')('reviewPullRequest (Temporal)', { timeout: 60_00
     expect(calls.get(2)).toEqual(['startCheckRun', 'checkout', 'scan', 'concludeCheckRun:neutral']);
   });
 
-  it('fails fast while the activities are still stubs', async () => {
+  it('fails fast, without retrying, on a non-retryable error', async () => {
     const started = Date.now();
-    await expect(execute(request(STUBS))).rejects.toBeInstanceOf(WorkflowFailedError);
-    expect(calls.get(STUBS)).toEqual(['startCheckRun']);
+    await expect(execute(request(NOT_RETRYABLE))).rejects.toBeInstanceOf(WorkflowFailedError);
+    expect(calls.get(NOT_RETRYABLE)).toEqual(['startCheckRun']);
     expect(Date.now() - started).toBeLessThan(5_000);
   });
 

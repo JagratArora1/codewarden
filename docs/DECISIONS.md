@@ -1194,3 +1194,43 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   that never receives the planted secret.
 - **Why:** the workflow stays small and retry-safe, a missing API key never blocks a review, and
   a pre-existing vulnerable package isn't blamed on the PR.
+
+## D53. GitHub activities: check run, one review per commit, markers only from the bot
+
+- **Date:** 2026-11-25
+- **Decision:** The GitHub activities (task 4.7) are `startCheckRun`, `postReview`,
+  `concludeCheckRun` and the merge base.
+  - **Client:** `@octokit/core` 7.0.8 with `@octokit/auth-app` 8.3.1. That is a variation on D19's
+    `@octokit/app`, which also bundles webhooks and OAuth, which the worker doesn't use. The
+    App's credentials, the same `.env` values as the receiver's, mint installation tokens for
+    the REST calls and for git (D51). Responses are validated with zod.
+  - **Merge base:** the compare API (`base...head`) gives it. The checkout fetches it into
+    `base/`, and the scan diffs against it, as GitHub's PR diff does. This closes the gap noted
+    in D52. For fork PRs, compare by SHA in the base repository is expected to work through the
+    PR refs; **verify on a fork PR**.
+  - **Check run:** named `codewarden`, keyed by the workflow ID in `external_id`. An open run
+    with that ID is reused, so a retried activity doesn't create a second one. On failure it is
+    concluded `neutral` with fixed text. Otherwise the conclusion is `neutral` for an incomplete
+    scan, `failure` when a shown finding is `high` or above (`FAIL_AT`, at its triaged severity),
+    and `success` otherwise.
+  - **Review:** one `COMMENT` review per commit:
+    - Up to 30 inline comments on the first added line of each finding.
+    - The rest (for example lockfile findings) are listed in the body.
+    - Findings collapsed as likely false positives are counted, not commented.
+    - Every comment and listed finding carries `<!-- codewarden:finding:<id> -->`, and the body
+      carries `<!-- codewarden:review:<workflow id> -->`.
+  - **Idempotency across pushes and retries:** markers count only in comments and reviews by
+    `<slug>[bot]` (the slug comes from `GET /app`), so a PR author can't silence a finding by
+    quoting its marker. A finding already marked by the bot isn't posted again on a later push.
+    It still counts for the conclusion while it is in the head commit. A review marker for the
+    same workflow means the review was already posted, so a retry only concludes the check run.
+    If GitHub rejects the review with 422 (a line outside its diff), it is posted again with
+    every finding listed in the body.
+  - **Sanitising:** every scanner, repository or model string in comments and check output goes
+    through `sanitiseForMarkdown` (D45), paths and rule IDs included, and patches go in a
+    `fencedCodeBlock`.
+  - **Summary:** a fixed template for now: counts by severity, collapsed count, failed scanners,
+    and whether triage ran and its cost. PLAN's "summary from the fast model" waits for an API
+    key (D38).
+- **Why:** reviews must not duplicate on retries or pushes, must not be silenceable from the PR,
+  and must never render untrusted text as links, images, HTML or mentions.

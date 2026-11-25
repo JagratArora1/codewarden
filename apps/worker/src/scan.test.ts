@@ -118,7 +118,7 @@ beforeAll(() => {
 
 async function workspaceFor(
   baseSha: string,
-): Promise<{ request: ReviewRequest; workspace: string }> {
+): Promise<{ request: ReviewRequest; workspace: string; diffBase: string }> {
   const request: ReviewRequest = {
     deliveryId: 'delivery-1',
     installationId: 99,
@@ -131,13 +131,13 @@ async function workspaceFor(
     baseSha,
     fromFork: false,
   };
-  const { workspace } = await checkoutPullRequest(request, {
+  const { workspace, diffBase } = await checkoutPullRequest(request, {
     workspaceRoot: mkdtempSync(join(tmpdir(), 'codewarden-scan-workspaces-')),
     token: () => Promise.resolve('unused'),
     limits: { maxFiles: 1000, maxBytes: 50_000_000, timeoutMs: 30_000 },
     remoteUrl: () => remote,
   });
-  return { request, workspace };
+  return { request, workspace, diffBase };
 }
 
 const scanDeps = (failing: readonly ScannerTool[] = []) => ({
@@ -147,8 +147,8 @@ const scanDeps = (failing: readonly ScannerTool[] = []) => ({
 
 describe('scanPullRequest', { timeout: 60_000 }, () => {
   it('keeps findings on added lines and drops dependency findings the base already has', async () => {
-    const { request, workspace } = await workspaceFor(commits.lockfile);
-    const result = await scanPullRequest({ request, workspace }, scanDeps());
+    const { request, workspace, diffBase } = await workspaceFor(commits.lockfile);
+    const result = await scanPullRequest({ request, workspace, diffBase }, scanDeps());
     const { report, secrets } = await readStoredReport(workspace, result.reportId);
     const categories = new Set(report.findings.map((finding) => finding.category));
     expect(categories).toEqual(new Set(['sast', 'secret']));
@@ -169,15 +169,15 @@ describe('scanPullRequest', { timeout: 60_000 }, () => {
   });
 
   it('keeps dependency findings the PR brings', async () => {
-    const { request, workspace } = await workspaceFor(commits.empty);
-    await scanPullRequest({ request, workspace }, scanDeps());
+    const { request, workspace, diffBase } = await workspaceFor(commits.empty);
+    await scanPullRequest({ request, workspace, diffBase }, scanDeps());
     const { report } = await readStoredReport(workspace, REPORT_FILE);
     expect(report.findings.some((finding) => finding.category === 'dependency')).toBe(true);
   });
 
   it('reports an incomplete scan and names the scanner that failed', async () => {
-    const { request, workspace } = await workspaceFor(commits.lockfile);
-    const result = await scanPullRequest({ request, workspace }, scanDeps(['semgrep']));
+    const { request, workspace, diffBase } = await workspaceFor(commits.lockfile);
+    const result = await scanPullRequest({ request, workspace, diffBase }, scanDeps(['semgrep']));
     expect(result.complete).toBe(false);
     expect(result.failedScanners).toEqual(['semgrep']);
   });
@@ -215,8 +215,8 @@ describe('triagePullRequest', { timeout: 60_000 }, () => {
     };
 
   it('skips triage without Anthropic credentials, so the review posts unreviewed findings', async () => {
-    const { request, workspace } = await workspaceFor(commits.lockfile);
-    const { reportId } = await scanPullRequest({ request, workspace }, scanDeps());
+    const { request, workspace, diffBase } = await workspaceFor(commits.lockfile);
+    const { reportId } = await scanPullRequest({ request, workspace, diffBase }, scanDeps());
     const sent: unknown[] = [];
     const result = await triagePullRequest(
       { request, workspace, reportId },
@@ -236,8 +236,8 @@ describe('triagePullRequest', { timeout: 60_000 }, () => {
   });
 
   it('triages every finding without ever sending the planted secret', async () => {
-    const { request, workspace } = await workspaceFor(commits.lockfile);
-    const scan = await scanPullRequest({ request, workspace }, scanDeps());
+    const { request, workspace, diffBase } = await workspaceFor(commits.lockfile);
+    const scan = await scanPullRequest({ request, workspace, diffBase }, scanDeps());
     const sent: unknown[] = [];
     const env = { ANTHROPIC_API_KEY: ['sk', 'ant', 'test', 'not-a-key'].join('-') };
     const result = await triagePullRequest(
