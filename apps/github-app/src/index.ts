@@ -31,3 +31,8 @@ export {
   type StartReviewResult,
 } from './review-request.js';
 export { verifyWebhookSignature } from './signature.js';
+export {
+  createTemporalReviewStarter,
+  REVIEW_WORKFLOW_TYPE,
+  type WorkflowStarter,
+} from './temporal-starter.js';

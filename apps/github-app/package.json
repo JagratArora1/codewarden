@@ -19,6 +19,7 @@
     "@codewarden/core": "0.0.0",
     "@codewarden/db": "0.0.0",
     "@hono/node-server": "2.1.6",
+    "@temporalio/client": "1.25.0",
     "hono": "4.13.17",
     "zod": "4.6.7"
   },

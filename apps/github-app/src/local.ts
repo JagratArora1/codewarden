@@ -1,4 +1,5 @@
 import { serve } from '@hono/node-server';
+import { Client, Connection } from '@temporalio/client';
 import { createLogger } from '@codewarden/core';
 import {
   createDatabase,
@@ -8,14 +9,17 @@ import {
 } from '@codewarden/db';
 import { loadReceiverConfig, loadReceiverPort } from './config.js';
 import { createReceiver, type ReceiverDeps } from './receiver.js';
+import { createTemporalReviewStarter } from './temporal-starter.js';
 
 /**
  * Local entry point (`npm run dev:receiver`): the same receiver as the Vercel deployment, served
  * by Node for the trial on Jagrat's PC (D37), with GitHub's deliveries relayed from smee.io by
  * `npm run dev:webhooks`. It listens on 127.0.0.1 only, so the relay is the only way in.
  *
- * With `DATABASE_URL` set (run `npm run db:migrate` first), deliveries are deduped and audit
- * entries written in Postgres; without it, both stay in memory and the log.
+ * Reviews start on the Temporal server in `TEMPORAL_ADDRESS` (connected on first use, so the
+ * receiver starts even while Temporal is down; deliveries then get 500 and are released). With
+ * `DATABASE_URL` set (run `npm run db:migrate` first), deliveries are deduped and audit entries
+ * written in Postgres; without it, both stay in memory and the log.
  */
 const config = loadReceiverConfig();
 const port = loadReceiverPort();
@@ -25,14 +29,24 @@ const database =
   (process.env.DATABASE_URL ?? '') === ''
     ? undefined
     : createDatabase(loadDatabaseConfig().url, { maxConnections: 2 });
-const deps: ReceiverDeps =
-  database === undefined
-    ? { log }
-    : {
-        log,
-        deliveries: createPgDeliveryStore(database.db),
-        audit: createPgAuditSink(database.db),
-      };
+
+const deps: ReceiverDeps = {
+  log,
+  ...(database === undefined
+    ? {}
+    : { deliveries: createPgDeliveryStore(database.db), audit: createPgAuditSink(database.db) }),
+  ...(config.webhooks === 'configured'
+    ? {
+        reviews: createTemporalReviewStarter(
+          new Client({
+            connection: Connection.lazy({ address: config.app.temporal.address }),
+            namespace: config.app.temporal.namespace,
+          }).workflow,
+          config.app.temporal.taskQueue,
+        ),
+      }
+    : {}),
+};
 
 serve({ fetch: createReceiver(config, deps).fetch, hostname: '127.0.0.1', port }, (info) => {
   log.info(

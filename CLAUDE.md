@@ -47,7 +47,7 @@ policy → report. Details: `docs/ARCHITECTURE.md` §3.
 | `packages/cli`               | commander program (`program.ts`), the `scan` handler (`scan.ts`), renderers for text/JSON/SARIF (`render.ts`), config (`config.ts`), `bin.ts`                                                                                                                                                                                                                                               | §6.2                  |
 | `packages/mcp-server`        | MCP tool contract (`tools.ts`) and scan-root allow-list (`paths.ts`); server lands in M5                                                                                                                                                                                                                                                                                                    | §8.2                  |
 | `apps/github-app`            | env config (`loadReceiverConfig`), PR event filter, Hono receiver (`receiver.ts`: `/healthz`, signature-verified `/webhooks`), Vercel entry `server.ts` and `vercel.json`, local entry `local.ts` and the smee.io relay (`forward-webhooks.ts`, D37); dedupe, Octokit and DB in M4                                                                                                          | §6.1, §8.2, §13       |
-| `apps/worker`                | env config with the sandbox guard; Temporal workflow and activities in M4                                                                                                                                                                                                                                                                                                                   | §6.1, §9              |
+| `apps/worker`                | env config with the sandbox guard, the `reviewPullRequest` workflow (`workflows.ts`), the activity contract (`review-contract.ts`), activities (`activities.ts`, stubs until 4.5 to 4.7) and the entry `main.ts`                                                                                                                                                                            | §6.1, §9              |
 | `evals/`                     | `src/metrics.ts` (P/R/F1); dataset, runner, recordings and results from M3                                                                                                                                                                                                                                                                                                                  | §7                    |
 | `docker/scanners.Dockerfile` | scanner sandbox image skeleton (hardened in M6)                                                                                                                                                                                                                                                                                                                                             | §8.2                  |
 | `docker-compose.yml`         | local Postgres and Temporal dev server                                                                                                                                                                                                                                                                                                                                                      |                       |
@@ -77,6 +77,7 @@ Run everything from the repo root.
 | Run the CLI from source                        | `npm run dev:cli -- scan <path>`                                                 |
 | Run the built CLI                              | `node packages/cli/dist/bin.js scan <path>`                                      |
 | Local webhook receiver (reads `.env`)          | `npm run dev:receiver`                                                           |
+| Temporal worker (reads `.env`; needs Temporal) | `npm run dev:worker`                                                             |
 | Relay App webhooks from smee.io (reads `.env`) | `npm run dev:webhooks` (setup: [docs/GITHUB_APP.md](docs/GITHUB_APP.md))         |
 | Register the GitHub App in one click (`.env`)  | `npm run setup:app` (manifest flow; prints no secret)                            |
 | Local services (needs Docker)                  | `docker compose up -d postgres temporal`                                         |
@@ -196,7 +197,8 @@ Windows (typed linting dominates).
 - **mcp-server:** schema tests plus tests through the SDK's in-memory transport (M5).
 - **github-app:** signed and forged webhook fixtures; budget and dedupe logic; DB tests skipped
   without `DATABASE_URL`.
-- **worker:** workflow tests with `@temporalio/testing`; Docker tests skipped without Docker.
+- **worker:** workflow tests with `@temporalio/testing` against an existing server, run only when
+  `TEMPORAL_ADDRESS` is set (the docker-compose Temporal; D50); Docker tests skipped without Docker.
 - **evals:** metric functions with hand-computed values; replay mode runs in CI.
 - No test may touch the network or the paid API. `ANTHROPIC_API_KEY` is blanked in Vitest.
 

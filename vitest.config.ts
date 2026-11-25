@@ -9,6 +9,7 @@ export default defineConfig({
     alias: {
       '@codewarden/core': src('./packages/core/src/index.ts'),
       '@codewarden/db': src('./packages/db/src/index.ts'),
+      '@codewarden/github-app': src('./apps/github-app/src/index.ts'),
     },
   },
   test: {

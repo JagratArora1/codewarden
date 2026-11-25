@@ -1,0 +1,95 @@
+import { CancellationScope, log, proxyActivities } from '@temporalio/workflow';
+import type { ReviewRequest } from '@codewarden/github-app';
+import {
+  NON_RETRYABLE_ERRORS,
+  type ReviewActivities,
+  type ReviewOutcome,
+} from './review-contract.js';
+
+/*
+ * Workflow code: deterministic, bundled by the Temporal worker, no I/O. Everything that touches
+ * GitHub, the disk, scanners or Claude is an activity. Timeouts are constants because workflow
+ * code can't read the environment; the scan timeout covers three scanners at the configured
+ * per-scanner maximum (CODEWARDEN_SCAN_TIMEOUT_SECONDS, at most 1800 s) running in sequence.
+ */
+const nonRetryableErrorTypes = [...NON_RETRYABLE_ERRORS];
+
+/** GitHub API calls: short, retried with backoff through rate limits and 5xx responses. */
+const github = proxyActivities<
+  Pick<ReviewActivities, 'startCheckRun' | 'postReview' | 'concludeCheckRun'>
+>({
+  startToCloseTimeout: '2 minutes',
+  retry: {
+    initialInterval: '5 seconds',
+    backoffCoefficient: 2,
+    maximumInterval: '2 minutes',
+    maximumAttempts: 6,
+    nonRetryableErrorTypes,
+  },
+});
+
+/** Fetching the PR's commits and deleting the workspace. */
+const workspaces = proxyActivities<Pick<ReviewActivities, 'checkout' | 'cleanup'>>({
+  startToCloseTimeout: '10 minutes',
+  retry: {
+    initialInterval: '10 seconds',
+    backoffCoefficient: 2,
+    maximumAttempts: 3,
+    nonRetryableErrorTypes,
+  },
+});
+
+/** Scanners are deterministic, so one retry (for a crashed container) is enough. */
+const scanning = proxyActivities<Pick<ReviewActivities, 'scan'>>({
+  startToCloseTimeout: '95 minutes',
+  retry: { initialInterval: '30 seconds', maximumAttempts: 2, nonRetryableErrorTypes },
+});
+
+/** The Anthropic SDK retries each call first; these attempts cover longer outages. */
+const triaging = proxyActivities<Pick<ReviewActivities, 'triage'>>({
+  startToCloseTimeout: '30 minutes',
+  retry: {
+    initialInterval: '30 seconds',
+    backoffCoefficient: 2,
+    maximumAttempts: 3,
+    nonRetryableErrorTypes,
+  },
+});
+
+/**
+ * Reviews one pull request at one head commit (workflow ID `review:<repo>:<PR>:<head sha>`).
+ * The check run never stays in progress: on any failure it is concluded `neutral` before the
+ * workflow fails, and the workspace is always deleted, even when the workflow is cancelled.
+ */
+export async function reviewPullRequest(request: ReviewRequest): Promise<ReviewOutcome> {
+  const { checkRunId } = await github.startCheckRun(request);
+  let workspace: string | undefined;
+  try {
+    workspace = (await workspaces.checkout(request)).workspace;
+    const scan = await scanning.scan({ request, workspace });
+    const triage = await triaging.triage({ request, workspace, reportId: scan.reportId });
+    const posted = await github.postReview({ request, checkRunId, scan, triage });
+    return {
+      conclusion: posted.conclusion,
+      findingCount: scan.findingCount,
+      commentsPosted: posted.commentsPosted,
+    };
+  } catch (error) {
+    await CancellationScope.nonCancellable(() =>
+      github.concludeCheckRun({
+        request,
+        checkRunId,
+        conclusion: 'neutral',
+        reason: 'review-failed',
+      }),
+    ).catch(() => {
+      log.warn('could not conclude the check run after a failed review', { checkRunId });
+    });
+    throw error;
+  } finally {
+    const toDelete = workspace;
+    if (toDelete !== undefined) {
+      await CancellationScope.nonCancellable(() => workspaces.cleanup({ workspace: toDelete }));
+    }
+  }
+}

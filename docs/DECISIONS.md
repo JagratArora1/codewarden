@@ -1079,3 +1079,38 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   throwaway database and drops it afterwards, so existing data is never touched.
 - **Why:** this keeps the dependency set small and maintained, and every schema change stays
   readable SQL. "Append-only" holds even if the application connects as the owner.
+
+## D50. The `reviewPullRequest` workflow: activity groups, failure handling, ID reuse
+
+- **Date:** 2026-11-25
+- **Decision:** Temporal TypeScript SDK 1.25.0 (task 4.4); 1.26.0 is not yet 14 days old.
+  - **Activities:** the workflow calls them in four groups, each with its own timeout and retry
+    policy:
+    - GitHub calls: 2 minutes, up to 6 attempts with backoff from 5 s.
+    - Checkout and cleanup: 10 minutes, 3 attempts.
+    - Scan: 95 minutes, 2 attempts. That covers three scanners at the 1800 s per-scanner
+      maximum in sequence; workflow code can't read the configuration.
+    - Triage: 30 minutes, 3 attempts; the Anthropic SDK retries each call first.
+  - **Non-retryable errors:** `NotImplementedError` and `ConfigError` are never retried. Activities
+    throw `Error` subclasses with those names, and Temporal maps the name to the failure type.
+  - **Failure handling:** on any failure, the check run is concluded `neutral` (with a fixed
+    reason code) before the workflow fails. The workspace is cleaned up in a non-cancellable scope.
+  - **Payloads:** scan and triage results travel as a `reportId` plus counts, not finding lists,
+    so workflow history stays small. Where the reports are stored is decided in task 4.6.
+  - **Stub activities:** until tasks 4.5 to 4.7 land, the activities fail fast with
+    `NotImplementedError`, so a real delivery fails at once instead of retrying.
+  - **Starting reviews:** the receiver's `createTemporalReviewStarter` starts the workflow type
+    `reviewPullRequest` with ID `review:<repo id>:<PR>:<head sha>` and reuse policy
+    `ALLOW_DUPLICATE_FAILED_ONLY`. A running or completed review answers `already-started`,
+    and a failed one can be started again by a redelivery. The local receiver connects lazily,
+    so it starts even while Temporal is down. The Vercel entry still has no review queue (503).
+  - **Workflow input:** the worker imports `ReviewRequest` from `@codewarden/github-app` as a
+    type only, so the workflow bundle holds only `workflows.ts` and `review-contract.ts`.
+- **Tests:** `@temporalio/testing`'s time-skipping and local servers are downloaded on first
+  use, and tests may not use the network. Workflow tests therefore run against an existing
+  server when `TEMPORAL_ADDRESS` is set (the docker-compose Temporal) and are skipped
+  otherwise, like the database tests. Each run uses a fresh task queue and random commit IDs.
+  They cover the activity order, the failure path, fast failure of the stubs, and ID reuse
+  through the real starter.
+- **Why:** one review per commit is guaranteed by Temporal itself, a failed review can be
+  retried, and a check run never stays in progress.

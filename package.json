@@ -31,6 +31,7 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm run test",
     "dev:cli": "tsx --conditions=codewarden-source packages/cli/src/bin.ts",
     "dev:receiver": "tsx --conditions=codewarden-source --env-file=.env apps/github-app/src/local.ts",
+    "dev:worker": "tsx --conditions=codewarden-source --env-file=.env apps/worker/src/main.ts",
     "dev:webhooks": "tsx --conditions=codewarden-source --env-file=.env apps/github-app/src/forward-webhooks.ts",
     "db:migrate": "tsx --conditions=codewarden-source --env-file=.env packages/db/src/migrate-cli.ts",
     "setup:app": "tsx --conditions=codewarden-source apps/github-app/src/setup-app.ts",
