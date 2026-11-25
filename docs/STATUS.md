@@ -17,7 +17,7 @@
 
 ## Next task
 
-Confirm the new `sandbox` and `services` CI jobs pass, then tick 6.5. Then M3 3.2 to 3.4 (`../codewarden-tracks/m3`), then M5.
+Confirm the new `sandbox` and `services` CI jobs pass, then tick 6.5. Then M3 3.4 (hand-made diffs; their labels are Jagrat's), 3.5 to 3.7 and 3.10 (replay runner, metrics, deterministic fix checks, CI gate), then M5. M3 3.2 and 3.3a are done (D59): 289 unlabelled candidates captured.
 
 ## Open issues and blockers
 

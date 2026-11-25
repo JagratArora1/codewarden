@@ -90,6 +90,7 @@ Run everything from the repo root.
 | Re-capture real scanner output for fixtures    | `npm run fixtures:capture` (set `CODEWARDEN_{SEMGREP,GITLEAKS,OSV_SCANNER}_BIN`)                                 |
 | Real-scanner tests (opt-in, no network)        | set `CODEWARDEN_SEMGREP_BIN` and `CODEWARDEN_GITLEAKS_BIN`, then `npm test`                                      |
 | Evals (from M3)                                | `npm run eval` (replay, offline) / `npm run eval -- --live` (paid)                                               |
+| Eval sources and captures (network, scanners)  | `npm run eval:fetch`, then `npm run eval:capture` (set the `*_BIN` paths)                                        |
 | Build only the receiver (what Vercel runs)     | `npm run build:github-app`                                                                                       |
 | Manual production deploy (see Deployment)      | `npx --yes vercel@65.12.1 deploy --prod --yes`                                                                   |
 

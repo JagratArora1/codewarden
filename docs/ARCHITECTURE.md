@@ -347,6 +347,14 @@ sequenceDiagram
   documented vulnerabilities (Juice Shop challenge list, NodeGoat tutorial) and code reading.
   Each label records who labelled it and why. Target: at least 150 labelled findings with both
   classes at 30% or more. A fixed `test` split is held out for headline numbers.
+- **Capture method (task 3.3a, D59).** `npm run eval:fetch` shallow-fetches each pinned commit
+  with host git config and hooks shut out, and removes Juice Shop's `vuln-code-snippet` label
+  comments (line numbers kept) so the model never reads a label in the code it judges.
+  `npm run eval:capture` runs codewarden's own pipeline over each checkout (every scanner,
+  in-repo suppressions ignored, no diff filter) and writes `evals/dataset/captures/<id>.json`:
+  the redacted findings, the scanner versions and a sha256 digest of the rules. An incomplete
+  scan is never captured. Labels are written against these findings, so a change of rules
+  shows up as a digest change. Labelling is Jagrat's (D38).
 - **Modes.** `replay` (default; recorded responses, no network), `live`, `live + record`,
   `live + batch` (Message Batches API: 50% cost, results arrive in any order and are keyed by
   `custom_id`).

@@ -1,0 +1,2241 @@
+{
+  "schemaVersion": 1,
+  "id": "juice-shop",
+  "root": {
+    "kind": "pinned-app",
+    "source": "juice-shop",
+    "commit": "266448aba68cd8ba5915f526a128da4fa7bc3f9f"
+  },
+  "capturedAt": "2026-11-25",
+  "rulesDigest": "38e52bcdd945cff4f9e230c577dd1e45b00a43f86bd40fcaa6bb580f4b5961a7",
+  "scanners": [
+    {
+      "tool": "semgrep",
+      "version": "1.184.0"
+    },
+    {
+      "tool": "gitleaks",
+      "version": "8.30.1"
+    },
+    {
+      "tool": "osv-scanner",
+      "version": "2.7.0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "5d768683087267a1dd6c175ee1f9b133",
+      "ruleId": "codewarden.javascript.sql-injection",
+      "title": "Request input reaches the text of a SQL query",
+      "message": "Request input reaches the text of a SQL query. An attacker can change the query's meaning (SQL injection). Pass the value as a query parameter instead of building the SQL string.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/codefixes/dbSchemaChallenge_1.ts",
+        "startLine": 5,
+        "endLine": 5,
+        "startColumn": 28,
+        "endColumn": 162
+      },
+      "cwe": ["CWE-89"],
+      "owasp": ["A03:2021"],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 0,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "24d56bb65b40f166f1cfc06ebf8e95c1",
+      "ruleId": "codewarden.javascript.sql-injection",
+      "title": "Request input reaches the text of a SQL query",
+      "message": "Request input reaches the text of a SQL query. An attacker can change the query's meaning (SQL injection). Pass the value as a query parameter instead of building the SQL string.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/codefixes/dbSchemaChallenge_3.ts",
+        "startLine": 11,
+        "endLine": 11,
+        "startColumn": 28,
+        "endColumn": 159
+      },
+      "cwe": ["CWE-89"],
+      "owasp": ["A03:2021"],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 2,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "fd6ac3b7674a849c71f568cebe97c9e1",
+      "ruleId": "codewarden.javascript.sql-injection",
+      "title": "Request input reaches the text of a SQL query",
+      "message": "Request input reaches the text of a SQL query. An attacker can change the query's meaning (SQL injection). Pass the value as a query parameter instead of building the SQL string.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/codefixes/unionSqlInjectionChallenge_1.ts",
+        "startLine": 6,
+        "endLine": 6,
+        "startColumn": 28,
+        "endColumn": 159
+      },
+      "cwe": ["CWE-89"],
+      "owasp": ["A03:2021"],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 4,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "65f678b58f1ee3833791ab791dce67d1",
+      "ruleId": "codewarden.javascript.sql-injection",
+      "title": "Request input reaches the text of a SQL query",
+      "message": "Request input reaches the text of a SQL query. An attacker can change the query's meaning (SQL injection). Pass the value as a query parameter instead of building the SQL string.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/codefixes/unionSqlInjectionChallenge_3.ts",
+        "startLine": 10,
+        "endLine": 10,
+        "startColumn": 28,
+        "endColumn": 159
+      },
+      "cwe": ["CWE-89"],
+      "owasp": ["A03:2021"],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 6,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "a44fc589e0bb08e70dc58a1afe9fe7d4",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file data/static/users.yml.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/users.yml",
+        "startLine": 88,
+        "endLine": 88
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 0,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "1ae46d0ce2b128b78b096ed76966bb61",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file data/static/users.yml.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/users.yml",
+        "startLine": 151,
+        "endLine": 151
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 1,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c7541f]",
+        "fingerprint": "c7541f"
+      }
+    },
+    {
+      "id": "205edbf6706ee620483308625c3b3aab",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file data/static/users.yml.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/users.yml",
+        "startLine": 296,
+        "endLine": 296
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 2,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:dc92be]",
+        "fingerprint": "dc92be"
+      }
+    },
+    {
+      "id": "7c8966053b16e26e4cdd17ca51664965",
+      "ruleId": "jwt",
+      "title": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data",
+      "message": "jwt has detected secret for file frontend/src/app/app.guard.spec.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "frontend/src/app/app.guard.spec.ts",
+        "startLine": 46,
+        "endLine": 46
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 3,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:jwt:04a6f6]",
+        "fingerprint": "04a6f6"
+      }
+    },
+    {
+      "id": "ed37f7706571a02f68486ad99df50fe9",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file frontend/src/app/faucet/faucet.component.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "frontend/src/app/faucet/faucet.component.ts",
+        "startLine": 34,
+        "endLine": 34
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 4,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:82b5ef]",
+        "fingerprint": "82b5ef"
+      }
+    },
+    {
+      "id": "dd8bad05ba6e88d489936040abbe8e2c",
+      "ruleId": "jwt",
+      "title": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data",
+      "message": "jwt has detected secret for file frontend/src/app/last-login-ip/last-login-ip.component.spec.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "frontend/src/app/last-login-ip/last-login-ip.component.spec.ts",
+        "startLine": 72,
+        "endLine": 72
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 8,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:jwt:0c8fd2]",
+        "fingerprint": "0c8fd2"
+      }
+    },
+    {
+      "id": "d4638038ec6cf2b99c4cb8db369b4906",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file frontend/src/app/last-login-ip/last-login-ip.component.spec.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "frontend/src/app/last-login-ip/last-login-ip.component.spec.ts",
+        "startLine": 78,
+        "endLine": 78
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 9,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:0426c3]",
+        "fingerprint": "0426c3"
+      }
+    },
+    {
+      "id": "28a7fa424bad5673ba98636b5d9e46b1",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file frontend/src/app/manage-passkeys/passkey-providers.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "frontend/src/app/manage-passkeys/passkey-providers.ts",
+        "startLine": 9,
+        "endLine": 10
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 10,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:594036]",
+        "fingerprint": "594036"
+      }
+    },
+    {
+      "id": "28cd3943ea30ab01950b5666f3334f00",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file frontend/src/app/manage-passkeys/passkey-providers.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "frontend/src/app/manage-passkeys/passkey-providers.ts",
+        "startLine": 11,
+        "endLine": 12
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 11,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:297001]",
+        "fingerprint": "297001"
+      }
+    },
+    {
+      "id": "04f0d23587538b602f7fcc8b954020bf",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file frontend/src/app/manage-passkeys/passkey-providers.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "frontend/src/app/manage-passkeys/passkey-providers.ts",
+        "startLine": 20,
+        "endLine": 21
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 12,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:3a7b66]",
+        "fingerprint": "3a7b66"
+      }
+    },
+    {
+      "id": "d86059a932e06010d332bfdfd34968a7",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file frontend/src/app/oauth/oauth.component.spec.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "frontend/src/app/oauth/oauth.component.spec.ts",
+        "startLine": 91,
+        "endLine": 91
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 6,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:36d706]",
+        "fingerprint": "36d706"
+      }
+    },
+    {
+      "id": "fcf7a866d93a17b6cf8cf2c5cf458c7d",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file frontend/src/app/oauth/oauth.component.spec.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "frontend/src/app/oauth/oauth.component.spec.ts",
+        "startLine": 91,
+        "endLine": 91
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 5,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:36d706]",
+        "fingerprint": "36d706"
+      }
+    },
+    {
+      "id": "bc6a594d399ed81969785b0f80614856",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file frontend/src/app/oauth/oauth.component.spec.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "frontend/src/app/oauth/oauth.component.spec.ts",
+        "startLine": 98,
+        "endLine": 98
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 7,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:36d706]",
+        "fingerprint": "36d706"
+      }
+    },
+    {
+      "id": "6e4a2231e5f44b9dbfbf034152c2ea4b",
+      "ruleId": "private-key",
+      "title": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption",
+      "message": "private-key has detected secret for file infrastructure/terraform/networking.tf.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "infrastructure/terraform/networking.tf",
+        "startLine": 171,
+        "endLine": 171
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 13,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:private-key:75f616]",
+        "fingerprint": "75f616"
+      }
+    },
+    {
+      "id": "35ae99c3ee209d070b305b624042ecdc",
+      "ruleId": "private-key",
+      "title": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption",
+      "message": "private-key has detected secret for file lib/insecurity.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "lib/insecurity.ts",
+        "startLine": 21,
+        "endLine": 21
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 14,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:private-key:86fbb3]",
+        "fingerprint": "86fbb3"
+      }
+    },
+    {
+      "id": "cc9bf2d547ef8ccd0c9310837bb97121",
+      "ruleId": "codewarden.javascript.sql-injection",
+      "title": "Request input reaches the text of a SQL query",
+      "message": "Request input reaches the text of a SQL query. An attacker can change the query's meaning (SQL injection). Pass the value as a query parameter instead of building the SQL string.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/login.ts",
+        "startLine": 34,
+        "endLine": 34,
+        "startColumn": 28,
+        "endColumn": 169
+      },
+      "cwe": ["CWE-89"],
+      "owasp": ["A03:2021"],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 8,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "689cc1216a448ca4470d12501c42c253",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file routes/login.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/login.ts",
+        "startLine": 64,
+        "endLine": 64
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 15,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "7256345ad590901d076cd74b1a50257d",
+      "ruleId": "codewarden.javascript.sql-injection",
+      "title": "Request input reaches the text of a SQL query",
+      "message": "Request input reaches the text of a SQL query. An attacker can change the query's meaning (SQL injection). Pass the value as a query parameter instead of building the SQL string.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/search.ts",
+        "startLine": 23,
+        "endLine": 23,
+        "startColumn": 28,
+        "endColumn": 159
+      },
+      "cwe": ["CWE-89"],
+      "owasp": ["A03:2021"],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 10,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "dfc0821352cbc0a599b80d6ac3548591",
+      "ruleId": "private-key",
+      "title": "Identified a Private Key, which may compromise cryptographic security and sensitive data encryption",
+      "message": "private-key has detected secret for file terraform/networking.tf.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "terraform/networking.tf",
+        "startLine": 171,
+        "endLine": 171
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 32,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:private-key:75f616]",
+        "fingerprint": "75f616"
+      }
+    },
+    {
+      "id": "2ffb561495c6195885209f8ece2d06b2",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 42,
+        "endLine": 42
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 16,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c7541f]",
+        "fingerprint": "c7541f"
+      }
+    },
+    {
+      "id": "b844b4516a4cb3cdce947b1d134718a1",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 66,
+        "endLine": 66
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 17,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:b6f492]",
+        "fingerprint": "b6f492"
+      }
+    },
+    {
+      "id": "0998935a8b8bca6c5dbdc84577b66932",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 85,
+        "endLine": 85
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 18,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c7541f]",
+        "fingerprint": "c7541f"
+      }
+    },
+    {
+      "id": "44337c24fea4571b2265c261f57bb441",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 104,
+        "endLine": 104
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 19,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c7541f]",
+        "fingerprint": "c7541f"
+      }
+    },
+    {
+      "id": "5ee7e95446ebe25cba296535789e36ca",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 123,
+        "endLine": 123
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 20,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c7541f]",
+        "fingerprint": "c7541f"
+      }
+    },
+    {
+      "id": "4db1647f501d7080160b93eff8b6a7f3",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 142,
+        "endLine": 142
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 21,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c7541f]",
+        "fingerprint": "c7541f"
+      }
+    },
+    {
+      "id": "8110763e53f7982b424d010b0c53dc23",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 182,
+        "endLine": 182
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 22,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c0ab1c]",
+        "fingerprint": "c0ab1c"
+      }
+    },
+    {
+      "id": "a1666b3e4740e431d9fcbe7acf66fcb8",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 214,
+        "endLine": 214
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 23,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c0ab1c]",
+        "fingerprint": "c0ab1c"
+      }
+    },
+    {
+      "id": "2946a9836474a8f5a46707c263c6938d",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 240,
+        "endLine": 240
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 24,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c0ab1c]",
+        "fingerprint": "c0ab1c"
+      }
+    },
+    {
+      "id": "f4e6b2c7cc97f7aac5ecc8fd170bbec2",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 257,
+        "endLine": 257
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 25,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:4b4a37]",
+        "fingerprint": "4b4a37"
+      }
+    },
+    {
+      "id": "d00103a21cb083388d57f2ec465a1292",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 266,
+        "endLine": 266
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 26,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c0ab1c]",
+        "fingerprint": "c0ab1c"
+      }
+    },
+    {
+      "id": "f589f45c8395799818c1311eaba2494e",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 292,
+        "endLine": 292
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 27,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c7541f]",
+        "fingerprint": "c7541f"
+      }
+    },
+    {
+      "id": "fb719d72c052262f8643eb198a62c203",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 317,
+        "endLine": 317
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 28,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c0ab1c]",
+        "fingerprint": "c0ab1c"
+      }
+    },
+    {
+      "id": "8965f64b7957bbb9901c4d693f96d185",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 352,
+        "endLine": 352
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 29,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c0ab1c]",
+        "fingerprint": "c0ab1c"
+      }
+    },
+    {
+      "id": "5d79acd99e91ba9995c875d8ae189a3c",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 379,
+        "endLine": 379
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 30,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c0ab1c]",
+        "fingerprint": "c0ab1c"
+      }
+    },
+    {
+      "id": "0c894f91e2bd9ab31612add88a773c09",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/2fa.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/2fa.test.ts",
+        "startLine": 412,
+        "endLine": 412
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 31,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c0ab1c]",
+        "fingerprint": "c0ab1c"
+      }
+    },
+    {
+      "id": "f1e3e47aa9badd100dc6f3041005b907",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/basket.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/basket.test.ts",
+        "startLine": 115,
+        "endLine": 115
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 34,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "111463b0acc7c64e5daff94369a0f974",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/basket.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/basket.test.ts",
+        "startLine": 241,
+        "endLine": 241
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 35,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "ca6c84c76d5813e2c4ffab1a03e9a45b",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/chat.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/chat.test.ts",
+        "startLine": 277,
+        "endLine": 277
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 33,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "ae59ede5e7a725303ab5edc36aa35757",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/checkKeys.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/checkKeys.test.ts",
+        "startLine": 46,
+        "endLine": 46
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 38,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:2ae6e5]",
+        "fingerprint": "2ae6e5"
+      }
+    },
+    {
+      "id": "c96f88d4485a187dbdc360748fa4a804",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/checkKeys.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/checkKeys.test.ts",
+        "startLine": 57,
+        "endLine": 57
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 39,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:29e6ab]",
+        "fingerprint": "29e6ab"
+      }
+    },
+    {
+      "id": "30bc6352e9ad0c2368cfff469bb9bc1e",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/checkKeys.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/checkKeys.test.ts",
+        "startLine": 68,
+        "endLine": 68
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 40,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:360ad7]",
+        "fingerprint": "360ad7"
+      }
+    },
+    {
+      "id": "4a82504034dfac921f952c3fcd5e7333",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/data-export.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/data-export.test.ts",
+        "startLine": 53,
+        "endLine": 53
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 42,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "0f0ba3f2330d153e1df2eb28fb819235",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/data-export.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/data-export.test.ts",
+        "startLine": 73,
+        "endLine": 73
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 43,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "6871b039736e8f0e9b642f2d4098862f",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/data-export.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/data-export.test.ts",
+        "startLine": 90,
+        "endLine": 90
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 44,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "84f245652408a44c6f1bdadf84d6bd60",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/data-export.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/data-export.test.ts",
+        "startLine": 110,
+        "endLine": 110
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 45,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "455507f642e0cf9979caacef01899659",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/erasure-request.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/erasure-request.test.ts",
+        "startLine": 36,
+        "endLine": 36
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 49,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "2335d84883abb6b78f80ae01ca8553f0",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/erasure-request.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/erasure-request.test.ts",
+        "startLine": 55,
+        "endLine": 55
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 50,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "b0aeb4e75627a2f7756414caf31d5af6",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/erasure-request.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/erasure-request.test.ts",
+        "startLine": 68,
+        "endLine": 68
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 51,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "e95a86896c3995ebada2d9dd2ba38c12",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/erasure-request.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/erasure-request.test.ts",
+        "startLine": 82,
+        "endLine": 82
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 52,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "b2e04eccaeb02583377d4565bb45ec26",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/erasure-request.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/erasure-request.test.ts",
+        "startLine": 94,
+        "endLine": 94
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 53,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "0f6c8e66acd773b097a9699df547ff5c",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/erasure-request.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/erasure-request.test.ts",
+        "startLine": 106,
+        "endLine": 106
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 54,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "a9625e0f08f6f1c0d3ae1b495ce91e11",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/feedback.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/feedback.test.ts",
+        "startLine": 117,
+        "endLine": 117
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 36,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "7a8163db2fc5a42232d2d00d8a6a2700",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/feedback.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/feedback.test.ts",
+        "startLine": 143,
+        "endLine": 143
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 37,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "0e0ecd678f32e24e3239e5b2f3c0e40a",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/helpers/passkey.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/helpers/passkey.ts",
+        "startLine": 56,
+        "endLine": 56
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 41,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:cfae2a]",
+        "fingerprint": "cfae2a"
+      }
+    },
+    {
+      "id": "3eb3dc8e88a7e738ede48b9280c91d9b",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/login.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/login.test.ts",
+        "startLine": 147,
+        "endLine": 147
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 46,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "6729bb9e2c810e2cd99e878b62152a3d",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/login.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/login.test.ts",
+        "startLine": 245,
+        "endLine": 245
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 47,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "582a3279eba57c0b41da30dbac647f86",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/login.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/login.test.ts",
+        "startLine": 267,
+        "endLine": 267
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 48,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "a9054fdba049a1bcdc165cdf04e275e3",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/passkey.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/passkey.test.ts",
+        "startLine": 21,
+        "endLine": 21
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 55,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:dc92be]",
+        "fingerprint": "dc92be"
+      }
+    },
+    {
+      "id": "0e1e2e40c02d18dfa4e8bf9c80d0e282",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/product-review.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/product-review.test.ts",
+        "startLine": 170,
+        "endLine": 170
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 56,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "8df73c984d7abe9c6403435346d3aab6",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/product-review.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/product-review.test.ts",
+        "startLine": 184,
+        "endLine": 184
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 57,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "dedca8d582cd505babfb41e0439536b8",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/user.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/user.test.ts",
+        "startLine": 240,
+        "endLine": 240
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 59,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "e853daa5bd215b1cfa32aa791fa55530",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/user.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/user.test.ts",
+        "startLine": 280,
+        "endLine": 280
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 63,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:022ce6]",
+        "fingerprint": "022ce6"
+      }
+    },
+    {
+      "id": "a280168149c63cf1b998ca5a5dfe46f4",
+      "ruleId": "jwt",
+      "title": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data",
+      "message": "jwt has detected secret for file test/api/user.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/user.test.ts",
+        "startLine": 280,
+        "endLine": 280
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 58,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:jwt:69eb12]",
+        "fingerprint": "69eb12"
+      }
+    },
+    {
+      "id": "08496581899139aaf5937cfd4e79eed8",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/user.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/user.test.ts",
+        "startLine": 289,
+        "endLine": 289
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 60,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "3587f12f50e82e5fc3db37523e1a10e5",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/user.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/user.test.ts",
+        "startLine": 304,
+        "endLine": 304
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 61,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "ca5243414f3b054524d077bf603bb2c2",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/api/user.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/api/user.test.ts",
+        "startLine": 318,
+        "endLine": 318
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 62,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:72f884]",
+        "fingerprint": "72f884"
+      }
+    },
+    {
+      "id": "c14ad3446a5c6d4c7d7cda4d91d78e0f",
+      "ruleId": "jwt",
+      "title": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data",
+      "message": "jwt has detected secret for file test/cypress/e2e/forgedJwt.spec.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/cypress/e2e/forgedJwt.spec.ts",
+        "startLine": 7,
+        "endLine": 7
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 64,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:jwt:fbb463]",
+        "fingerprint": "fbb463"
+      }
+    },
+    {
+      "id": "41f5aaf2d438df6c74999d6eadeb2e82",
+      "ruleId": "jwt",
+      "title": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data",
+      "message": "jwt has detected secret for file test/cypress/e2e/forgedJwt.spec.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/cypress/e2e/forgedJwt.spec.ts",
+        "startLine": 22,
+        "endLine": 22
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 65,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:jwt:b29de1]",
+        "fingerprint": "b29de1"
+      }
+    },
+    {
+      "id": "ba7f1ea020340c11f7d429ff15e966eb",
+      "ruleId": "jwt",
+      "title": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data",
+      "message": "jwt has detected secret for file test/cypress/e2e/forgedJwt.spec.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/cypress/e2e/forgedJwt.spec.ts",
+        "startLine": 38,
+        "endLine": 38
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 66,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:jwt:de04d0]",
+        "fingerprint": "de04d0"
+      }
+    },
+    {
+      "id": "13f321d9b8ce7c41adad209e2130683c",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/cypress/e2e/login.spec.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/cypress/e2e/login.spec.ts",
+        "startLine": 126,
+        "endLine": 126
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 67,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c7541f]",
+        "fingerprint": "c7541f"
+      }
+    },
+    {
+      "id": "6e63d7b326bfd2cd1be3b92f2a535e52",
+      "ruleId": "generic-api-key",
+      "title": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations",
+      "message": "generic-api-key has detected secret for file test/cypress/e2e/totpSetup.spec.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/cypress/e2e/totpSetup.spec.ts",
+        "startLine": 7,
+        "endLine": 7
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 68,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:generic-api-key:c7541f]",
+        "fingerprint": "c7541f"
+      }
+    },
+    {
+      "id": "66e9794c7f996a606f9559e0f2f9036c",
+      "ruleId": "jwt",
+      "title": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data",
+      "message": "jwt has detected secret for file test/server/currentUser.unit.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/server/currentUser.unit.test.ts",
+        "startLine": 40,
+        "endLine": 40
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 69,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:jwt:726621]",
+        "fingerprint": "726621"
+      }
+    },
+    {
+      "id": "13facacbd6c38cb18de29313d1a98348",
+      "ruleId": "jwt",
+      "title": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data",
+      "message": "jwt has detected secret for file test/server/currentUser.unit.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/server/currentUser.unit.test.ts",
+        "startLine": 43,
+        "endLine": 43
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 70,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:jwt:726621]",
+        "fingerprint": "726621"
+      }
+    },
+    {
+      "id": "c963b97525cc59705b5d708fd27ac1ba",
+      "ruleId": "jwt",
+      "title": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data",
+      "message": "jwt has detected secret for file test/server/verify.unit.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/server/verify.unit.test.ts",
+        "startLine": 283,
+        "endLine": 283
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 71,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:jwt:fbb463]",
+        "fingerprint": "fbb463"
+      }
+    },
+    {
+      "id": "aded4bde9e9eb90c143405d80919e01b",
+      "ruleId": "jwt",
+      "title": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data",
+      "message": "jwt has detected secret for file test/server/verify.unit.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/server/verify.unit.test.ts",
+        "startLine": 291,
+        "endLine": 291
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 72,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:jwt:fbe300]",
+        "fingerprint": "fbe300"
+      }
+    },
+    {
+      "id": "1ce110639ac27bcc3e5111f126cbf0fa",
+      "ruleId": "jwt",
+      "title": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data",
+      "message": "jwt has detected secret for file test/server/verify.unit.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/server/verify.unit.test.ts",
+        "startLine": 308,
+        "endLine": 308
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 73,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:jwt:009c36]",
+        "fingerprint": "009c36"
+      }
+    },
+    {
+      "id": "6859809ab1cdd13b170fbb81e8be61e6",
+      "ruleId": "jwt",
+      "title": "Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data",
+      "message": "jwt has detected secret for file test/server/verify.unit.test.ts.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "test/server/verify.unit.test.ts",
+        "startLine": 316,
+        "endLine": 316
+      },
+      "cwe": ["CWE-798"],
+      "owasp": [],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 74,
+        "scannerVersion": "8.30.1"
+      },
+      "category": "secret",
+      "tool": "gitleaks",
+      "secret": {
+        "redactedMatch": "[REDACTED:jwt:89a82e]",
+        "fingerprint": "89a82e"
+      }
+    },
+    {
+      "id": "af319625aa033e0b20050f512a4b4779",
+      "ruleId": "codewarden.javascript.sql-string-concatenation",
+      "title": "SQL text is built by string concatenation",
+      "message": "SQL text is built by string concatenation. If any concatenated part can come from user input this is SQL injection; prefer query parameters even for values that look constant.",
+      "scannerSeverity": "low",
+      "location": {
+        "path": "data/static/codefixes/dbSchemaChallenge_3.ts",
+        "startLine": 11,
+        "endLine": 11,
+        "startColumn": 5,
+        "endColumn": 161
+      },
+      "cwe": ["CWE-89"],
+      "owasp": ["A03:2021"],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 1,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "b5a578f295e27d1855309d0d2eb9e69a",
+      "ruleId": "codewarden.javascript.sql-string-concatenation",
+      "title": "SQL text is built by string concatenation",
+      "message": "SQL text is built by string concatenation. If any concatenated part can come from user input this is SQL injection; prefer query parameters even for values that look constant.",
+      "scannerSeverity": "low",
+      "location": {
+        "path": "data/static/codefixes/unionSqlInjectionChallenge_1.ts",
+        "startLine": 6,
+        "endLine": 6,
+        "startColumn": 5,
+        "endColumn": 161
+      },
+      "cwe": ["CWE-89"],
+      "owasp": ["A03:2021"],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 3,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "8cc09d185f4bb26f1bae16ba9a463da0",
+      "ruleId": "codewarden.javascript.sql-string-concatenation",
+      "title": "SQL text is built by string concatenation",
+      "message": "SQL text is built by string concatenation. If any concatenated part can come from user input this is SQL injection; prefer query parameters even for values that look constant.",
+      "scannerSeverity": "low",
+      "location": {
+        "path": "data/static/codefixes/unionSqlInjectionChallenge_3.ts",
+        "startLine": 10,
+        "endLine": 10,
+        "startColumn": 5,
+        "endColumn": 161
+      },
+      "cwe": ["CWE-89"],
+      "owasp": ["A03:2021"],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 5,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "cfb1ab029a7715a26302b1511ec81f5b",
+      "ruleId": "codewarden.javascript.sql-string-concatenation",
+      "title": "SQL text is built by string concatenation",
+      "message": "SQL text is built by string concatenation. If any concatenated part can come from user input this is SQL injection; prefer query parameters even for values that look constant.",
+      "scannerSeverity": "low",
+      "location": {
+        "path": "routes/login.ts",
+        "startLine": 34,
+        "endLine": 34,
+        "startColumn": 5,
+        "endColumn": 206
+      },
+      "cwe": ["CWE-89"],
+      "owasp": ["A03:2021"],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 7,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "3f4a12ba4f9833b4cbcb91bcd9b3836f",
+      "ruleId": "codewarden.javascript.sql-string-concatenation",
+      "title": "SQL text is built by string concatenation",
+      "message": "SQL text is built by string concatenation. If any concatenated part can come from user input this is SQL injection; prefer query parameters even for values that look constant.",
+      "scannerSeverity": "low",
+      "location": {
+        "path": "routes/search.ts",
+        "startLine": 23,
+        "endLine": 23,
+        "startColumn": 5,
+        "endColumn": 161
+      },
+      "cwe": ["CWE-89"],
+      "owasp": ["A03:2021"],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 9,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import {
+  chmodSync,
   copyFileSync,
   mkdirSync,
   mkdtempSync,
@@ -51,6 +52,9 @@ interface HostileRepo {
 
 function createHostileRepo(): HostileRepo {
   const checkout = mkdtempSync(join(tmpdir(), 'codewarden-hostile-'));
+  // mkdtemp makes the directory 0700. Mounted as /src, the sandbox's user (nobody) must be able
+  // to read it, as it can a git-created checkout (0755). `outside` stays private.
+  chmodSync(checkout, 0o755);
   const outside = mkdtempSync(join(tmpdir(), 'codewarden-hostile-outside-'));
   const skipped: string[] = [];
 

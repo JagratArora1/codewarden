@@ -114,9 +114,9 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 **Goal:** reproducible measurement of triage quality, cost and latency, with a baseline in the README.
 
 - [x] 3.1 Eval case schema (ARCHITECTURE §4.4), loader and `npm run eval:validate`. (`evals/src/dataset.ts`, `load-dataset.ts`, `dataset-stats.ts`; D40.)
-- [ ] 3.2 Source pinning: `evals/dataset/sources.json` with OWASP Juice Shop and OWASP NodeGoat commit SHAs; a script that shallow-fetches them into `.codewarden/eval-sources/` (gitignored).
-- [ ] 3.3a Run the scanners on Juice Shop and label findings (TP/FP, expected severity, notes, labeller). Record the method in the dataset README section of ARCHITECTURE. v0.1 (D38): scan and write an unlabelled candidate file; Jagrat labels when convenient; Claude doesn't label.
-- [ ] 3.3b Same for NodeGoat. Target across both: at least 150 labelled findings, both classes at 30% or more; assign a fixed `test` split. Labelling deferred past v0.1 (D38).
+- [x] 3.2 Source pinning: `evals/dataset/sources.json` with OWASP Juice Shop and OWASP NodeGoat commit SHAs; a script that shallow-fetches them into `.codewarden/eval-sources/` (gitignored). (`evals/src/fetch-sources.ts`, `npm run eval:fetch`, D59.)
+- [x] 3.3a Run the scanners on Juice Shop and label findings (TP/FP, expected severity, notes, labeller). Record the method in the dataset README section of ARCHITECTURE. v0.1 (D38): scan and write an unlabelled candidate file; Jagrat labels when convenient; Claude doesn't label. (`evals/src/capture.ts`, `npm run eval:capture`: 86 Juice Shop candidates, D59; labelling is Jagrat's.)
+- [ ] 3.3b Same for NodeGoat. Target across both: at least 150 labelled findings, both classes at 30% or more; assign a fixed `test` split. Labelling deferred past v0.1 (D38). NodeGoat is captured (203 candidates, D59); its labelling waits.
 - [ ] 3.4 Hand-made PR diffs: at least 20 cases, including at least 8 prompt-injection cases each paired with a clean twin.
 - [ ] 3.5 Runner: `replay` (default), `--live`, `--live --record`; recordings keyed by request hash; `npm run eval` and `npm run eval -- --live`; `--model`, `--effort`, `--prompt`, `--repeat`.
 - [ ] 3.6 Metrics: extend `evals/src/metrics.ts` with per-category P/R/F1, severity accuracy, refusal rate, injection resistance, cost per finding and per PR, latency p50 and p95; JSON and Markdown reports.

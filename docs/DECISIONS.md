@@ -1375,3 +1375,29 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   gitleaks finds nothing, because the planted fixture secret is gitignored.
 - **Why:** M6's acceptance asks for a reviewed threat model. The self-scan is the dogfooding
   check that codewarden's own code passes its own review.
+
+## D59. Eval sources pinned and captured; labelling waits for Jagrat
+
+- **Date:** 2026-11-25
+- **Decision:** Tasks 3.2 and 3.3a (the v0.1 part).
+  - **Pins (`evals/dataset/sources.json`):**
+    - OWASP Juice Shop v20.4.0 (`266448a`, MIT, released 2026-11-08, the latest release).
+    - OWASP NodeGoat `master` at `c5cb68a` (Apache-2.0; it has no tagged releases).
+  - **Fetch:** `npm run eval:fetch` fetches each pin at depth 1 into the gitignored
+    `.codewarden/eval-sources/<id>`, with host git config and hooks shut out (as in D51). It
+    verifies the checked-out commit and removes 182 `vuln-code-snippet` label comments from
+    Juice Shop, keeping line numbers. Nothing is installed or run.
+  - **Capture:** `npm run eval:capture` writes `evals/dataset/captures/<id>.json` with the
+    redacted findings, scanner versions and a rules digest, and refuses an incomplete scan.
+    - The local scanners ran it (development use; they only parse the code). OSV-Scanner
+      queried the OSV API with NodeGoat's package names and versions.
+    - Juice Shop: 86 findings (11 SAST, 75 secrets, none for dependencies, because it commits
+      no lockfile).
+    - NodeGoat: 203 findings (200 dependencies, 3 secrets).
+    - The captures hold only redacted secret matches (checked for token shapes before
+      committing).
+- **Not done:** 3.3b's labelling (at least 150 labelled findings, both classes at 30% or more,
+  a fixed `test` split) is Jagrat's and is deferred past v0.1 (D38). `npm run eval:validate`
+  lists the 289 unlabelled candidates.
+- **Why:** the dataset's inputs are reproducible from pinned commits and recorded rules, so
+  labels and later numbers can be traced to exactly what was scanned.
