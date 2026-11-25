@@ -26,6 +26,9 @@ services:
     # Temporal CLI image running the single-binary dev server (verify the command in M4).
     image: temporalio/temporal:1.10.0
     command: ['server', 'start-dev', '--ip', '0.0.0.0', '--namespace', 'default']
+    # An init process reaps the dev server's child processes; without it a zombie child blocked
+    # `docker compose stop` (2026-11-25).
+    init: true
     ports:
       - '127.0.0.1:7233:7233' # gRPC frontend
       - '127.0.0.1:8233:8233' # Web UI
