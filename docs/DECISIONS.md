@@ -1427,3 +1427,24 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   repository and the symlink checks. It had failed first because `mkdtemp` makes the test
   checkout 0700, which the sandbox user can't read; the fix was confirmed in a Linux volume. The
   `services` job is green too.
+
+## D61. The eval runner: replay from request-hash recordings, scored by codewarden's own triage
+
+- **Date:** 2026-11-25
+- **Decision:** `npm run eval` (task 3.5) triages each labelled case with codewarden's own
+  `triageFindings`, on its pinned checkout or diff tree. The review context for a diff comes from
+  its `change.diff`.
+  - **Scoring:** "kept as real" means the policy left the finding shown, and it is scored against
+    `isRealVulnerability`. Untriaged findings count as kept, because they reach the PR. The
+    results give precision, recall and F1 overall and per category, cost and calls.
+  - **Recordings:** each response is stored in `evals/recordings/<key>.json`, where the key is the
+    sha256 of the request parameters in canonical JSON. Only the response is stored, not the
+    request, which holds code. Responses are validated with zod on reading.
+  - **Modes:** replay is the default and fails with `MissingRecordingError` when a recording is
+    missing, so a prompt or model change can't silently reuse stale answers. `--live` calls the
+    API, and `--live --record` saves the responses. `--model`, `--effort` and `--label` are
+    supported. `--prompt` and `--repeat` wait for live comparison runs (3.9, D38).
+  - **What is scored:** only publishable labels. With none yet, the runner reports "nothing to
+    score" and exits 0.
+- **Why:** offline, reproducible scoring that runs in CI. Numbers come from the production triage
+  path, not a reimplementation.

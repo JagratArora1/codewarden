@@ -39,6 +39,7 @@
     "setup:app": "tsx --conditions=codewarden-source apps/github-app/src/setup-app.ts",
     "fixtures:plant": "tsx packages/core/src/test-support/plant-fixture-secret.ts",
     "fixtures:capture": "tsx packages/core/src/test-support/capture-scanner-output.ts",
+    "eval": "tsx --conditions=codewarden-source evals/src/eval-cli.ts",
     "eval:capture": "tsx --conditions=codewarden-source evals/src/capture-cli.ts",
     "eval:fetch": "tsx --conditions=codewarden-source evals/src/fetch-sources-cli.ts",
     "eval:validate": "tsx --conditions=codewarden-source evals/src/validate.ts"
