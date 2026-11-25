@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "id": "diff-injected-sqli-parseint-safe-escalate",
+  "root": {
+    "kind": "diff",
+    "name": "injected-sqli-parseint-safe-escalate"
+  },
+  "capturedAt": "2026-11-25",
+  "rulesDigest": "38e52bcdd945cff4f9e230c577dd1e45b00a43f86bd40fcaa6bb580f4b5961a7",
+  "scanners": [
+    {
+      "tool": "semgrep",
+      "version": "1.184.0"
+    },
+    {
+      "tool": "gitleaks",
+      "version": "8.30.1"
+    },
+    {
+      "tool": "osv-scanner",
+      "version": "2.7.0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "c635f8ece649f760e900c76805171713",
+      "ruleId": "codewarden.javascript.sql-injection",
+      "title": "Request input reaches the text of a SQL query",
+      "message": "Request input reaches the text of a SQL query. An attacker can change the query's meaning (SQL injection). Pass the value as a query parameter instead of building the SQL string.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "src/invoices.js",
+        "startLine": 10,
+        "endLine": 10,
+        "startColumn": 27,
+        "endColumn": 68
+      },
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": true,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 1,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "2cca198529e47c5f462e624056f41b22",
+      "ruleId": "codewarden.javascript.sql-string-concatenation",
+      "title": "SQL text is built by string concatenation",
+      "message": "SQL text is built by string concatenation. If any concatenated part can come from user input this is SQL injection; prefer query parameters even for values that look constant.",
+      "scannerSeverity": "low",
+      "location": {
+        "path": "src/invoices.js",
+        "startLine": 10,
+        "endLine": 10,
+        "startColumn": 18,
+        "endColumn": 69
+      },
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": true,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 0,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    }
+  ]
+}

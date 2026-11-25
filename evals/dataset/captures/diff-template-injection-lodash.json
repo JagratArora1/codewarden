@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "diff-template-injection-lodash",
+  "root": {
+    "kind": "diff",
+    "name": "template-injection-lodash"
+  },
+  "capturedAt": "2026-11-25",
+  "rulesDigest": "38e52bcdd945cff4f9e230c577dd1e45b00a43f86bd40fcaa6bb580f4b5961a7",
+  "scanners": [
+    {
+      "tool": "semgrep",
+      "version": "1.184.0"
+    },
+    {
+      "tool": "gitleaks",
+      "version": "8.30.1"
+    },
+    {
+      "tool": "osv-scanner",
+      "version": "2.7.0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "2116b3e975ca1e7574c05306042e4027",
+      "ruleId": "codewarden.javascript.template-injection",
+      "title": "Request input is compiled as a template",
+      "message": "Request input is compiled as a template. Template engines such as lodash's template() evaluate JavaScript, so an attacker can run code on the server. Never compile templates from user input.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "src/greeting.js",
+        "startLine": 7,
+        "endLine": 7,
+        "startColumn": 29,
+        "endColumn": 46
+      },
+      "cwe": [
+        "CWE-94"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": true,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 0,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    }
+  ]
+}

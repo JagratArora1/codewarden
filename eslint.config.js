@@ -13,6 +13,8 @@ export default defineConfig(
       '.codewarden/**',
       // Deliberately vulnerable sample code used as scanner input.
       '**/fixtures/**',
+      // Hand-made eval diffs: deliberately vulnerable sample code, kept byte for byte.
+      'evals/dataset/diffs/**',
       'evals/recordings/**',
       'evals/results/**',
     ],

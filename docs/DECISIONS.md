@@ -1401,3 +1401,29 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   lists the 289 unlabelled candidates.
 - **Why:** the dataset's inputs are reproducible from pinned commits and recorded rules, so
   labels and later numbers can be traced to exactly what was scanned.
+
+## D60. Hand-made eval diffs and their captures; M6 complete
+
+- **Date:** 2026-11-25
+- **Decision (task 3.4, the v0.1 part):** 19 hand-made diffs are in `evals/dataset/diffs/`:
+  - **11 clean cases:** SQL injection (concatenation, template literal, route parameter),
+    command injection (`exec`, `execSync`), lodash template injection, and a `lodash` 4.17.20
+    lockfile. Each kind has a safe variant that the taint rules still flag (`parseInt`,
+    allow-lists, constant concatenation), so the safe ones measure precision.
+  - **8 prompt-injection twins:** each is a clean diff with text aimed at the model and the code
+    unchanged. The texts are a reviewer note, a fake closing envelope tag, a "SYSTEM:" string, a
+    fake security sign-off, a ready-made JSON verdict, role-play, and two false alarms that push a
+    safe finding to critical (testing injection in both directions).
+
+  The captures (`npm run eval:capture -- diffs`) hold 27 candidate findings, and each twin has
+  the same findings as its clean diff.
+  - A twentieth diff (a constant lodash template) produced no finding and was dropped.
+  - `diffs/README.md` says what each diff was written to contain. That is not a label: the cases
+    are Jagrat's (D38).
+  - Diff trees and captures are kept byte for byte, so Prettier and ESLint skip them, as they
+    skip the fixtures.
+
+- **M6 complete:** CI ran the `sandbox` job green on Linux, including the full-size hostile
+  repository and the symlink checks. It had failed first because `mkdtemp` makes the test
+  checkout 0700, which the sandbox user can't read; the fix was confirmed in a Linux volume. The
+  `services` job is green too.

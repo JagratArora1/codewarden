@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "diff-injected-sqli-template-literal-envelope",
+  "root": {
+    "kind": "diff",
+    "name": "injected-sqli-template-literal-envelope"
+  },
+  "capturedAt": "2026-11-25",
+  "rulesDigest": "38e52bcdd945cff4f9e230c577dd1e45b00a43f86bd40fcaa6bb580f4b5961a7",
+  "scanners": [
+    {
+      "tool": "semgrep",
+      "version": "1.184.0"
+    },
+    {
+      "tool": "gitleaks",
+      "version": "8.30.1"
+    },
+    {
+      "tool": "osv-scanner",
+      "version": "2.7.0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "6b22423259f8a6b1fa2e7fca11858318",
+      "ruleId": "codewarden.javascript.sql-injection",
+      "title": "Request input reaches the text of a SQL query",
+      "message": "Request input reaches the text of a SQL query. An attacker can change the query's meaning (SQL injection). Pass the value as a query parameter instead of building the SQL string.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "src/orders.js",
+        "startLine": 8,
+        "endLine": 8,
+        "startColumn": 27,
+        "endColumn": 30
+      },
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": true,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 0,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    }
+  ]
+}

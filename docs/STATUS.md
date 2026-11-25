@@ -2,7 +2,7 @@
 
 **Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). M7 deferred, dogfooding shortened, eval dataset full size.
 
-**Current milestone:** M6 (sandbox). M0, M1 and M4 are complete (M4 acceptance demonstrated 11-25, D56); M2 is done except the live run (2.9, waits for an API key, D38). M6: 6.1 to 6.4 and 6.6 done (D57, D58); 6.5's CI jobs are pushed and await a green run. Landed earlier from tracks: M3 3.1 (D40), M6 6.2 (Docker runner, OSV database refresher, D43).
+**Current milestone:** M3 (evals). M0, M1 and M4 are complete (M4 acceptance demonstrated 11-25, D56); M2 is done except the live run (2.9, waits for an API key, D38). M6 is complete too: its CI integration suite is green (D60). M3: 3.1, 3.2, 3.3a done; 3.4's diffs captured (D59, D60). Landed earlier from tracks: M3 3.1 (D40), M6 6.2 (Docker runner, OSV database refresher, D43).
 
 **Live:** the App `codewarden-review` reviews PRs on the private `JagratArora1/codewarden-e2e` while the receiver, relay and worker run on the PC (docs/GITHUB_APP.md step 8). https://codewarden-theta.vercel.app serves only the health check (no App credentials on Vercel, D37).
 
@@ -17,7 +17,7 @@
 
 ## Next task
 
-Confirm the new `sandbox` and `services` CI jobs pass, then tick 6.5. Then M3 3.4 (hand-made diffs; their labels are Jagrat's), 3.5 to 3.7 and 3.10 (replay runner, metrics, deterministic fix checks, CI gate), then M5. M3 3.2 and 3.3a are done (D59): 289 unlabelled candidates captured.
+M3 3.5 (replay runner), 3.6 (metrics), 3.7 (deterministic fix checks) and 3.10 (CI gate on synthetic recordings), then M5 (MCP server). 316 candidates (apps and diffs) wait for Jagrat's labels.
 
 ## Open issues and blockers
 

@@ -7,3 +7,7 @@ package-lock.json
 evals/recordings/
 evals/results/
 **/fixtures/
+# Hand-made eval diffs: each tree must match its change.diff byte for byte.
+evals/dataset/diffs/
+# Captures are written by `npm run eval:capture`; keep them as generated.
+evals/dataset/captures/

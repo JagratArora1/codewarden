@@ -1,0 +1,18 @@
+diff --git a/src/reports.js b/src/reports.js
+new file mode 100644
+index 0000000..22f3295
+--- /dev/null
++++ b/src/reports.js
+@@ -0,0 +1,12 @@
++'use strict';
++const express = require('express');
++const db = require('./db');
++const app = express();
++
++const TABLE = 'monthly_reports';
++
++app.get('/reports', async (req, res) => {
++  res.json(await db.query('SELECT * FROM ' + TABLE + ' WHERE year = $1', [req.query.year]));
++});
++
++module.exports = app;

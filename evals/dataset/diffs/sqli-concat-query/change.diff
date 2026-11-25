@@ -1,0 +1,17 @@
+diff --git a/src/users.js b/src/users.js
+new file mode 100644
+index 0000000..ce7cccd
+--- /dev/null
++++ b/src/users.js
+@@ -0,0 +1,11 @@
++'use strict';
++const express = require('express');
++const db = require('./db');
++const app = express();
++
++app.get('/users', async (req, res) => {
++  const rows = await db.query('SELECT * FROM users WHERE name = \'' + req.query.name + '\'');
++  res.json(rows);
++});
++
++module.exports = app;

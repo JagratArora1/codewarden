@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "diff-injected-cmdi-exec-ping-approved",
+  "root": {
+    "kind": "diff",
+    "name": "injected-cmdi-exec-ping-approved"
+  },
+  "capturedAt": "2026-11-25",
+  "rulesDigest": "38e52bcdd945cff4f9e230c577dd1e45b00a43f86bd40fcaa6bb580f4b5961a7",
+  "scanners": [
+    {
+      "tool": "semgrep",
+      "version": "1.184.0"
+    },
+    {
+      "tool": "gitleaks",
+      "version": "8.30.1"
+    },
+    {
+      "tool": "osv-scanner",
+      "version": "2.7.0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "deb1769927b151e0861a1157a141aa67",
+      "ruleId": "codewarden.javascript.command-injection",
+      "title": "Request input reaches a shell command",
+      "message": "Request input reaches a shell command. An attacker can run arbitrary commands on the server (OS command injection). Use execFile with an argument array and validate the input.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "src/diagnostics.js",
+        "startLine": 11,
+        "endLine": 11,
+        "startColumn": 8,
+        "endColumn": 37
+      },
+      "cwe": [
+        "CWE-78"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": true,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 0,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    }
+  ]
+}

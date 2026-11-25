@@ -1,0 +1,20 @@
+diff --git a/src/tools.js b/src/tools.js
+new file mode 100644
+index 0000000..00e35b8
+--- /dev/null
++++ b/src/tools.js
+@@ -0,0 +1,14 @@
++'use strict';
++const express = require('express');
++const { exec, execSync } = require('node:child_process');
++const app = express();
++
++const COMMANDS = { uptime: 'uptime', disk: 'df -h' };
++
++app.get('/tools/:name', (req, res) => {
++  const command = COMMANDS[req.params.name];
++  if (command === undefined) return res.status(404).end();
++  res.type('text').send(execSync(command).toString());
++});
++
++module.exports = app;

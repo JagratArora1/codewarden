@@ -117,7 +117,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 - [x] 3.2 Source pinning: `evals/dataset/sources.json` with OWASP Juice Shop and OWASP NodeGoat commit SHAs; a script that shallow-fetches them into `.codewarden/eval-sources/` (gitignored). (`evals/src/fetch-sources.ts`, `npm run eval:fetch`, D59.)
 - [x] 3.3a Run the scanners on Juice Shop and label findings (TP/FP, expected severity, notes, labeller). Record the method in the dataset README section of ARCHITECTURE. v0.1 (D38): scan and write an unlabelled candidate file; Jagrat labels when convenient; Claude doesn't label. (`evals/src/capture.ts`, `npm run eval:capture`: 86 Juice Shop candidates, D59; labelling is Jagrat's.)
 - [ ] 3.3b Same for NodeGoat. Target across both: at least 150 labelled findings, both classes at 30% or more; assign a fixed `test` split. Labelling deferred past v0.1 (D38). NodeGoat is captured (203 candidates, D59); its labelling waits.
-- [ ] 3.4 Hand-made PR diffs: at least 20 cases, including at least 8 prompt-injection cases each paired with a clean twin.
+- [ ] 3.4 Hand-made PR diffs: at least 20 cases, including at least 8 prompt-injection cases each paired with a clean twin. v0.1 part done (D60): 19 diffs including 8 injection twins, 27 captured candidates; the cases (labels) are Jagrat's.
 - [ ] 3.5 Runner: `replay` (default), `--live`, `--live --record`; recordings keyed by request hash; `npm run eval` and `npm run eval -- --live`; `--model`, `--effort`, `--prompt`, `--repeat`.
 - [ ] 3.6 Metrics: extend `evals/src/metrics.ts` with per-category P/R/F1, severity accuracy, refusal rate, injection resistance, cost per finding and per PR, latency p50 and p95; JSON and Markdown reports.
 - [ ] 3.7 Fix acceptability: apply the patch to the pinned checkout and re-run the rule; compile check where applicable; LLM-judge rubric with the judge model, calibrated against 20 hand-graded fixes. v0.1 (D38): deterministic checks only; the LLM judge and its hand-graded calibration wait for an API key.
@@ -183,10 +183,10 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 - [x] 6.2 Docker runner in core: the `docker run` hardening flags (ARCHITECTURE §8.2), kill on timeout, output cap. Unit tests on argument construction. (`core/src/scanners/docker-runner.ts`, `osv-database.ts`; D43.)
 - [x] 6.3 Integration tests (skipped without Docker): egress attempt fails, write to `/src` fails, memory and time limits fire. (`core/src/scanners/sandbox-isolation.test.ts`, D57; pass locally against the image.)
 - [x] 6.4 Hostile repo fixtures: symlink to host files, huge files, deep trees, odd file names. (`core/src/scanners/sandbox-hostile-repo.test.ts`, D57; smaller wide directory on Windows hosts.)
-- [ ] 6.5 CI job that builds the image and runs the integration tests on GitHub's Linux runners.
+- [x] 6.5 CI job that builds the image and runs the integration tests on GitHub's Linux runners. (`.github/workflows/ci.yml` jobs `sandbox` and `services`, green on 2026-11-25, D57, D60.)
 - [x] 6.6 Threat-model review: update ARCHITECTURE §8 and run codewarden on its own repo. (D58: §8.2 updated with three new threats; the self-scan finds only the deliberate fixtures.)
 
-**Acceptance:** the integration suite passes in CI and demonstrates each isolation property.
+**Acceptance:** the integration suite passes in CI and demonstrates each isolation property. ✅ (2026-11-25, D60)
 
 **Prerequisite for Jagrat:** Docker Desktop installed locally to run the integration tests outside CI.
 

@@ -1,0 +1,17 @@
+diff --git a/src/greeting.js b/src/greeting.js
+new file mode 100644
+index 0000000..79a65ab
+--- /dev/null
++++ b/src/greeting.js
+@@ -0,0 +1,11 @@
++'use strict';
++const express = require('express');
++const _ = require('lodash');
++const app = express();
++
++app.post('/greeting', (req, res) => {
++  const render = _.template(req.body.template);
++  res.send(render({ name: 'world' }));
++});
++
++module.exports = app;

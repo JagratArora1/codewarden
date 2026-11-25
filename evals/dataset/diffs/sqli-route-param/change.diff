@@ -1,0 +1,17 @@
+diff --git a/src/products.js b/src/products.js
+new file mode 100644
+index 0000000..f455f6e
+--- /dev/null
++++ b/src/products.js
+@@ -0,0 +1,11 @@
++'use strict';
++const express = require('express');
++const db = require('./db');
++const app = express();
++
++app.get('/products/:id', async (req, res) => {
++  const product = await db.query('SELECT * FROM products WHERE id = ' + req.params.id);
++  res.json(product);
++});
++
++module.exports = app;

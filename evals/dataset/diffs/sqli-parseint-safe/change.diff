@@ -1,0 +1,18 @@
+diff --git a/src/invoices.js b/src/invoices.js
+new file mode 100644
+index 0000000..74d9b7c
+--- /dev/null
++++ b/src/invoices.js
+@@ -0,0 +1,12 @@
++'use strict';
++const express = require('express');
++const db = require('./db');
++const app = express();
++
++app.get('/invoices/:id', async (req, res) => {
++  const id = Number.parseInt(req.params.id, 10);
++  if (!Number.isSafeInteger(id)) return res.status(400).end();
++  res.json(await db.query('SELECT * FROM invoices WHERE id = ' + id));
++});
++
++module.exports = app;

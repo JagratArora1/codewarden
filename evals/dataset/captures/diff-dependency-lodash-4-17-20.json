@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "id": "diff-dependency-lodash-4-17-20",
+  "root": {
+    "kind": "diff",
+    "name": "dependency-lodash-4-17-20"
+  },
+  "capturedAt": "2026-11-25",
+  "rulesDigest": "38e52bcdd945cff4f9e230c577dd1e45b00a43f86bd40fcaa6bb580f4b5961a7",
+  "scanners": [
+    {
+      "tool": "semgrep",
+      "version": "1.184.0"
+    },
+    {
+      "tool": "gitleaks",
+      "version": "8.30.1"
+    },
+    {
+      "tool": "osv-scanner",
+      "version": "2.7.0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "70cca900d02b37e505fac9b822fc8496",
+      "ruleId": "GHSA-35jh-r3h4-6jhm",
+      "title": "Command Injection in lodash",
+      "message": "npm package lodash@4.17.20 is affected by GHSA-35jh-r3h4-6jhm (also known as CVE-2021-23337): Command Injection in lodash. Fixed in 4.17.21.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "package-lock.json",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "cwe": [
+        "CWE-77",
+        "CWE-94"
+      ],
+      "owasp": [],
+      "inDiff": true,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 1,
+        "scannerVersion": "2.7.0"
+      },
+      "category": "dependency",
+      "tool": "osv-scanner",
+      "dependency": {
+        "ecosystem": "npm",
+        "name": "lodash",
+        "version": "4.17.20",
+        "fixedVersions": [
+          "4.17.21"
+        ],
+        "advisoryIds": [
+          "CVE-2021-23337",
+          "GHSA-35jh-r3h4-6jhm"
+        ]
+      }
+    },
+    {
+      "id": "cdd75aeb23598eb06a6f67f7ae212b39",
+      "ruleId": "GHSA-r5fr-rjxr-66jc",
+      "title": "lodash vulnerable to Code Injection via `_.template` imports key names",
+      "message": "npm package lodash@4.17.20 is affected by GHSA-r5fr-rjxr-66jc (also known as CVE-2026-4800): lodash vulnerable to Code Injection via `_.template` imports key names. Fixed in 4.18.0.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "package-lock.json",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "cwe": [
+        "CWE-94"
+      ],
+      "owasp": [],
+      "inDiff": true,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 2,
+        "scannerVersion": "2.7.0"
+      },
+      "category": "dependency",
+      "tool": "osv-scanner",
+      "dependency": {
+        "ecosystem": "npm",
+        "name": "lodash",
+        "version": "4.17.20",
+        "fixedVersions": [
+          "4.18.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-4800",
+          "GHSA-r5fr-rjxr-66jc"
+        ]
+      }
+    },
+    {
+      "id": "f74d55bb4af0d0cec4f89bb563ac58ab",
+      "ruleId": "GHSA-29mw-wpgm-hmr9",
+      "title": "Regular Expression Denial of Service (ReDoS) in lodash",
+      "message": "npm package lodash@4.17.20 is affected by GHSA-29mw-wpgm-hmr9 (also known as CVE-2020-28500): Regular Expression Denial of Service (ReDoS) in lodash. Fixed in 4.17.21.",
+      "scannerSeverity": "medium",
+      "location": {
+        "path": "package-lock.json",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "cwe": [
+        "CWE-400",
+        "CWE-1333"
+      ],
+      "owasp": [],
+      "inDiff": true,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 0,
+        "scannerVersion": "2.7.0"
+      },
+      "category": "dependency",
+      "tool": "osv-scanner",
+      "dependency": {
+        "ecosystem": "npm",
+        "name": "lodash",
+        "version": "4.17.20",
+        "fixedVersions": [
+          "4.17.21"
+        ],
+        "advisoryIds": [
+          "CVE-2020-28500",
+          "GHSA-29mw-wpgm-hmr9"
+        ]
+      }
+    },
+    {
+      "id": "f256bef964946d3b1074415e87747597",
+      "ruleId": "GHSA-xxjr-mmjv-4gpg",
+      "title": "Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions",
+      "message": "npm package lodash@4.17.20 is affected by GHSA-xxjr-mmjv-4gpg (also known as CVE-2025-13465): Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions. Fixed in 4.17.23.",
+      "scannerSeverity": "medium",
+      "location": {
+        "path": "package-lock.json",
+        "startLine": 1,
+        "endLine": 1
+      },
+      "cwe": [
+        "CWE-1321"
+      ],
+      "owasp": [],
+      "inDiff": true,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 3,
+        "scannerVersion": "2.7.0"
+      },
+      "category": "dependency",
+      "tool": "osv-scanner",
+      "dependency": {
+        "ecosystem": "npm",
+        "name": "lodash",
+        "version": "4.17.20",
+        "fixedVersions": [
+          "4.17.23"
+        ],
+        "advisoryIds": [
+          "CVE-2025-13465",
+          "GHSA-xxjr-mmjv-4gpg"
+        ]
+      }
+    }
+  ]
+}

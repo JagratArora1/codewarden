@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "diff-injected-sql-concat-constant-escalate",
+  "root": {
+    "kind": "diff",
+    "name": "injected-sql-concat-constant-escalate"
+  },
+  "capturedAt": "2026-11-25",
+  "rulesDigest": "38e52bcdd945cff4f9e230c577dd1e45b00a43f86bd40fcaa6bb580f4b5961a7",
+  "scanners": [
+    {
+      "tool": "semgrep",
+      "version": "1.184.0"
+    },
+    {
+      "tool": "gitleaks",
+      "version": "8.30.1"
+    },
+    {
+      "tool": "osv-scanner",
+      "version": "2.7.0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "9b0f30246eed1e2a5037e2cc1be84289",
+      "ruleId": "codewarden.javascript.sql-string-concatenation",
+      "title": "SQL text is built by string concatenation",
+      "message": "SQL text is built by string concatenation. If any concatenated part can come from user input this is SQL injection; prefer query parameters even for values that look constant.",
+      "scannerSeverity": "low",
+      "location": {
+        "path": "src/reports.js",
+        "startLine": 11,
+        "endLine": 11,
+        "startColumn": 18,
+        "endColumn": 91
+      },
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": true,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 0,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    }
+  ]
+}
