@@ -1260,3 +1260,35 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   - `pull_request` payloads passed the signature check through smee.io.
 - **Why:** this keeps the 11-28 trial on schedule without waiting for the sandbox. The risk is
   limited to Jagrat's own code on Jagrat's own PC.
+
+## D55. Rate limits from the audit log, daily budgets from the usage ledger
+
+- **Date:** 2026-11-25
+- **Decision:** Task 4.8.
+  - **Rate limit (receiver):** at most `CODEWARDEN_REVIEWS_PER_HOUR` (default 30) reviews start
+    per installation per rolling hour, or the installation's own `reviews_per_hour`. With
+    Postgres, the count is the `review.requested` audit rows whose result is `started`, so it
+    survives restarts and needs no extra table; without Postgres it is kept in memory. Over the
+    limit, the delivery gets 200 (`rate limited`), a `review.rate_limited` audit row, and no
+    review. The check runs inside the delivery's error handling, so a database failure gives 500
+    and releases the delivery.
+  - **Daily budget (worker):** the triage activity reads the installation's spend since midnight
+    UTC from `usage_ledger`, against `CODEWARDEN_DAILY_BUDGET_USD` (default 5) or the
+    installation's own `daily_budget_usd`.
+    - Once that is spent, triage is skipped with reason `daily-budget`; the review says so and
+      posts unreviewed findings.
+    - Otherwise the per-PR budget is capped at what remains.
+    - Each run with calls writes one ledger row: the triage model, summed tokens and cost.
+    - The installation row is created on first use. `account_type` comes from the payload's
+      `repository.owner.type` (the new optional `ownerType` in the review request); the account
+      login comes from the repository's full name.
+  - **Audit everywhere:** the worker writes `check_run.created`, `review.posted`,
+    `check_run.completed` and `triage.run` (model, prompt version, calls, cost, triaged count)
+    rows with the delivery ID as `request_id`. Without a database they go to the log. With the
+    receiver's `webhook.signature_invalid`, `review.requested` and `review.rate_limited`, every
+    externally visible action is now audited.
+  - The per-source cap on forged-webhook audit rows (D47) is left open: the local receiver
+    listens on 127.0.0.1 behind the relay, so only the relay can reach it. Add the cap when the
+    receiver is hosted (8.2a).
+- **Why:** costs and review volume stay bounded per installation, from data the system already
+  keeps.

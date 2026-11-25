@@ -21,6 +21,14 @@ export interface ReviewedFinding {
   readonly note: string | undefined;
 }
 
+/** How triage went for the review: run, off (no key), or skipped because the daily budget is spent. */
+export type TriageMode = 'run' | 'no-credentials' | 'daily-budget';
+
+const UNREVIEWED: Record<Exclude<TriageMode, 'run'>, string> = {
+  'no-credentials': 'triage is off for this installation',
+  'daily-budget': "today's triage budget for this installation is spent",
+};
+
 export const findingMarker = (id: string): string => `<!-- codewarden:finding:${id} -->`;
 export const reviewMarker = (workflowId: string): string =>
   `<!-- codewarden:review:${workflowId.replace(/[^A-Za-z0-9:]/gu, '')} -->`;
@@ -47,12 +55,12 @@ export function commentLine(finding: Finding, added: readonly LineRange[]): numb
 const text = (value: string, max: number): string => sanitiseForMarkdown(value, max);
 const label = (value: string): string => value.replaceAll('_', ' ');
 
-function triageLines(reviewed: ReviewedFinding, triage: 'run' | 'skipped'): string[] {
+function triageLines(reviewed: ReviewedFinding, triage: TriageMode): string[] {
   const { verdict } = reviewed;
   if (verdict === undefined) {
     return [
-      triage === 'skipped'
-        ? '_Not reviewed by Claude: triage is off for this installation._'
+      triage !== 'run'
+        ? `_Not reviewed by Claude: ${UNREVIEWED[triage]}._`
         : `_Not reviewed by Claude: ${text(reviewed.note ?? 'skipped', 200)}._`,
     ];
   }
@@ -79,7 +87,7 @@ function dependencyLine(finding: Finding): string | undefined {
 }
 
 /** An inline review comment for one finding, ending with its hidden marker. */
-export function renderFindingComment(reviewed: ReviewedFinding, triage: 'run' | 'skipped'): string {
+export function renderFindingComment(reviewed: ReviewedFinding, triage: TriageMode): string {
   const { finding } = reviewed;
   const lines = [
     `**codewarden · ${severityOf(reviewed)} · ${text(finding.title, 200)}**`,
@@ -98,7 +106,7 @@ export interface ReviewSummaryInput {
   /** Shown findings not on an added line (lockfiles, for example): listed in the review body. */
   readonly listed: readonly ReviewedFinding[];
   readonly collapsed: number;
-  readonly triage: 'run' | 'skipped';
+  readonly triage: TriageMode;
 }
 
 /** The review body: counts, the findings without an inline comment, and the hidden markers. */
@@ -113,8 +121,8 @@ export function renderReviewBody(input: ReviewSummaryInput): string {
       `${String(input.collapsed)} likely false positive(s) are counted but not commented.`,
     );
   }
-  if (input.triage === 'skipped') {
-    lines.push('Findings are unreviewed scanner output: Claude triage is off.');
+  if (input.triage !== 'run') {
+    lines.push(`Findings are unreviewed scanner output: ${UNREVIEWED[input.triage]}.`);
   }
   for (const reviewed of input.listed) {
     const { finding } = reviewed;
@@ -134,7 +142,7 @@ export interface CheckOutputInput {
   readonly scan: ScanResult;
   readonly shown: readonly ReviewedFinding[];
   readonly collapsed: number;
-  readonly triage: 'run' | 'skipped';
+  readonly triage: TriageMode;
   readonly costUsd: number;
 }
 
@@ -167,8 +175,8 @@ export function renderCheckOutput(input: CheckOutputInput): { title: string; sum
     );
   }
   lines.push(
-    input.triage === 'skipped'
-      ? 'Claude triage: off (findings are unreviewed scanner output).'
+    input.triage !== 'run'
+      ? `Claude triage: not run, ${UNREVIEWED[input.triage]} (findings are unreviewed scanner output).`
       : `Claude triage: on, $${input.costUsd.toFixed(4)} at API list prices.`,
   );
   return { title, summary: lines.join('\n\n') };

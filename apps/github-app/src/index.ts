@@ -19,6 +19,7 @@ export {
   type PullRequestEvent,
   type PullRequestEventSummary,
 } from './events.js';
+export { createMemoryReviewLimiter, type ReviewLimiter } from './limiter.js';
 export { createReceiver, MAX_WEBHOOK_BODY_BYTES, type ReceiverDeps } from './receiver.js';
 export {
   ReviewQueueUnavailableError,

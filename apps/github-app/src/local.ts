@@ -1,10 +1,11 @@
 import { serve } from '@hono/node-server';
 import { Client, Connection } from '@temporalio/client';
-import { createLogger } from '@codewarden/core';
+import { createLogger, loadCoreConfig } from '@codewarden/core';
 import {
   createDatabase,
   createPgAuditSink,
   createPgDeliveryStore,
+  createPgReviewLimiter,
   loadDatabaseConfig,
 } from '@codewarden/db';
 import { loadReceiverConfig, loadReceiverPort } from './config.js';
@@ -24,6 +25,7 @@ import { createTemporalReviewStarter } from './temporal-starter.js';
 const config = loadReceiverConfig();
 const port = loadReceiverPort();
 const log = createLogger({ name: 'codewarden-receiver' });
+const { reviewsPerHour } = loadCoreConfig().limits;
 
 const database =
   (process.env.DATABASE_URL ?? '') === ''
@@ -34,7 +36,11 @@ const deps: ReceiverDeps = {
   log,
   ...(database === undefined
     ? {}
-    : { deliveries: createPgDeliveryStore(database.db), audit: createPgAuditSink(database.db) }),
+    : {
+        deliveries: createPgDeliveryStore(database.db),
+        audit: createPgAuditSink(database.db),
+        limiter: createPgReviewLimiter(database.db, { reviewsPerHour }),
+      }),
   ...(config.webhooks === 'configured'
     ? {
         reviews: createTemporalReviewStarter(

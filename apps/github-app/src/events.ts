@@ -38,7 +38,12 @@ export const PullRequestEventSchema = z.object({
   action: z.string().min(1).max(64),
   number: GITHUB_ID,
   installation: z.object({ id: GITHUB_ID }),
-  repository: z.object({ id: GITHUB_ID, full_name: FULL_NAME, private: z.boolean() }),
+  repository: z.object({
+    id: GITHUB_ID,
+    full_name: FULL_NAME,
+    private: z.boolean(),
+    owner: z.object({ type: z.string().max(32).optional() }).optional(),
+  }),
   pull_request: z.object({
     draft: z.boolean().optional(),
     head: z.object({ sha: COMMIT_SHA, repo: z.object({ id: GITHUB_ID }).nullable() }),

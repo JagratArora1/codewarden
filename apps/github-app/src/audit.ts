@@ -2,7 +2,11 @@ import type { createLogger } from '@codewarden/core';
 
 type Logger = ReturnType<typeof createLogger>;
 
-export const AUDIT_ACTIONS = ['webhook.signature_invalid', 'review.requested'] as const;
+export const AUDIT_ACTIONS = [
+  'webhook.signature_invalid',
+  'review.requested',
+  'review.rate_limited',
+] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
 /**

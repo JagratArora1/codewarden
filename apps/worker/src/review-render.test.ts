@@ -51,7 +51,10 @@ describe('markers', () => {
 
 describe('renderFindingComment', () => {
   it('makes scanner text inert: no images, scripts or issue references', () => {
-    const body = renderFindingComment({ finding, verdict: undefined, note: undefined }, 'skipped');
+    const body = renderFindingComment(
+      { finding, verdict: undefined, note: undefined },
+      'no-credentials',
+    );
     expect(body).not.toContain('![');
     expect(body).not.toContain('https://');
     expect(body).not.toContain('<script>');
@@ -82,6 +85,16 @@ describe('renderFindingComment', () => {
   });
 });
 
+describe('daily budget', () => {
+  it("says when today's triage budget is spent", () => {
+    const body = renderFindingComment(
+      { finding, verdict: undefined, note: undefined },
+      'daily-budget',
+    );
+    expect(body).toContain("today's triage budget for this installation is spent");
+  });
+});
+
 describe('renderCheckOutput', () => {
   it('summarises by severity and explains an incomplete scan', () => {
     const output = renderCheckOutput({
@@ -94,7 +107,7 @@ describe('renderCheckOutput', () => {
       },
       shown: [{ finding, verdict: undefined, note: undefined }],
       collapsed: 2,
-      triage: 'skipped',
+      triage: 'no-credentials',
       costUsd: 0,
     });
     expect(output.title).toBe('Incomplete scan');

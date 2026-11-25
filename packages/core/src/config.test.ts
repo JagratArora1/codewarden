@@ -9,7 +9,12 @@ describe('loadCoreConfig', () => {
     expect(config.triage.effort).toBe('high');
     expect(config.triage.fastModel).toBe('claude-haiku-5-5');
     expect(config.triage.judgeModel).toBe('claude-sonnet-5-5');
-    expect(config.limits).toEqual({ maxFindingsPerPr: 50, maxCostUsdPerPr: 1 });
+    expect(config.limits).toEqual({
+      maxFindingsPerPr: 50,
+      maxCostUsdPerPr: 1,
+      dailyBudgetUsd: 5,
+      reviewsPerHour: 30,
+    });
     expect(config.logLevel).toBe('info');
   });
 
@@ -22,7 +27,7 @@ describe('loadCoreConfig', () => {
     });
     expect(config.triage.model).toBe('claude-sonnet-5-5');
     expect(config.triage.effort).toBe('low');
-    expect(config.limits).toEqual({ maxFindingsPerPr: 25, maxCostUsdPerPr: 0.5 });
+    expect(config.limits).toMatchObject({ maxFindingsPerPr: 25, maxCostUsdPerPr: 0.5 });
   });
 
   it('treats empty strings as unset so a blank .env line falls back to the default', () => {

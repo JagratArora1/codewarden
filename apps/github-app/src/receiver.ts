@@ -1,9 +1,10 @@
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { createLogger } from '@codewarden/core';
+import { createLogger, loadCoreConfig } from '@codewarden/core';
 import { createLogAuditSink, type AuditSink } from './audit.js';
 import type { ReceiverConfig } from './config.js';
 import { createMemoryDeliveryStore, type DeliveryStore } from './deliveries.js';
+import { createMemoryReviewLimiter, type ReviewLimiter } from './limiter.js';
 import { PullRequestEventSchema, shouldReview, summarisePullRequestEvent } from './events.js';
 import {
   ReviewQueueUnavailableError,
@@ -34,6 +35,8 @@ export interface ReceiverDeps {
   readonly reviews?: ReviewStarter;
   /** Default: audit entries go to the log until the Postgres sink (task 4.3). */
   readonly audit?: AuditSink;
+  /** Default: in memory, with the core config's default reviews per hour. */
+  readonly limiter?: ReviewLimiter;
   readonly log?: Logger;
   /** Default `MAX_WEBHOOK_BODY_BYTES`. */
   readonly maxBodyBytes?: number;
@@ -58,13 +61,16 @@ const errorName = (error: unknown): string => (error instanceof Error ? error.na
  *   `pull_request` that should be reviewed is parsed (400 if invalid), deduped on its delivery
  *   ID (a redelivery gets 200), and handed to the review starter: 202 once the workflow is
  *   started or already exists, 503 if no review queue is available (the delivery is released so
- *   a redelivery is handled). Every other event is acknowledged with 200 and ignored.
+ *   a redelivery is handled). Past the installation's hourly review limit, the delivery gets 200
+ *   and an audit entry instead. Every other event is acknowledged with 200 and ignored.
  */
 export function createReceiver(config: ReceiverConfig, deps: ReceiverDeps = {}): Hono {
   const log = deps.log ?? createLogger({ name: 'codewarden-receiver' });
   const deliveries = deps.deliveries ?? createMemoryDeliveryStore();
   const reviews = deps.reviews ?? unavailableReviewStarter;
   const audit = deps.audit ?? createLogAuditSink(log);
+  const limiter =
+    deps.limiter ?? createMemoryReviewLimiter(loadCoreConfig({}).limits.reviewsPerHour);
   const app = new Hono();
 
   app.get('/', (c) => c.text(ABOUT));
@@ -142,13 +148,27 @@ export function createReceiver(config: ReceiverConfig, deps: ReceiverDeps = {}):
         log.info(ids, 'webhook redelivery ignored');
         return c.json({ status: 'duplicate delivery' }, 200);
       }
+      const target = `${request.repositoryFullName}#${String(request.pullNumber)}`;
       try {
+        if (!(await limiter.allow(request.installationId))) {
+          await audit.record({
+            actor: 'github',
+            action: 'review.rate_limited',
+            installationId: request.installationId,
+            target,
+            requestId: deliveryId,
+            details: { workflowId: reviewWorkflowId(request) },
+          });
+          log.warn(ids, 'review rate-limited');
+          return c.json({ status: 'rate limited' }, 200);
+        }
         const result = await reviews.start(request);
+        if (result === 'started') await limiter.recordStart(request.installationId);
         await audit.record({
           actor: 'github',
           action: 'review.requested',
           installationId: request.installationId,
-          target: `${request.repositoryFullName}#${String(request.pullNumber)}`,
+          target,
           requestId: deliveryId,
           details: {
             workflowId: reviewWorkflowId(request),

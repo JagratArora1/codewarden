@@ -17,6 +17,8 @@ export const ReviewRequestSchema = z
     headSha: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u),
     baseSha: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u),
     fromFork: z.boolean(),
+    /** The repository owner's account type, for the installations table (task 4.8). */
+    ownerType: z.enum(['User', 'Organization']).optional(),
   })
   .strict();
 export type ReviewRequest = z.infer<typeof ReviewRequestSchema>;
@@ -33,6 +35,9 @@ export function reviewRequestFrom(event: PullRequestEvent, deliveryId: string): 
     headSha: event.pull_request.head.sha,
     baseSha: event.pull_request.base.sha,
     fromFork: summarisePullRequestEvent(event).fromFork,
+    ...(event.repository.owner?.type === undefined
+      ? {}
+      : { ownerType: event.repository.owner.type === 'Organization' ? 'Organization' : 'User' }),
   });
 }
 

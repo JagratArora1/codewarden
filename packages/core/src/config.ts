@@ -30,6 +30,8 @@ const coreEnvSchema = z.object({
   CODEWARDEN_JUDGE_MODEL: modelId.default(DEFAULT_JUDGE_MODEL),
   CODEWARDEN_MAX_FINDINGS_PER_PR: z.coerce.number().int().min(1).max(500).default(50),
   CODEWARDEN_MAX_COST_USD_PER_PR: z.coerce.number().positive().max(100).default(1),
+  CODEWARDEN_DAILY_BUDGET_USD: z.coerce.number().min(0).max(10_000).default(5),
+  CODEWARDEN_REVIEWS_PER_HOUR: z.coerce.number().int().min(1).max(10_000).default(30),
   CODEWARDEN_LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
 });
 
@@ -45,6 +47,10 @@ export interface CoreConfig {
     readonly maxFindingsPerPr: number;
     /** Hard stop on estimated LLM spend for one PR review. */
     readonly maxCostUsdPerPr: number;
+    /** Default daily LLM spend per installation; past it, reviews post untriaged (task 4.8). */
+    readonly dailyBudgetUsd: number;
+    /** Default reviews started per installation per rolling hour (task 4.8). */
+    readonly reviewsPerHour: number;
   };
   readonly logLevel: LogLevel;
 }
@@ -62,6 +68,8 @@ export function loadCoreConfig(env: Env = process.env): CoreConfig {
     limits: {
       maxFindingsPerPr: parsed.CODEWARDEN_MAX_FINDINGS_PER_PR,
       maxCostUsdPerPr: parsed.CODEWARDEN_MAX_COST_USD_PER_PR,
+      dailyBudgetUsd: parsed.CODEWARDEN_DAILY_BUDGET_USD,
+      reviewsPerHour: parsed.CODEWARDEN_REVIEWS_PER_HOUR,
     },
     logLevel: parsed.CODEWARDEN_LOG_LEVEL,
   };

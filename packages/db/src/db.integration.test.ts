@@ -6,6 +6,7 @@ import { createDatabase, type Database } from './client.js';
 import { migrate, readMigrations } from './migrate.js';
 import { TABLES, auditLog } from './schema.js';
 import { createPgAuditSink, createPgDeliveryStore, pruneDeliveries } from './stores.js';
+import { createPgReviewLimiter, createPgUsageStore } from './usage.js';
 
 /**
  * Runs only with DATABASE_URL set (for example the docker-compose Postgres). Every run creates a
@@ -121,6 +122,58 @@ describe.skipIf(adminUrl === '')('Postgres (integration)', { timeout: 30_000 }, 
         await tx`UPDATE audit_log SET actor = 'x'`;
       }),
     ).rejects.toThrow('permission denied for table audit_log');
+  });
+
+  it('tracks daily spend per installation in the usage ledger', async () => {
+    const usage = createPgUsageStore(database.db, { dailyBudgetUsd: 5 });
+    const ref = {
+      githubInstallationId: 777,
+      accountLogin: 'someone',
+      accountType: 'User' as const,
+    };
+    expect(await usage.budget(ref)).toEqual({ dailyBudgetUsd: 5, spentTodayUsd: 0 });
+    const entry = {
+      model: 'claude-opus-5-5',
+      inputTokens: 10,
+      outputTokens: 5,
+      cacheReadTokens: 100,
+      cacheWriteTokens: 0,
+      costUsd: 1.25,
+    };
+    await usage.record(ref, entry);
+    await usage.record(ref, { ...entry, costUsd: 0.5 });
+    expect(await usage.budget(ref)).toEqual({ dailyBudgetUsd: 5, spentTodayUsd: 1.75 });
+    // Spend from yesterday (UTC) doesn't count today.
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    expect((await usage.budget(ref, tomorrow)).spentTodayUsd).toBe(0);
+    // An installation's own budget overrides the default.
+    await database.sql`UPDATE installations SET daily_budget_usd = 2 WHERE github_installation_id = 777`;
+    expect((await usage.budget(ref)).dailyBudgetUsd).toBe(2);
+  });
+
+  it('limits reviews started per installation per hour, from the audit log', async () => {
+    const limiter = createPgReviewLimiter(database.db, { reviewsPerHour: 2 });
+    const audit = createPgAuditSink(database.db);
+    const started = (installationId: number, result: string) =>
+      audit.record({
+        actor: 'github',
+        action: 'review.requested',
+        installationId,
+        details: { result },
+      });
+    expect(await limiter.allow(888)).toBe(true);
+    await started(888, 'started');
+    await started(888, 'already-started');
+    expect(await limiter.allow(888)).toBe(true);
+    await started(888, 'started');
+    expect(await limiter.allow(888)).toBe(false);
+    expect(await limiter.allow(889)).toBe(true);
+    const later = createPgReviewLimiter(
+      database.db,
+      { reviewsPerHour: 2 },
+      () => new Date(Date.now() + 61 * 60 * 1000),
+    );
+    expect(await later.allow(888)).toBe(true);
   });
 
   it('dedupes webhook deliveries and prunes old ones', async () => {

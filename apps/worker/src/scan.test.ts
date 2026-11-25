@@ -259,6 +259,83 @@ describe('triagePullRequest', { timeout: 60_000 }, () => {
     expect(stored.results).toHaveLength(scan.findingCount);
   });
 
+  it('skips triage once the daily budget of the installation is spent', async () => {
+    const { request, workspace, diffBase } = await workspaceFor(commits.lockfile);
+    const scan = await scanPullRequest({ request, workspace, diffBase }, scanDeps());
+    const sent: unknown[] = [];
+    const usage = {
+      budget: () => Promise.resolve({ dailyBudgetUsd: 5, spentTodayUsd: 5 }),
+      record: () => Promise.reject(new Error('nothing to record')),
+    };
+    const result = await triagePullRequest(
+      { request, workspace, reportId: scan.reportId },
+      {
+        env: { ANTHROPIC_API_KEY: ['sk', 'ant', 'test', 'x'].join('-') },
+        createMessage: fakeModel(sent),
+        usage,
+      },
+    );
+    expect(result).toEqual({
+      status: 'skipped',
+      triagedCount: 0,
+      costUsd: 0,
+      budgetExhausted: true,
+    });
+    expect(sent).toEqual([]);
+    expect(JSON.parse(readFileSync(join(workspace, TRIAGE_FILE), 'utf8'))).toEqual({
+      status: 'skipped',
+      reason: 'daily-budget',
+    });
+  });
+
+  it('records the run in the usage ledger and the audit log', async () => {
+    const { request, workspace, diffBase } = await workspaceFor(commits.lockfile);
+    const scan = await scanPullRequest({ request, workspace, diffBase }, scanDeps());
+    const recorded: {
+      installation: unknown;
+      entry: { costUsd: number; inputTokens: number; cacheReadTokens: number };
+    }[] = [];
+    const audited: { action: string; details: Record<string, unknown> }[] = [];
+    const usage = {
+      budget: () => Promise.resolve({ dailyBudgetUsd: 5, spentTodayUsd: 1 }),
+      record: (
+        installation: unknown,
+        entry: { costUsd: number; inputTokens: number; cacheReadTokens: number },
+      ) => {
+        recorded.push({ installation, entry });
+        return Promise.resolve();
+      },
+    };
+    const audit = {
+      record: (entry: { action: string; details: Record<string, unknown> }) => {
+        audited.push(entry);
+        return Promise.resolve();
+      },
+    };
+    const result = await triagePullRequest(
+      { request, workspace, reportId: scan.reportId },
+      {
+        env: { ANTHROPIC_API_KEY: ['sk', 'ant', 'test', 'x'].join('-') },
+        createMessage: fakeModel([]),
+        usage,
+        audit,
+      },
+    );
+    expect(recorded).toHaveLength(1);
+    expect(recorded[0]?.installation).toEqual({
+      githubInstallationId: 99,
+      accountLogin: 'octo-org',
+      accountType: 'User',
+    });
+    expect(recorded[0]?.entry).toMatchObject({
+      costUsd: result.costUsd,
+      inputTokens: 100 * scan.findingCount,
+      cacheReadTokens: 900 * scan.findingCount,
+    });
+    expect(audited.map((entry) => entry.action)).toEqual(['triage.run']);
+    expect(audited[0]?.details).toMatchObject({ calls: scan.findingCount });
+  });
+
   it('refuses a report reference that is not its own file', async () => {
     const { request, workspace } = await workspaceFor(commits.lockfile);
     await expect(

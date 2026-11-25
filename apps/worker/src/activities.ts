@@ -2,7 +2,7 @@ import { checkoutPullRequest, removeWorkspace, type CheckoutDeps } from './check
 import { createGitHubActivities, type GitHubActivityDeps } from './github-activities.js';
 import type { ReviewActivities } from './review-contract.js';
 import { scanPullRequest, type ScanDeps } from './scan.js';
-import { triagePullRequest, type TriageDeps } from './triage.js';
+import { triagePullRequest, type AuditRecorder, type TriageDeps } from './triage.js';
 
 /** For an activity whose implementation hasn't landed; non-retryable, so a review fails fast. */
 export class NotImplementedError extends Error {
@@ -17,6 +17,8 @@ export interface ReviewActivityDeps {
   readonly scan: ScanDeps;
   readonly triage: TriageDeps;
   readonly github: GitHubActivityDeps['github'];
+  /** Audit rows for GitHub actions (task 4.8). */
+  readonly audit?: AuditRecorder;
 }
 
 /**
@@ -24,7 +26,10 @@ export interface ReviewActivityDeps {
  * check run and review (4.7).
  */
 export function createReviewActivities(deps: ReviewActivityDeps): ReviewActivities {
-  const github = createGitHubActivities({ github: deps.github });
+  const github = createGitHubActivities({
+    github: deps.github,
+    ...(deps.audit === undefined ? {} : { audit: deps.audit }),
+  });
   return {
     startCheckRun: (request) => github.startCheckRun(request),
     checkout: (request) => checkoutPullRequest(request, deps.checkout),

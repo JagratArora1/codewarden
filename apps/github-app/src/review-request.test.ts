@@ -34,6 +34,17 @@ describe('PullRequestEventSchema', () => {
   });
 });
 
+describe('the owner type', () => {
+  it('comes from the payload when present', () => {
+    const org = PullRequestEventSchema.parse({
+      ...event,
+      repository: { ...event.repository, owner: { type: 'Organization' } },
+    });
+    expect(reviewRequestFrom(org, 'd').ownerType).toBe('Organization');
+    expect(reviewRequestFrom(event, 'd').ownerType).toBeUndefined();
+  });
+});
+
 describe('reviewRequestFrom and reviewWorkflowId', () => {
   it('builds the workflow input and an ID keyed on repository, PR and head commit', () => {
     const request = reviewRequestFrom(event, 'delivery-1');

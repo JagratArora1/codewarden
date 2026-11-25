@@ -290,6 +290,44 @@ describe('postReview', () => {
   });
 });
 
+describe('audit', () => {
+  it('audits creating the check run, posting the review and concluding the check run', async () => {
+    const audited: { action: string; requestId?: string; details: Record<string, unknown> }[] = [];
+    const audit = {
+      record: (entry: { action: string; requestId?: string; details: Record<string, unknown> }) => {
+        audited.push(entry);
+        return Promise.resolve();
+      },
+    };
+    const fake = fakeGitHub({
+      ...pullListings(),
+      'GET /repos/{owner}/{repo}/commits/{ref}/check-runs': () => ({ check_runs: [] }),
+      'POST /repos/{owner}/{repo}/check-runs': () => ({
+        id: 5,
+        external_id: WORKFLOW_ID,
+        status: 'in_progress',
+      }),
+    });
+    const activities = createGitHubActivities({ github: fake.github, audit });
+    await activities.startCheckRun(request);
+    await activities.postReview({
+      request,
+      workspace: workspaceWith([SAST]),
+      checkRunId: 5,
+      scan: COMPLETE,
+      triage: SKIPPED,
+    });
+    expect(audited.map((entry) => entry.action)).toEqual([
+      'check_run.created',
+      'review.posted',
+      'check_run.completed',
+    ]);
+    expect(audited.every((entry) => entry.requestId === request.deliveryId)).toBe(true);
+    expect(audited[1]?.details).toMatchObject({ inlineComments: 1, inBodyOnly: false });
+    expect(audited[2]?.details).toMatchObject({ conclusion: 'failure', findings: 1 });
+  });
+});
+
 describe('concludeCheckRun and mergeBase', () => {
   it('concludes a failed review with fixed text', async () => {
     const fake = fakeGitHub({ [PATCH_CHECK]: () => ({ id: 5 }) });

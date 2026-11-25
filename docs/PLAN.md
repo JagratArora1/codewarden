@@ -149,7 +149,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 - [x] 4.5 Checkout activity: shallow fetch with the token in a header, no hooks, submodules or LFS, size limits, cleanup. (`apps/worker/src/checkout.ts`, D51; installation tokens arrive with 4.7.)
 - [x] 4.6 Scan and triage activities wired to `core` (local runner until M6). (`apps/worker/src/scan.ts`, `triage.ts`, D52: dependency findings compared with a base scan, results handed over in the workspace, triage skipped without a key; the merge-base diff is left to 4.7.)
 - [x] 4.7 Post-review activity: check run lifecycle, inline comments on changed lines only, idempotency markers, summary from the fast model. (`apps/worker/src/github-activities.ts`, `review-render.ts`, D53: Octokit with App auth, merge base from the compare API, check run keyed by workflow ID, one review per commit with markers counted only from the bot; the model-written summary waits for an API key.)
-- [ ] 4.8 Per-installation rate limit and daily budget from `usage_ledger`; audit log writes everywhere.
+- [x] 4.8 Per-installation rate limit and daily budget from `usage_ledger`; audit log writes everywhere. (`apps/github-app/src/limiter.ts`, `packages/db/src/usage.ts`, D55: hourly limit counted from audit rows, daily budget from the ledger, audit rows for every GitHub action and triage run.)
 - [x] 4.9 Local end-to-end with `docker compose up postgres temporal` and webhook forwarding (smee.io or `gh webhook forward`; verify) on a throwaway test repo. (2026-11-25, before 4.8, D54: smee.io relay, private `codewarden-e2e`; PR #1 got a `failure` check run and 8 inline comments in about a minute, a second push repeated none; how to run it: [docs/GITHUB_APP.md](GITHUB_APP.md) step 8.)
 
 **Acceptance**

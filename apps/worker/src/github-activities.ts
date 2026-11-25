@@ -28,8 +28,10 @@ import {
   reviewMarker,
   severityOf,
   type ReviewedFinding,
+  type TriageMode,
 } from './review-render.js';
 import { readStoredReport } from './scan.js';
+import type { AuditRecorder } from './triage.js';
 import { TRIAGE_FILE } from './triage.js';
 
 /** The check run's name in the PR's checks list. */
@@ -43,6 +45,8 @@ const COMMIT_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
 
 export interface GitHubActivityDeps {
   readonly github: Pick<GitHub, 'api' | 'appSlug'>;
+  /** Every externally visible action is audited (task 4.8). */
+  readonly audit?: AuditRecorder;
 }
 
 const CheckRunSchema = z.object({
@@ -132,6 +136,21 @@ export async function mergeBase(
 }
 
 export function createGitHubActivities(deps: GitHubActivityDeps) {
+  const audit = (
+    request: ReviewRequest,
+    action: string,
+    details: Readonly<Record<string, string | number | boolean | null>>,
+  ): Promise<void> =>
+    deps.audit === undefined
+      ? Promise.resolve()
+      : deps.audit.record({
+          actor: 'codewarden',
+          action,
+          installationId: request.installationId,
+          target: `${request.repositoryFullName}#${String(request.pullNumber)}`,
+          requestId: request.deliveryId,
+          details,
+        });
   return {
     /** Creates the check run `in_progress`, or reuses the one this workflow already created. */
     async startCheckRun(request: ReviewRequest): Promise<CheckRun> {
@@ -169,6 +188,7 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
           })
         ).data,
       );
+      await audit(request, 'check_run.created', { checkRunId: created.id, workflowId: externalId });
       return { checkRunId: created.id };
     },
 
@@ -189,6 +209,11 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
               'codewarden could not finish reviewing this commit. Push a new commit to try again.',
           },
         });
+      await audit(input.request, 'check_run.completed', {
+        checkRunId: input.checkRunId,
+        conclusion: input.conclusion,
+        reason: input.reason,
+      });
     },
 
     /**
@@ -208,6 +233,12 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
       const results = new Map(
         triage.status === 'run' ? triage.results.map((result) => [result.findingId, result]) : [],
       );
+      const mode: TriageMode =
+        triage.status === 'run'
+          ? 'run'
+          : triage.reason === 'daily-budget'
+            ? 'daily-budget'
+            : 'no-credentials';
 
       const reviewed = report.findings.map((finding) => {
         const result = results.get(finding.id);
@@ -258,15 +289,16 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
               inline: comments.map((comment) => comment.reviewed),
               listed: inBody,
               collapsed,
-              triage: triage.status,
+              triage: mode,
             }),
             comments: comments.map(({ reviewed: item, line }) => ({
               path: item.finding.location.path,
               line,
               side: 'RIGHT',
-              body: renderFindingComment(item, triage.status),
+              body: renderFindingComment(item, mode),
             })),
           });
+        let inBodyOnly = false;
         try {
           await post(inline, listed);
           commentsPosted = inline.length;
@@ -274,7 +306,14 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
           // GitHub refuses the whole review if any line isn't in its diff: list them instead.
           if (!isStatus(error, 422)) throw error;
           await post([], [...inline.map((comment) => comment.reviewed), ...listed]);
+          inBodyOnly = true;
         }
+        await audit(request, 'review.posted', {
+          workflowId,
+          inlineComments: commentsPosted,
+          listed: inBodyOnly ? inline.length + listed.length : listed.length,
+          inBodyOnly,
+        });
       }
 
       const conclusion: CheckConclusion = !scan.complete
@@ -293,9 +332,15 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
           scan,
           shown,
           collapsed,
-          triage: triage.status,
+          triage: mode,
           costUsd: triage.status === 'run' ? triage.costUsd : 0,
         }),
+      });
+      await audit(request, 'check_run.completed', {
+        checkRunId: input.checkRunId,
+        conclusion,
+        findings: shown.length,
+        collapsed,
       });
       return { conclusion, commentsPosted };
     },

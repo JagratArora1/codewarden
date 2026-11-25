@@ -285,6 +285,44 @@ describe('POST /webhooks: events', () => {
   });
 });
 
+describe('POST /webhooks: rate limit', () => {
+  it('acknowledges and audits a review over the hourly limit without starting it', async () => {
+    const limiter = { allow: () => Promise.resolve(false), recordStart: () => Promise.resolve() };
+    const { app, started, audited } = harness(undefined, { limiter });
+    const res = await deliver(app);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: 'rate limited' });
+    expect(started).toEqual([]);
+    expect(audited).toEqual([
+      {
+        actor: 'github',
+        action: 'review.rate_limited',
+        installationId: 99,
+        target: 'octo-org/demo-repo#7',
+        requestId: '0a1b2c3d-0000-11ef-8000-000000000001',
+        details: { workflowId: `review:42:7:${HEAD}` },
+      },
+    ]);
+  });
+
+  it('counts only reviews it started', async () => {
+    const starts: number[] = [];
+    const limiter = {
+      allow: () => Promise.resolve(true),
+      recordStart: (id: number) => {
+        starts.push(id);
+        return Promise.resolve();
+      },
+    };
+    const { app } = harness(() => Promise.resolve('already-started'), { limiter });
+    await deliver(app);
+    expect(starts).toEqual([]);
+    const fresh = harness(undefined, { limiter });
+    await deliver(fresh.app);
+    expect(starts).toEqual([99]);
+  });
+});
+
 describe('POST /webhooks: dedupe and failures', () => {
   it('handles a delivery once; a redelivery gets 200 and starts nothing', async () => {
     const { app, started, audited } = harness();
