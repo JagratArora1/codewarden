@@ -237,9 +237,9 @@ request event gets 503 until the worker is wired in (task 4.4), and 202 after th
 
 smee-client re-serialises the JSON body before posting it to the receiver. GitHub's signature
 covers the original bytes, so if a payload's encoding doesn't survive that round trip, its
-delivery fails with 401 (**verify during task 4.9** on real pull request events).
-On 2026-11-24 the App's creation `ping`, redelivered through smee.io and the relay, passed the
-signature check (200); pull request payloads are still to be checked in task 4.9. Through the
+delivery fails with 401. Checked: the App's creation `ping` (2026-11-24) and real
+`pull_request` deliveries in the task 4.9 run (2026-11-25) all passed the signature check
+through smee.io and the relay. Through the
 API (`GET /app/hook/deliveries`), delivery IDs are larger than 2^53: read them as strings, not
 JavaScript numbers.
 
@@ -248,9 +248,33 @@ Deliveries only reach the PC while both commands run. Missed ones can be redeliv
 
 ## Step 7: installing the App (2026-11-28, task 8.3)
 
-Not yet: install it once the worker runs. Then: the App's public page → **Install** → choose
-the account → **Only select repositories** → meetai and ai-saas-platform (and the throwaway test
-repo from task 4.9). Never "All repositories".
+The App's public page → **Install** → choose the account → **Only select repositories** → pick
+the repositories. Never "All repositories". Since 2026-11-25 it is installed on the private
+throwaway repository `codewarden-e2e` (task 4.9). meetai and ai-saas-platform follow on 11-28,
+after the credentials are rotated (see STATUS.md).
+
+## Step 8: running reviews on the PC
+
+Every PR event on an installed repository is reviewed while these run. Start Docker Desktop
+first, then from the repo root:
+
+```bash
+docker compose up -d postgres temporal   # once per boot
+npm run db:migrate                       # once, and after pulling new migrations
+npm run dev:receiver                     # terminal 1: webhooks on 127.0.0.1:3000
+npm run dev:webhooks                     # terminal 2: the smee.io relay
+npm run dev:worker                       # terminal 3: checkout, scan, review
+```
+
+All three read `.env`. For the trial it sets `DATABASE_URL` to the docker-compose Postgres, and
+`NODE_ENV=development` with `CODEWARDEN_SANDBOX=local` and the three `CODEWARDEN_*_BIN` paths,
+because the sandbox image doesn't build yet (task 6.1, D54). Switch to `CODEWARDEN_SANDBOX=docker`
+once it does.
+
+What a review looks like (task 4.9, PR #1 on `codewarden-e2e`): a `codewarden` check run that
+fails on a high finding, and one review from `codewarden-review[bot]` with inline comments on the
+lines the PR added. A later push posts comments only for new findings. Without an Anthropic key,
+findings are posted as unreviewed scanner output.
 
 ## If something leaks
 

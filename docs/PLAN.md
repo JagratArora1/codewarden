@@ -150,7 +150,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 - [x] 4.6 Scan and triage activities wired to `core` (local runner until M6). (`apps/worker/src/scan.ts`, `triage.ts`, D52: dependency findings compared with a base scan, results handed over in the workspace, triage skipped without a key; the merge-base diff is left to 4.7.)
 - [x] 4.7 Post-review activity: check run lifecycle, inline comments on changed lines only, idempotency markers, summary from the fast model. (`apps/worker/src/github-activities.ts`, `review-render.ts`, D53: Octokit with App auth, merge base from the compare API, check run keyed by workflow ID, one review per commit with markers counted only from the bot; the model-written summary waits for an API key.)
 - [ ] 4.8 Per-installation rate limit and daily budget from `usage_ledger`; audit log writes everywhere.
-- [ ] 4.9 Local end-to-end with `docker compose up postgres temporal` and webhook forwarding (smee.io or `gh webhook forward`; verify) on a throwaway test repo.
+- [x] 4.9 Local end-to-end with `docker compose up postgres temporal` and webhook forwarding (smee.io or `gh webhook forward`; verify) on a throwaway test repo. (2026-11-25, before 4.8, D54: smee.io relay, private `codewarden-e2e`; PR #1 got a `failure` check run and 8 inline comments in about a minute, a second push repeated none; how to run it: [docs/GITHUB_APP.md](GITHUB_APP.md) step 8.)
 
 **Acceptance**
 

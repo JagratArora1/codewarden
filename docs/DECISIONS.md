@@ -1234,3 +1234,29 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
     key (D38).
 - **Why:** reviews must not duplicate on retries or pushes, must not be silenceable from the PR,
   and must never render untrusted text as links, images, HTML or mentions.
+
+## D54. The trial scans with local scanners until the sandbox image builds
+
+- **Date:** 2026-11-25
+- **Decision:** Until task 6.1's image builds, the trial worker on Jagrat's PC runs with
+  `NODE_ENV=development` and `CODEWARDEN_SANDBOX=local`. The worker config allows local scanner
+  processes only outside production (D29).
+  - The scanners are Semgrep in the repo's venv, gitleaks and OSV-Scanner. Their binaries were
+    checked clean of the 10-22 file infector on 2026-11-25.
+  - The App is installed only on Jagrat's own repositories: `codewarden-e2e`, then meetai and
+    ai-saas-platform.
+  - Scanned code is never executed, built or installed; the scanners only read it.
+  - The checkout's isolation (D51) still applies: no hooks, no symlinks followed, no
+    submodules, size limits.
+  - OSV-Scanner queries the OSV API online in this mode (package names and versions only).
+  - Once the image builds, `.env` switches to `CODEWARDEN_SANDBOX=docker`.
+- **Task 4.9 was run before 4.8,** at Jagrat's request, so the App could be proven end to end
+  early:
+  - PR #1 on the private `codewarden-e2e` got a `failure` check run and one review with 8 inline
+    comments: 4 Semgrep findings and 4 lodash advisories, in about a minute.
+  - A README-only push got a new check run (`failure`, the same 8 findings) and no repeated
+    comments.
+  - Postgres recorded 2 deliveries and 2 `review.requested` audit rows.
+  - `pull_request` payloads passed the signature check through smee.io.
+- **Why:** this keeps the 11-28 trial on schedule without waiting for the sandbox. The risk is
+  limited to Jagrat's own code on Jagrat's own PC.
