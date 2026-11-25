@@ -2,7 +2,7 @@
 
 **Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). M7 deferred, dogfooding shortened, eval dataset full size.
 
-**Current milestone:** M6 (sandbox). M0, M1 and M4 are complete (M4 acceptance demonstrated 11-25, D56); M2 is done except the live run (2.9, waits for an API key, D38). Landed earlier from tracks: M3 3.1 (D40), M6 6.2 (Docker runner, OSV database refresher, D43).
+**Current milestone:** M6 (sandbox). M0, M1 and M4 are complete (M4 acceptance demonstrated 11-25, D56); M2 is done except the live run (2.9, waits for an API key, D38). M6: 6.1 to 6.4 done; 6.5's CI jobs are pushed and await a green run; 6.6 is next (D57). Landed earlier from tracks: M3 3.1 (D40), M6 6.2 (Docker runner, OSV database refresher, D43).
 
 **Live:** the App `codewarden-review` reviews PRs on the private `JagratArora1/codewarden-e2e` while the receiver, relay and worker run on the PC (docs/GITHUB_APP.md step 8). https://codewarden-theta.vercel.app serves only the health check (no App credentials on Vercel, D37).
 
@@ -17,11 +17,11 @@
 
 ## Next task
 
-The M6 leftovers: 6.1, 6.3 and 6.4 are uncommitted in `../codewarden-tracks/m6` (the image's version-check build step fails), then 6.5. Then M3 3.2 to 3.4 (`../codewarden-tracks/m3`), then M5.
+Confirm the new `sandbox` and `services` CI jobs pass, then tick 6.5. Then 6.6 (threat-model review: ARCHITECTURE §8, run codewarden on its own repo). Then M3 3.2 to 3.4 (`../codewarden-tracks/m3`), then M5.
 
 ## Open issues and blockers
 
-- The scanner image doesn't build (6.1), so the trial uses local scanners (D54); switch `.env` to `CODEWARDEN_SANDBOX=docker` once it does. In local mode OSV-Scanner queries the OSV API (package names and versions only).
+- The trial scans in the Docker sandbox (D57): about 5 minutes per review on the PC; refresh the OSV database weekly (`npm run osv-db:refresh -- .codewarden/osv-db npm`). A worker killed during the checkout leaves that attempt's workspace behind (D56).
 - Verify on a fork PR that the compare API's merge base resolves (D53). The model-written review summary waits for an API key (D53).
 - Scan reports are handed between activities through the workspace, so one review's activities must run on one worker (D52); fine for the single-PC trial.
 - `minimatch` is overridden to 11.0.5 for GHSA-g3hv-75wg-m249 (D15). Remove the override when eslint >= 10.15.0 and typescript-eslint >= 8.73.0 pass the 14-day rule.

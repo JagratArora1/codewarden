@@ -13,7 +13,7 @@ const activities = createReviewActivities({
     limits: { maxFiles: 10, maxBytes: 1000, timeoutMs: 10_000 },
     token: () => Promise.reject(new NotImplementedError('test')),
   },
-  scan: { runnerFor: () => ({}) as never, gitTimeoutMs: 10_000 },
+  scan: { scannerFor: () => ({}) as never, gitTimeoutMs: 10_000 },
   triage: { env: {} },
   github: {
     api: () => ({

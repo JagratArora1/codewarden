@@ -1,0 +1,5 @@
+# Build context for docker/scanners.Dockerfile (BuildKit reads <Dockerfile>.dockerignore):
+# only codewarden's rules go into the image. Everything else, including node_modules, .env files
+# and the planted fixture secret, stays out.
+*
+!packages/core/rules/

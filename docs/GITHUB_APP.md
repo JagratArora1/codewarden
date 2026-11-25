@@ -266,10 +266,11 @@ npm run dev:webhooks                     # terminal 2: the smee.io relay
 npm run dev:worker                       # terminal 3: checkout, scan, review
 ```
 
-All three read `.env`. For the trial it sets `DATABASE_URL` to the docker-compose Postgres, and
-`NODE_ENV=development` with `CODEWARDEN_SANDBOX=local` and the three `CODEWARDEN_*_BIN` paths,
-because the sandbox image doesn't build yet (task 6.1, D54). Switch to `CODEWARDEN_SANDBOX=docker`
-once it does.
+All three read `.env`. For the trial it sets `DATABASE_URL` to the docker-compose Postgres and
+scans in the Docker sandbox (D57): `CODEWARDEN_SANDBOX=docker`, `CODEWARDEN_OSV_DB_DIR` for the
+offline database, a 900 s scan timeout and 2 CPUs per scanner. The image and the database are
+built once with `npm run sandbox:build` and `npm run osv-db:refresh -- .codewarden/osv-db npm`;
+rerun the refresh weekly so dependency advisories stay current.
 
 What a review looks like (task 4.9, PR #1 on `codewarden-e2e`): a `codewarden` check run that
 fails on a high finding, and one review from `codewarden-review[bot]` with inline comments on the

@@ -45,6 +45,81 @@ jobs:
           # Tests and the eval regression gate use recorded responses; CI never makes paid calls.
           ANTHROPIC_API_KEY: ''
 
+  # M6: build the scanner image and prove its isolation (no network, read-only source, memory,
+  # CPU, PID and time limits) and that hostile repositories can't reach the host (D57).
+  sandbox:
+    name: Sandbox integration tests (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the scanner image
+        run: npm run sandbox:build
+
+      # The sandbox has no network, so OSV-Scanner reads an offline database mounted read-only.
+      - name: Download the OSV offline database (npm)
+        run: npm run osv-db:refresh -- "$RUNNER_TEMP/osv-db" npm
+
+      - name: Sandbox integration tests
+        run: >-
+          npx vitest run packages/core/src/scanners/sandbox-isolation.test.ts
+          packages/core/src/scanners/sandbox-hostile-repo.test.ts
+          packages/core/src/scanners/sandbox-scan.test.ts
+        env:
+          CODEWARDEN_SANDBOX_IMAGE: codewarden-scanners:local
+          CODEWARDEN_OSV_DB_DIR: ${{ runner.temp }}/osv-db
+          ANTHROPIC_API_KEY: ''
+
+  # The Postgres and Temporal integration tests (skipped in `check`) against the docker-compose
+  # services: migrations, the append-only audit log, budgets, rate limits and the workflow.
+  services:
+    name: Postgres and Temporal integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start Postgres and Temporal
+        run: |
+          docker compose up -d --wait postgres
+          docker compose up -d temporal
+          for attempt in $(seq 1 60); do
+            if docker compose exec -T temporal temporal operator namespace describe default >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Temporal did not become ready" >&2
+          exit 1
+
+      - name: Integration tests
+        run: npx vitest run packages/db apps/worker apps/github-app
+        env:
+          DATABASE_URL: postgres://codewarden:codewarden-local-dev@127.0.0.1:5432/codewarden
+          TEMPORAL_ADDRESS: 127.0.0.1:7233
+          ANTHROPIC_API_KEY: ''
+
   # Secrets can't be read in a job-level `if`, so this job turns "is VERCEL_TOKEN set?" into an
   # output. Without the token (not added yet, or a fork or Dependabot PR) the deploy jobs are
   # skipped and CI stays green.

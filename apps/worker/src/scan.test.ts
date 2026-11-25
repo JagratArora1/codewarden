@@ -141,7 +141,7 @@ async function workspaceFor(
 }
 
 const scanDeps = (failing: readonly ScannerTool[] = []) => ({
-  runnerFor: () => replayRunner(failing),
+  scannerFor: (dir: string) => ({ runner: replayRunner(failing), root: dir }),
   gitTimeoutMs: 30_000,
 });
 
@@ -173,6 +173,24 @@ describe('scanPullRequest', { timeout: 60_000 }, () => {
     await scanPullRequest({ request, workspace, diffBase }, scanDeps());
     const { report } = await readStoredReport(workspace, REPORT_FILE);
     expect(report.findings.some((finding) => finding.category === 'dependency')).toBe(true);
+  });
+
+  it('runs the scanners in the root their runner sees (/src in the sandbox)', async () => {
+    const { request, workspace, diffBase } = await workspaceFor(commits.lockfile);
+    const seen: string[] = [];
+    const replay = replayRunner();
+    const runner = {
+      run: (command: Parameters<typeof replay.run>[0], options: { cwd: string }) => {
+        seen.push(options.cwd);
+        return replay.run(command, options);
+      },
+      version: (tool: Parameters<typeof replay.version>[0]) => replay.version(tool),
+    };
+    await scanPullRequest(
+      { request, workspace, diffBase },
+      { scannerFor: () => ({ runner, root: '/sandbox-root' }), gitTimeoutMs: 30_000 },
+    );
+    expect(new Set(seen)).toEqual(new Set(['/sandbox-root']));
   });
 
   it('reports an incomplete scan and names the scanner that failed', async () => {

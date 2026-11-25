@@ -20,9 +20,16 @@ import { WORKSPACE_LAYOUT, type ScanResult } from './review-contract.js';
 export const REPORT_FILE = 'report.json';
 const SECRETS_FILE = 'secrets.json';
 
+/** A runner for one host directory, and that directory as the runner's scanners see it. */
+export interface ScanTarget {
+  readonly runner: ScannerRunner;
+  /** The host directory for local scanners; `/src` in the Docker sandbox, which mounts it there. */
+  readonly root: string;
+}
+
 export interface ScanDeps {
-  /** A runner for one directory: the Docker runner mounts exactly the directory it scans. */
-  readonly runnerFor: (root: string) => ScannerRunner;
+  /** The Docker runner mounts exactly the directory it scans, so each directory gets its own. */
+  readonly scannerFor: (dir: string) => ScanTarget;
   readonly gitTimeoutMs: number;
   readonly git?: GitRunner;
 }
@@ -74,11 +81,12 @@ export async function scanPullRequest(
       ...(deps.git === undefined ? {} : { git: deps.git }),
     }),
   );
+  const headTarget = deps.scannerFor(head);
+  const baseTarget = deps.scannerFor(base);
   const [atHead, atBase] = await Promise.all([
-    scanDirectory({ root: head, runner: deps.runnerFor(head), diff, suppressions: 'ignore' }),
+    scanDirectory({ ...headTarget, diff, suppressions: 'ignore' }),
     scanDirectory({
-      root: base,
-      runner: deps.runnerFor(base),
+      ...baseTarget,
       tools: ['osv-scanner'],
       suppressions: 'ignore',
     }),

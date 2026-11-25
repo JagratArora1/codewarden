@@ -18,6 +18,7 @@ export {
   ReportMissingError,
   scanPullRequest,
   type ScanDeps,
+  type ScanTarget,
   type StoredReport,
 } from './scan.js';
 export {

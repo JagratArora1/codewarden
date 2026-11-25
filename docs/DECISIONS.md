@@ -1313,3 +1313,44 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
     workflow completed at 08:13:30 with the check run concluded and no duplicate comments.
 - **Open:** a worker killed during the checkout leaves that attempt's workspace behind (the retry
   makes a new one). Sweep workspaces older than a day at worker start if it happens in practice.
+
+## D57. The sandbox image builds; the trial scans in it; CI proves the isolation
+
+- **Date:** 2026-11-25
+- **Decision:** M6 tasks 6.1, 6.3, 6.4 and the CI job of 6.5, finishing the track's
+  uncommitted work.
+  - **6.1:** `docker/scanners.Dockerfile` pins digests and builds gitleaks and OSV-Scanner from
+    source. Its version check failed because `go install` leaves gitleaks' version unset. The
+    build now passes the linker flag gitleaks' own Makefile and goreleaser use
+    (`-X=github.com/zricethezav/gitleaks/v8/version.Version=8.30.1`). Without it, findings
+    would carry a placeholder version.
+    - Inside the image: Semgrep 1.184.0, gitleaks 8.30.1, OSV-Scanner 2.7.0, user `nobody`,
+      1.91 GB.
+    - The build context holds only `packages/core/rules/` (its `.dockerignore`).
+    - `npm run sandbox:build` builds it. `npm run osv-db:refresh -- <dir> [ecosystems]` fetches
+      the offline database that is mounted read-only (npm: 222 MB).
+  - **6.3 and 6.4:** the isolation suite (network, read-only source, memory, CPU, PID and time
+    limits, output cap, no leftover containers) and the hostile-repository suite pass against
+    the image locally. On Windows hosts the hostile repository's wide directory has 1,000 files
+    instead of 5,000, as its deep tree was already smaller there. Docker Desktop's bind mounts
+    cost Semgrep about 53 ms per file (measured), and 5,000 files passed the 10-minute runner
+    timeout. Linux CI keeps the full size.
+  - **6.5:** two new CI jobs.
+    - `sandbox` builds the image, downloads the npm OSV database and runs the three sandbox
+      suites.
+    - `services` starts the docker-compose Postgres and Temporal (waiting for the `default`
+      namespace) and runs the database, worker and receiver integration tests, which `check`
+      skips.
+  - **Scan-root bug, found by the sandboxed end-to-end run:** the scan activity gave the
+    scanners the host path, but the Docker runner mounts the checkout at `/src` and refuses any
+    other working directory. A non-retryable `ScannerConfigError` made the review fail
+    `neutral`. `scannerFor(dir)` now returns the runner together with the root it sees: the
+    host directory for local scanners, `/src` in the sandbox. A test pins this.
+  - **The trial scans in the sandbox:** this supersedes D54's local scanners. In `.env`:
+    `CODEWARDEN_SANDBOX=docker`, `CODEWARDEN_OSV_DB_DIR`, a 900 s scan timeout and 2 CPUs per
+    scanner.
+    - meetai (173 files) and ai-saas-platform (84) are small, with npm lockfiles only.
+    - A sandboxed review of `codewarden-e2e` found the same 8 findings as the local scanners,
+      and no containers were left behind.
+    - It took about 5 minutes on the busy PC, against 1 minute for local scanners.
+- **Still open:** 6.6, the threat-model review.

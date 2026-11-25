@@ -6,7 +6,7 @@ import {
   createLocalRunner,
   createLogger,
   loadCoreConfig,
-  type ScannerRunner,
+  SANDBOX_SCAN_ROOT,
 } from '@codewarden/core';
 import {
   createDatabase,
@@ -19,6 +19,7 @@ import { createReviewActivities } from './activities.js';
 import { loadWorkerConfig } from './config.js';
 import { createGitHub } from './github.js';
 import { mergeBase } from './github-activities.js';
+import type { ScanTarget } from './scan.js';
 import type { AuditRecorder } from './triage.js';
 
 /**
@@ -55,10 +56,13 @@ const audit: AuditRecorder =
       }
     : createPgAuditSink(database.db);
 const scanTimeoutMs = config.sandbox.timeoutSeconds * 1000;
-/** The Docker sandbox in production; local scanner processes in development only (D29). */
-function runnerFor(root: string): ScannerRunner {
+/**
+ * The Docker sandbox in production, which scans `dir` mounted at `/src`; local scanner processes
+ * in development only (D29), which scan `dir` itself.
+ */
+function scannerFor(dir: string): ScanTarget {
   if (config.sandbox.mode === 'local') {
-    return createLocalRunner({
+    const runner = createLocalRunner({
       binaries: {
         semgrep: { command: config.binaries.semgrep },
         gitleaks: { command: config.binaries.gitleaks },
@@ -66,16 +70,18 @@ function runnerFor(root: string): ScannerRunner {
       },
       timeoutMs: scanTimeoutMs,
     });
+    return { runner, root: dir };
   }
-  return createDockerRunner({
+  const runner = createDockerRunner({
     image: config.sandbox.image,
-    sourceDir: root,
+    sourceDir: dir,
     ...(config.sandbox.osvDatabaseDir === undefined
       ? {}
       : { osvDatabaseDir: config.sandbox.osvDatabaseDir }),
     limits: { memory: `${String(config.sandbox.memoryMb)}m`, cpus: config.sandbox.cpus },
     timeoutMs: scanTimeoutMs,
   });
+  return { runner, root: SANDBOX_SCAN_ROOT };
 }
 
 const connection = await NativeConnection.connect({ address: config.temporal.address });
@@ -96,7 +102,7 @@ try {
         token: (installationId) => github.installationToken(installationId),
         mergeBase: (request) => mergeBase(github, request),
       },
-      scan: { runnerFor, gitTimeoutMs: config.checkout.timeoutSeconds * 1000 },
+      scan: { scannerFor, gitTimeoutMs: config.checkout.timeoutSeconds * 1000 },
       triage: { env: process.env, logger: log, audit, ...(usage === undefined ? {} : { usage }) },
       github,
       audit,
