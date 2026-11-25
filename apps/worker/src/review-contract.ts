@@ -13,8 +13,11 @@ export interface CheckRun {
   readonly checkRunId: number;
 }
 
+/** Directory names inside a workspace: the git directory, the head and the base checkouts. */
+export const WORKSPACE_LAYOUT = { gitDir: 'git', head: 'head', base: 'base' } as const;
+
 export interface Workspace {
-  /** Directory holding the PR's head commit (and what the scan needs of the base). */
+  /** Directory holding `head/` and `base/` checkouts (see `WORKSPACE_LAYOUT`). */
   readonly workspace: string;
 }
 
@@ -78,4 +81,9 @@ export interface ReviewOutcome {
  * Error names Temporal must not retry: a retry can't fix them. Activities throw `Error`
  * subclasses with these names (CLAUDE.md: mark non-retryable errors explicitly).
  */
-export const NON_RETRYABLE_ERRORS = ['NotImplementedError', 'ConfigError'] as const;
+export const NON_RETRYABLE_ERRORS = [
+  'NotImplementedError',
+  'ConfigError',
+  'CheckoutTooLargeError',
+  'WorkspaceOutsideRootError',
+] as const;

@@ -1114,3 +1114,41 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
   through the real starter.
 - **Why:** one review per commit is guaranteed by Temporal itself, a failed review can be
   retried, and a check run never stays in progress.
+
+## D51. Checkout: token in the environment, isolated git, limits before writing
+
+- **Date:** 2026-11-25
+- **Decision:** `checkoutPullRequest` (task 4.5) fetches the PR's head and base commits into a
+  fresh workspace under `CODEWARDEN_WORKSPACE_DIR`. The layout is `git/` (a separate git
+  directory), `head/` and `base/` (a worktree). Base is fetched so that task 4.6 can report only
+  the dependency findings a PR adds (D30).
+  - **Token:** the installation token goes in an `http.https://github.com/.extraHeader` set
+    through `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_0`/`GIT_CONFIG_VALUE_0`. It is never in argv, the
+    remote URL or `.git/config`, and git sends it to github.com only.
+  - **Isolation from the host's git:**
+    - `GIT_CONFIG_NOSYSTEM=1` and an empty `GIT_CONFIG_GLOBAL`, so no credential helper, LFS
+      filter or hook configured on the host runs; `GIT_LFS_SKIP_SMUDGE=1` as well.
+    - `init --template=<empty>` installs no sample hooks, and `core.hooksPath` points at an
+      empty directory.
+    - `protocol.allow=never` except the remote's own scheme.
+    - `core.symlinks=false`, so a symlink becomes a plain file holding its target and a scanner
+      can't follow it out of the workspace.
+    - Depth-1 fetch of exactly the two commits, with no tags and no submodules (gitlinks stay
+      empty).
+  - **Limits:** `ls-tree -r -l` of both commits is checked against
+    `CODEWARDEN_CHECKOUT_MAX_FILES` (default 50,000) and `CODEWARDEN_CHECKOUT_MAX_MB` (default 500) before anything is checked out. Every git command has a timeout
+    (`CODEWARDEN_CHECKOUT_TIMEOUT_SECONDS`, default 300) and an output cap.
+    `CheckoutTooLargeError` is non-retryable. `GitCommandError` (network, missing commit) is
+    retryable and its message holds only the subcommand and exit code.
+  - **Suppression files:** `.semgrepignore` and `.gitleaksignore` are deleted at any depth in
+    both checkouts (D26, D27).
+  - **Cleanup:** a failed checkout deletes its workspace. The `cleanup` activity refuses any path
+    that isn't strictly inside the workspace root (`WorkspaceOutsideRootError`, non-retryable).
+  - **Token source:** installation access tokens come with Octokit in task 4.7. Until then the
+    worker's token source fails fast with `NotImplementedError`.
+- **Tests:** real git against a `file://` bare repository, with no network. They cover head and
+  base content, removal of the suppression files, the symlink written as a file, the empty
+  submodule, no hooks, the token absent from argv, both limits and a missing commit (nothing
+  left behind), and the cleanup path guard.
+- **Why:** checking out hostile repositories must not run their code, leak the token or reach
+  host files, and size limits have to apply before the disk fills.

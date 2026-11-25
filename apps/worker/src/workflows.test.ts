@@ -1,4 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WorkflowFailedError } from '@temporalio/client';
 import { TestWorkflowEnvironment } from '@temporalio/testing';
@@ -47,7 +49,13 @@ function request(pullNumber: number): ReviewRequest {
 
 /** Fake activities that record their calls per PR number. */
 function recordingActivities(calls: Map<number, string[]>): ReviewActivities {
-  const stubs = createReviewActivities();
+  const stubs = createReviewActivities({
+    checkout: {
+      workspaceRoot: join(tmpdir(), 'codewarden-workflow-tests'),
+      limits: { maxFiles: 10, maxBytes: 1000, timeoutMs: 10_000 },
+      token: () => Promise.reject(new Error('not used')),
+    },
+  });
   const note = (input: { pullNumber: number }, call: string): void => {
     calls.set(input.pullNumber, [...(calls.get(input.pullNumber) ?? []), call]);
   };

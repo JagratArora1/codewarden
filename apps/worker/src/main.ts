@@ -2,7 +2,7 @@ import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NativeConnection, Worker } from '@temporalio/worker';
 import { createLogger } from '@codewarden/core';
-import { createReviewActivities } from './activities.js';
+import { createReviewActivities, NotImplementedError } from './activities.js';
 import { loadWorkerConfig } from './config.js';
 
 /**
@@ -23,7 +23,18 @@ try {
     namespace: config.temporal.namespace,
     taskQueue: config.temporal.taskQueue,
     workflowsPath,
-    activities: createReviewActivities(),
+    activities: createReviewActivities({
+      checkout: {
+        workspaceRoot: config.checkout.workspaceRoot,
+        limits: {
+          maxFiles: config.checkout.maxFiles,
+          maxBytes: config.checkout.maxBytes,
+          timeoutMs: config.checkout.timeoutSeconds * 1000,
+        },
+        // Installation access tokens come from the App's credentials with Octokit (task 4.7).
+        token: () => Promise.reject(new NotImplementedError('4.7')),
+      },
+    }),
   });
   log.info(
     { taskQueue: config.temporal.taskQueue, sandbox: config.sandbox.mode },

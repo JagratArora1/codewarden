@@ -13,6 +13,19 @@ describe('loadWorkerConfig', () => {
       cpus: 1,
     });
     expect(config.temporal.taskQueue).toBe('codewarden-review');
+    expect(config.checkout).toMatchObject({
+      maxFiles: 50_000,
+      maxBytes: 500 * 1024 * 1024,
+      timeoutSeconds: 300,
+    });
+    expect(config.checkout.workspaceRoot).toMatch(/codewarden-reviews$/u);
+  });
+
+  it('bounds the checkout limits', () => {
+    expect(() => loadWorkerConfig({ CODEWARDEN_CHECKOUT_MAX_FILES: '0' })).toThrow(ConfigError);
+    expect(() => loadWorkerConfig({ CODEWARDEN_CHECKOUT_MAX_MB: '-1' })).toThrow(ConfigError);
+    const custom = loadWorkerConfig({ CODEWARDEN_WORKSPACE_DIR: '/srv/reviews' });
+    expect(custom.checkout.workspaceRoot).toBe('/srv/reviews');
   });
 
   it('allows the local-exec fallback for development without Docker', () => {
