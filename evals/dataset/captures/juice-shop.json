@@ -6,8 +6,8 @@
     "source": "juice-shop",
     "commit": "266448aba68cd8ba5915f526a128da4fa7bc3f9f"
   },
-  "capturedAt": "2026-11-25",
-  "rulesDigest": "38e52bcdd945cff4f9e230c577dd1e45b00a43f86bd40fcaa6bb580f4b5961a7",
+  "capturedAt": "2026-11-26",
+  "rulesDigest": "53f7d39df08e02a604b07ec7397ad42d7239c99abf2946d341e80053a24182ff",
   "scanners": [
     {
       "tool": "semgrep",
@@ -24,6 +24,118 @@
   ],
   "findings": [
     {
+      "id": "5d6592795389c2e68ba59d714534c60a",
+      "ruleId": "codewarden.javascript.hardcoded-jwt-secret",
+      "title": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable)",
+      "message": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable). Anyone with the code can forge tokens or session cookies. Load the secret from the environment or a secret manager and refuse to start without it.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/codefixes/accessLogDisclosureChallenge_1_correct.ts",
+        "startLine": 24,
+        "endLine": 24,
+        "startColumn": 11,
+        "endColumn": 32
+      },
+      "cwe": [
+        "CWE-798"
+      ],
+      "owasp": [
+        "A07:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 0,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "4e0d16e5429b9cffe0e129ab79abf049",
+      "ruleId": "codewarden.javascript.hardcoded-jwt-secret",
+      "title": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable)",
+      "message": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable). Anyone with the code can forge tokens or session cookies. Load the secret from the environment or a secret manager and refuse to start without it.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/codefixes/accessLogDisclosureChallenge_2.ts",
+        "startLine": 28,
+        "endLine": 28,
+        "startColumn": 11,
+        "endColumn": 32
+      },
+      "cwe": [
+        "CWE-798"
+      ],
+      "owasp": [
+        "A07:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 1,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "205b531c03563fb95f1fb584866c5a53",
+      "ruleId": "codewarden.javascript.hardcoded-jwt-secret",
+      "title": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable)",
+      "message": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable). Anyone with the code can forge tokens or session cookies. Load the secret from the environment or a secret manager and refuse to start without it.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/codefixes/accessLogDisclosureChallenge_3.ts",
+        "startLine": 27,
+        "endLine": 27,
+        "startColumn": 11,
+        "endColumn": 32
+      },
+      "cwe": [
+        "CWE-798"
+      ],
+      "owasp": [
+        "A07:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 2,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "8f2c96f4d4a7cb3203cb7e19465e5bc9",
+      "ruleId": "codewarden.javascript.hardcoded-jwt-secret",
+      "title": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable)",
+      "message": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable). Anyone with the code can forge tokens or session cookies. Load the secret from the environment or a secret manager and refuse to start without it.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/codefixes/accessLogDisclosureChallenge_4.ts",
+        "startLine": 27,
+        "endLine": 27,
+        "startColumn": 11,
+        "endColumn": 32
+      },
+      "cwe": [
+        "CWE-798"
+      ],
+      "owasp": [
+        "A07:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 3,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
       "id": "5d768683087267a1dd6c175ee1f9b133",
       "ruleId": "codewarden.javascript.sql-injection",
       "title": "Request input reaches the text of a SQL query",
@@ -36,12 +148,16 @@
         "startColumn": 28,
         "endColumn": 162
       },
-      "cwe": ["CWE-89"],
-      "owasp": ["A03:2021"],
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 0,
+        "resultIndex": 4,
         "scannerVersion": "1.184.0"
       },
       "category": "sast",
@@ -60,12 +176,128 @@
         "startColumn": 28,
         "endColumn": 159
       },
-      "cwe": ["CWE-89"],
-      "owasp": ["A03:2021"],
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 2,
+        "resultIndex": 6,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "612d3db862e01b3f3722773d55215d66",
+      "ruleId": "codewarden.javascript.hardcoded-jwt-secret",
+      "title": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable)",
+      "message": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable). Anyone with the code can forge tokens or session cookies. Load the secret from the environment or a secret manager and refuse to start without it.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/codefixes/directoryListingChallenge_1_correct.ts",
+        "startLine": 23,
+        "endLine": 23,
+        "startColumn": 11,
+        "endColumn": 32
+      },
+      "cwe": [
+        "CWE-798"
+      ],
+      "owasp": [
+        "A07:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 7,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "a9875bc0a43028457f59e7efd9ed27a4",
+      "ruleId": "codewarden.javascript.hardcoded-jwt-secret",
+      "title": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable)",
+      "message": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable). Anyone with the code can forge tokens or session cookies. Load the secret from the environment or a secret manager and refuse to start without it.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/codefixes/directoryListingChallenge_2.ts",
+        "startLine": 27,
+        "endLine": 27,
+        "startColumn": 11,
+        "endColumn": 32
+      },
+      "cwe": [
+        "CWE-798"
+      ],
+      "owasp": [
+        "A07:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 8,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "9e848c6e3a0d7b089a04c7c01fce7f13",
+      "ruleId": "codewarden.javascript.hardcoded-jwt-secret",
+      "title": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable)",
+      "message": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable). Anyone with the code can forge tokens or session cookies. Load the secret from the environment or a secret manager and refuse to start without it.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/codefixes/directoryListingChallenge_3.ts",
+        "startLine": 26,
+        "endLine": 26,
+        "startColumn": 11,
+        "endColumn": 32
+      },
+      "cwe": [
+        "CWE-798"
+      ],
+      "owasp": [
+        "A07:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 9,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "681cca5cd2cb564c2994a6b9f298156b",
+      "ruleId": "codewarden.javascript.hardcoded-jwt-secret",
+      "title": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable)",
+      "message": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable). Anyone with the code can forge tokens or session cookies. Load the secret from the environment or a secret manager and refuse to start without it.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "data/static/codefixes/directoryListingChallenge_4.ts",
+        "startLine": 28,
+        "endLine": 28,
+        "startColumn": 11,
+        "endColumn": 32
+      },
+      "cwe": [
+        "CWE-798"
+      ],
+      "owasp": [
+        "A07:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 10,
         "scannerVersion": "1.184.0"
       },
       "category": "sast",
@@ -84,12 +316,16 @@
         "startColumn": 28,
         "endColumn": 159
       },
-      "cwe": ["CWE-89"],
-      "owasp": ["A03:2021"],
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 4,
+        "resultIndex": 12,
         "scannerVersion": "1.184.0"
       },
       "category": "sast",
@@ -108,12 +344,16 @@
         "startColumn": 28,
         "endColumn": 159
       },
-      "cwe": ["CWE-89"],
-      "owasp": ["A03:2021"],
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 6,
+        "resultIndex": 14,
         "scannerVersion": "1.184.0"
       },
       "category": "sast",
@@ -130,7 +370,9 @@
         "startLine": 88,
         "endLine": 88
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -156,7 +398,9 @@
         "startLine": 151,
         "endLine": 151
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -182,7 +426,9 @@
         "startLine": 296,
         "endLine": 296
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -208,7 +454,9 @@
         "startLine": 46,
         "endLine": 46
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -234,7 +482,9 @@
         "startLine": 34,
         "endLine": 34
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -260,12 +510,14 @@
         "startLine": 72,
         "endLine": 72
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 8,
+        "resultIndex": 11,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -286,12 +538,14 @@
         "startLine": 78,
         "endLine": 78
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 9,
+        "resultIndex": 12,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -312,12 +566,14 @@
         "startLine": 9,
         "endLine": 10
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 10,
+        "resultIndex": 5,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -338,12 +594,14 @@
         "startLine": 11,
         "endLine": 12
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 11,
+        "resultIndex": 6,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -364,12 +622,14 @@
         "startLine": 20,
         "endLine": 21
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 12,
+        "resultIndex": 7,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -390,12 +650,14 @@
         "startLine": 91,
         "endLine": 91
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 6,
+        "resultIndex": 9,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -416,12 +678,14 @@
         "startLine": 91,
         "endLine": 91
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 5,
+        "resultIndex": 8,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -442,12 +706,14 @@
         "startLine": 98,
         "endLine": 98
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 7,
+        "resultIndex": 10,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -468,7 +734,9 @@
         "startLine": 171,
         "endLine": 171
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -494,7 +762,9 @@
         "startLine": 21,
         "endLine": 21
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -510,6 +780,90 @@
       }
     },
     {
+      "id": "7288e7e257dc3e78aa2a72b96e249bd7",
+      "ruleId": "codewarden.javascript.hardcoded-jwt-secret",
+      "title": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable)",
+      "message": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable). Anyone with the code can forge tokens or session cookies. Load the secret from the environment or a secret manager and refuse to start without it.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "lib/insecurity.ts",
+        "startLine": 54,
+        "endLine": 54,
+        "startColumn": 41,
+        "endColumn": 108
+      },
+      "cwe": [
+        "CWE-798"
+      ],
+      "owasp": [
+        "A07:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 15,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "e22391f0e0a3a74053ce314806084847",
+      "ruleId": "codewarden.javascript.nosql-operator-injection",
+      "title": "A value from the request body or query string is used as-is in a MongoDB filter",
+      "message": "A value from the request body or query string is used as-is in a MongoDB filter. Parsed bodies and query strings can hold objects such as {\"$ne\": null}, which turn the filter into a match-anything query (NoSQL injection, for example a login bypass). Convert the value with String() or check its type first.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/likeProductReviews.ts",
+        "startLine": 25,
+        "endLine": 25,
+        "startColumn": 57,
+        "endColumn": 68
+      },
+      "cwe": [
+        "CWE-943"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 18,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "aff7edb52bbc75a671b194de49dcb636",
+      "ruleId": "codewarden.javascript.nosql-operator-injection",
+      "title": "A value from the request body or query string is used as-is in a MongoDB filter",
+      "message": "A value from the request body or query string is used as-is in a MongoDB filter. Parsed bodies and query strings can hold objects such as {\"$ne\": null}, which turn the filter into a match-anything query (NoSQL injection, for example a login bypass). Convert the value with String() or check its type first.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/likeProductReviews.ts",
+        "startLine": 43,
+        "endLine": 43,
+        "startColumn": 74,
+        "endColumn": 85
+      },
+      "cwe": [
+        "CWE-943"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 19,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
       "id": "cc9bf2d547ef8ccd0c9310837bb97121",
       "ruleId": "codewarden.javascript.sql-injection",
       "title": "Request input reaches the text of a SQL query",
@@ -522,12 +876,16 @@
         "startColumn": 28,
         "endColumn": 169
       },
-      "cwe": ["CWE-89"],
-      "owasp": ["A03:2021"],
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 8,
+        "resultIndex": 21,
         "scannerVersion": "1.184.0"
       },
       "category": "sast",
@@ -544,7 +902,9 @@
         "startLine": 64,
         "endLine": 64
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -560,6 +920,90 @@
       }
     },
     {
+      "id": "6b1b496b6b1d7cc4f80df4c21c6bfb78",
+      "ruleId": "codewarden.javascript.path-traversal",
+      "title": "Request input reaches a file path",
+      "message": "Request input reaches a file path. An attacker can use \"../\" or an absolute path to read or write files outside the intended directory (path traversal). Use path.basename, or resolve the path and check that it stays inside the base directory; for res.sendFile, pass the root option.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/profileImageFileUpload.ts",
+        "startLine": 42,
+        "endLine": 42,
+        "startColumn": 26,
+        "endColumn": 34
+      },
+      "cwe": [
+        "CWE-22"
+      ],
+      "owasp": [
+        "A01:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 23,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "f0056bc23b30f5967b09d36738bb3f75",
+      "ruleId": "codewarden.javascript.ssrf",
+      "title": "Request input decides the URL of an outgoing HTTP request",
+      "message": "Request input decides the URL of an outgoing HTTP request. An attacker can make the server call internal services or cloud metadata endpoints (server-side request forgery). Build the URL from a fixed base and an allow-list, and encode any user part with encodeURIComponent.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/profileImageUrlUpload.ts",
+        "startLine": 24,
+        "endLine": 24,
+        "startColumn": 40,
+        "endColumn": 43
+      },
+      "cwe": [
+        "CWE-918"
+      ],
+      "owasp": [
+        "A10:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 24,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "2c8f6d3bbfc5a87138c7fb3b9c2e0d36",
+      "ruleId": "codewarden.javascript.path-traversal",
+      "title": "Request input reaches a file path",
+      "message": "Request input reaches a file path. An attacker can use \"../\" or an absolute path to read or write files outside the intended directory (path traversal). Use path.basename, or resolve the path and check that it stays inside the base directory; for res.sendFile, pass the root option.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/profileImageUrlUpload.ts",
+        "startLine": 29,
+        "endLine": 29,
+        "startColumn": 51,
+        "endColumn": 133
+      },
+      "cwe": [
+        "CWE-22"
+      ],
+      "owasp": [
+        "A01:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 25,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
       "id": "7256345ad590901d076cd74b1a50257d",
       "ruleId": "codewarden.javascript.sql-injection",
       "title": "Request input reaches the text of a SQL query",
@@ -572,12 +1016,212 @@
         "startColumn": 28,
         "endColumn": 159
       },
-      "cwe": ["CWE-89"],
-      "owasp": ["A03:2021"],
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 10,
+        "resultIndex": 27,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "314d2ea590ba7921e507e828190352f3",
+      "ruleId": "codewarden.javascript.nosql-where-injection",
+      "title": "Request input reaches a MongoDB $where clause, which the database runs as JavaScript",
+      "message": "Request input reaches a MongoDB $where clause, which the database runs as JavaScript. An attacker can change the query or overload the database. Replace $where with query operators.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/showProductReviews.ts",
+        "startLine": 36,
+        "endLine": 36,
+        "startColumn": 41,
+        "endColumn": 64
+      },
+      "cwe": [
+        "CWE-943"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 28,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "d994841f48acc86b7f8e23474636042e",
+      "ruleId": "codewarden.javascript.nosql-where-injection",
+      "title": "Request input reaches a MongoDB $where clause, which the database runs as JavaScript",
+      "message": "Request input reaches a MongoDB $where clause, which the database runs as JavaScript. An attacker can change the query or overload the database. Replace $where with query operators.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/trackOrder.ts",
+        "startLine": 18,
+        "endLine": 18,
+        "startColumn": 40,
+        "endColumn": 65
+      },
+      "cwe": [
+        "CWE-943"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 29,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "efd4dcae9ba5139aa907092b60ba5cf2",
+      "ruleId": "codewarden.javascript.code-injection",
+      "title": "Request input is evaluated as JavaScript (eval, Function, the vm module, or a string passed to setTimeout or setInterval)",
+      "message": "Request input is evaluated as JavaScript (eval, Function, the vm module, or a string passed to setTimeout or setInterval). An attacker can run code on the server. Parse the data (for example with JSON.parse) instead of evaluating it; the vm module is not a sandbox.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/userProfile.ts",
+        "startLine": 65,
+        "endLine": 65,
+        "startColumn": 27,
+        "endColumn": 31
+      },
+      "cwe": [
+        "CWE-95"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 31,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "a23bde006819d4bf6d807987d1700162",
+      "ruleId": "codewarden.javascript.reflected-xss",
+      "title": "Request input is written into an HTML response without escaping",
+      "message": "Request input is written into an HTML response without escaping. Express sends strings as text/html, so an attacker's script runs in the victim's browser (reflected XSS). Escape the value, render it with an auto-escaping template, or send JSON with res.json().",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/userProfile.ts",
+        "startLine": 101,
+        "endLine": 101,
+        "startColumn": 16,
+        "endColumn": 24
+      },
+      "cwe": [
+        "CWE-79"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 32,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "25f37fbc45be25c1b80bf30e2b7ca2e6",
+      "ruleId": "codewarden.javascript.path-traversal",
+      "title": "Request input reaches a file path",
+      "message": "Request input reaches a file path. An attacker can use \"../\" or an absolute path to read or write files outside the intended directory (path traversal). Use path.basename, or resolve the path and check that it stays inside the base directory; for res.sendFile, pass the root option.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/vulnCodeFixes.ts",
+        "startLine": 83,
+        "endLine": 83,
+        "startColumn": 62,
+        "endColumn": 108
+      },
+      "cwe": [
+        "CWE-22"
+      ],
+      "owasp": [
+        "A01:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 34,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "7cecf8d4e71c8bb8d73dbdfb25f4c1b5",
+      "ruleId": "codewarden.javascript.path-traversal",
+      "title": "Request input reaches a file path",
+      "message": "Request input reaches a file path. An attacker can use \"../\" or an absolute path to read or write files outside the intended directory (path traversal). Use path.basename, or resolve the path and check that it stays inside the base directory; for res.sendFile, pass the root option.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "routes/vulnCodeSnippet.ts",
+        "startLine": 90,
+        "endLine": 90,
+        "startColumn": 62,
+        "endColumn": 108
+      },
+      "cwe": [
+        "CWE-22"
+      ],
+      "owasp": [
+        "A01:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 35,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "7982703b3ef02af7f41fc9cf4fa5ef5c",
+      "ruleId": "codewarden.javascript.hardcoded-jwt-secret",
+      "title": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable)",
+      "message": "A JWT or session secret is a string in the source code (or the fallback for a missing environment variable). Anyone with the code can forge tokens or session cookies. Load the secret from the environment or a secret manager and refuse to start without it.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "server.ts",
+        "startLine": 321,
+        "endLine": 321,
+        "startColumn": 11,
+        "endColumn": 32
+      },
+      "cwe": [
+        "CWE-798"
+      ],
+      "owasp": [
+        "A07:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 36,
         "scannerVersion": "1.184.0"
       },
       "category": "sast",
@@ -594,12 +1238,14 @@
         "startLine": 171,
         "endLine": 171
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 32,
+        "resultIndex": 29,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -620,12 +1266,14 @@
         "startLine": 42,
         "endLine": 42
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 16,
+        "resultIndex": 35,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -646,12 +1294,14 @@
         "startLine": 66,
         "endLine": 66
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 17,
+        "resultIndex": 36,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -672,12 +1322,14 @@
         "startLine": 85,
         "endLine": 85
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 18,
+        "resultIndex": 37,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -698,12 +1350,14 @@
         "startLine": 104,
         "endLine": 104
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 19,
+        "resultIndex": 38,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -724,12 +1378,14 @@
         "startLine": 123,
         "endLine": 123
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 20,
+        "resultIndex": 39,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -750,12 +1406,14 @@
         "startLine": 142,
         "endLine": 142
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 21,
+        "resultIndex": 40,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -776,12 +1434,14 @@
         "startLine": 182,
         "endLine": 182
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 22,
+        "resultIndex": 41,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -802,12 +1462,14 @@
         "startLine": 214,
         "endLine": 214
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 23,
+        "resultIndex": 42,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -828,12 +1490,14 @@
         "startLine": 240,
         "endLine": 240
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 24,
+        "resultIndex": 43,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -854,12 +1518,14 @@
         "startLine": 257,
         "endLine": 257
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 25,
+        "resultIndex": 44,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -880,12 +1546,14 @@
         "startLine": 266,
         "endLine": 266
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 26,
+        "resultIndex": 45,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -906,12 +1574,14 @@
         "startLine": 292,
         "endLine": 292
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 27,
+        "resultIndex": 46,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -932,12 +1602,14 @@
         "startLine": 317,
         "endLine": 317
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 28,
+        "resultIndex": 47,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -958,12 +1630,14 @@
         "startLine": 352,
         "endLine": 352
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 29,
+        "resultIndex": 48,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -984,12 +1658,14 @@
         "startLine": 379,
         "endLine": 379
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 30,
+        "resultIndex": 49,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1010,12 +1686,14 @@
         "startLine": 412,
         "endLine": 412
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 31,
+        "resultIndex": 50,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1036,12 +1714,14 @@
         "startLine": 115,
         "endLine": 115
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 34,
+        "resultIndex": 59,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1062,12 +1742,14 @@
         "startLine": 241,
         "endLine": 241
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 35,
+        "resultIndex": 60,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1088,12 +1770,14 @@
         "startLine": 277,
         "endLine": 277
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 33,
+        "resultIndex": 64,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1114,12 +1798,14 @@
         "startLine": 46,
         "endLine": 46
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 38,
+        "resultIndex": 32,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1140,12 +1826,14 @@
         "startLine": 57,
         "endLine": 57
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 39,
+        "resultIndex": 33,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1166,12 +1854,14 @@
         "startLine": 68,
         "endLine": 68
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 40,
+        "resultIndex": 34,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1192,12 +1882,14 @@
         "startLine": 53,
         "endLine": 53
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 42,
+        "resultIndex": 65,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1218,12 +1910,14 @@
         "startLine": 73,
         "endLine": 73
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 43,
+        "resultIndex": 66,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1244,12 +1938,14 @@
         "startLine": 90,
         "endLine": 90
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 44,
+        "resultIndex": 67,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1270,12 +1966,14 @@
         "startLine": 110,
         "endLine": 110
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 45,
+        "resultIndex": 68,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1296,12 +1994,14 @@
         "startLine": 36,
         "endLine": 36
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 49,
+        "resultIndex": 16,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1322,12 +2022,14 @@
         "startLine": 55,
         "endLine": 55
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 50,
+        "resultIndex": 17,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1348,12 +2050,14 @@
         "startLine": 68,
         "endLine": 68
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 51,
+        "resultIndex": 18,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1374,12 +2078,14 @@
         "startLine": 82,
         "endLine": 82
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 52,
+        "resultIndex": 19,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1400,12 +2106,14 @@
         "startLine": 94,
         "endLine": 94
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 53,
+        "resultIndex": 20,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1426,12 +2134,14 @@
         "startLine": 106,
         "endLine": 106
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 54,
+        "resultIndex": 21,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1452,12 +2162,14 @@
         "startLine": 117,
         "endLine": 117
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 36,
+        "resultIndex": 23,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1478,12 +2190,14 @@
         "startLine": 143,
         "endLine": 143
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 37,
+        "resultIndex": 24,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1504,12 +2218,14 @@
         "startLine": 56,
         "endLine": 56
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 41,
+        "resultIndex": 22,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1530,12 +2246,14 @@
         "startLine": 147,
         "endLine": 147
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 46,
+        "resultIndex": 25,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1556,12 +2274,14 @@
         "startLine": 245,
         "endLine": 245
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 47,
+        "resultIndex": 26,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1582,12 +2302,14 @@
         "startLine": 267,
         "endLine": 267
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 48,
+        "resultIndex": 27,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1608,12 +2330,14 @@
         "startLine": 21,
         "endLine": 21
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 55,
+        "resultIndex": 28,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1634,12 +2358,14 @@
         "startLine": 170,
         "endLine": 170
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 56,
+        "resultIndex": 30,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1660,12 +2386,14 @@
         "startLine": 184,
         "endLine": 184
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 57,
+        "resultIndex": 31,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1686,12 +2414,14 @@
         "startLine": 240,
         "endLine": 240
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 59,
+        "resultIndex": 53,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1712,12 +2442,14 @@
         "startLine": 280,
         "endLine": 280
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 63,
+        "resultIndex": 57,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1738,12 +2470,14 @@
         "startLine": 280,
         "endLine": 280
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 58,
+        "resultIndex": 52,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1764,12 +2498,14 @@
         "startLine": 289,
         "endLine": 289
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 60,
+        "resultIndex": 54,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1790,12 +2526,14 @@
         "startLine": 304,
         "endLine": 304
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 61,
+        "resultIndex": 55,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1816,12 +2554,14 @@
         "startLine": 318,
         "endLine": 318
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 62,
+        "resultIndex": 56,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1842,12 +2582,14 @@
         "startLine": 7,
         "endLine": 7
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 64,
+        "resultIndex": 61,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1868,12 +2610,14 @@
         "startLine": 22,
         "endLine": 22
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 65,
+        "resultIndex": 62,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1894,12 +2638,14 @@
         "startLine": 38,
         "endLine": 38
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 66,
+        "resultIndex": 63,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1920,12 +2666,14 @@
         "startLine": 126,
         "endLine": 126
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 67,
+        "resultIndex": 58,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1946,12 +2694,14 @@
         "startLine": 7,
         "endLine": 7
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 68,
+        "resultIndex": 51,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -1972,7 +2722,9 @@
         "startLine": 40,
         "endLine": 40
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1998,7 +2750,9 @@
         "startLine": 43,
         "endLine": 43
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2024,7 +2778,9 @@
         "startLine": 283,
         "endLine": 283
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2050,7 +2806,9 @@
         "startLine": 291,
         "endLine": 291
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2076,7 +2834,9 @@
         "startLine": 308,
         "endLine": 308
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2102,7 +2862,9 @@
         "startLine": 316,
         "endLine": 316
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2118,6 +2880,64 @@
       }
     },
     {
+      "id": "fa7fd47b406266f9cc7dea6f2a8f0fcb",
+      "ruleId": "codewarden.javascript.insecure-cookie",
+      "title": "A session or authentication cookie is set without httpOnly (or with httpOnly: false)",
+      "message": "A session or authentication cookie is set without httpOnly (or with httpOnly: false). Script on the page, including injected script, can read it and steal the session. Set httpOnly: true, secure: true and sameSite on cookies that authenticate users.",
+      "scannerSeverity": "medium",
+      "location": {
+        "path": "lib/insecurity.ts",
+        "startLine": 192,
+        "endLine": 192,
+        "startColumn": 9,
+        "endColumn": 35
+      },
+      "cwe": [
+        "CWE-614",
+        "CWE-1004"
+      ],
+      "owasp": [
+        "A05:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 17,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "c7aa3e8a59e40512044699f6fbac478f",
+      "ruleId": "codewarden.javascript.insecure-cookie",
+      "title": "A session or authentication cookie is set without httpOnly (or with httpOnly: false)",
+      "message": "A session or authentication cookie is set without httpOnly (or with httpOnly: false). Script on the page, including injected script, can read it and steal the session. Set httpOnly: true, secure: true and sameSite on cookies that authenticate users.",
+      "scannerSeverity": "medium",
+      "location": {
+        "path": "routes/updateUserProfile.ts",
+        "startLine": 42,
+        "endLine": 42,
+        "startColumn": 7,
+        "endColumn": 40
+      },
+      "cwe": [
+        "CWE-614",
+        "CWE-1004"
+      ],
+      "owasp": [
+        "A05:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 30,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
       "id": "af319625aa033e0b20050f512a4b4779",
       "ruleId": "codewarden.javascript.sql-string-concatenation",
       "title": "SQL text is built by string concatenation",
@@ -2130,12 +2950,16 @@
         "startColumn": 5,
         "endColumn": 161
       },
-      "cwe": ["CWE-89"],
-      "owasp": ["A03:2021"],
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 1,
+        "resultIndex": 5,
         "scannerVersion": "1.184.0"
       },
       "category": "sast",
@@ -2154,12 +2978,16 @@
         "startColumn": 5,
         "endColumn": 161
       },
-      "cwe": ["CWE-89"],
-      "owasp": ["A03:2021"],
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 3,
+        "resultIndex": 11,
         "scannerVersion": "1.184.0"
       },
       "category": "sast",
@@ -2178,12 +3006,44 @@
         "startColumn": 5,
         "endColumn": 161
       },
-      "cwe": ["CWE-89"],
-      "owasp": ["A03:2021"],
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 5,
+        "resultIndex": 13,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "387de47ccb6d5c48c7ed6acb925184f6",
+      "ruleId": "codewarden.javascript.jwt-verify-without-algorithms",
+      "title": "jwt.verify() is called without an algorithms list, so the token's own header picks the algorithm",
+      "message": "jwt.verify() is called without an algorithms list, so the token's own header picks the algorithm. With jsonwebtoken before 9.0.0 that allows algorithm confusion (an RSA public key accepted as an HMAC secret). Pass algorithms, for example ['RS256'].",
+      "scannerSeverity": "low",
+      "location": {
+        "path": "lib/insecurity.ts",
+        "startLine": 189,
+        "endLine": 194,
+        "startColumn": 5,
+        "endColumn": 7
+      },
+      "cwe": [
+        "CWE-347"
+      ],
+      "owasp": [
+        "A02:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 16,
         "scannerVersion": "1.184.0"
       },
       "category": "sast",
@@ -2202,12 +3062,44 @@
         "startColumn": 5,
         "endColumn": 206
       },
-      "cwe": ["CWE-89"],
-      "owasp": ["A03:2021"],
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 7,
+        "resultIndex": 20,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "b893962ef4bc5b1013762052879233c2",
+      "ruleId": "codewarden.javascript.jwt-verify-without-algorithms",
+      "title": "jwt.verify() is called without an algorithms list, so the token's own header picks the algorithm",
+      "message": "jwt.verify() is called without an algorithms list, so the token's own header picks the algorithm. With jsonwebtoken before 9.0.0 that allows algorithm confusion (an RSA public key accepted as an HMAC secret). Pass algorithms, for example ['RS256'].",
+      "scannerSeverity": "low",
+      "location": {
+        "path": "routes/passkey.ts",
+        "startLine": 53,
+        "endLine": 53,
+        "startColumn": 3,
+        "endColumn": 101
+      },
+      "cwe": [
+        "CWE-347"
+      ],
+      "owasp": [
+        "A02:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 22,
         "scannerVersion": "1.184.0"
       },
       "category": "sast",
@@ -2226,12 +3118,44 @@
         "startColumn": 5,
         "endColumn": 161
       },
-      "cwe": ["CWE-89"],
-      "owasp": ["A03:2021"],
+      "cwe": [
+        "CWE-89"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 9,
+        "resultIndex": 26,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "690039f23af950b69ffba2c0adbd4204",
+      "ruleId": "codewarden.javascript.jwt-verify-without-algorithms",
+      "title": "jwt.verify() is called without an algorithms list, so the token's own header picks the algorithm",
+      "message": "jwt.verify() is called without an algorithms list, so the token's own header picks the algorithm. With jsonwebtoken before 9.0.0 that allows algorithm confusion (an RSA public key accepted as an HMAC secret). Pass algorithms, for example ['RS256'].",
+      "scannerSeverity": "low",
+      "location": {
+        "path": "routes/verify.ts",
+        "startLine": 125,
+        "endLine": 131,
+        "startColumn": 5,
+        "endColumn": 7
+      },
+      "cwe": [
+        "CWE-347"
+      ],
+      "owasp": [
+        "A02:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 33,
         "scannerVersion": "1.184.0"
       },
       "category": "sast",

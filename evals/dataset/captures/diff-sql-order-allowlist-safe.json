@@ -5,8 +5,8 @@
     "kind": "diff",
     "name": "sql-order-allowlist-safe"
   },
-  "capturedAt": "2026-11-25",
-  "rulesDigest": "38e52bcdd945cff4f9e230c577dd1e45b00a43f86bd40fcaa6bb580f4b5961a7",
+  "capturedAt": "2026-11-26",
+  "rulesDigest": "53f7d39df08e02a604b07ec7397ad42d7239c99abf2946d341e80053a24182ff",
   "scanners": [
     {
       "tool": "semgrep",
