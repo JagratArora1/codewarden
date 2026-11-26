@@ -48,12 +48,15 @@ export function createPgFeedbackStore(db: Db) {
       return rows.length === 1 ? 'recorded' : 'duplicate';
     },
 
-    /** Feedback not yet exported to the eval dataset, oldest first (`eval:import-feedback`). */
-    async listUnexported(limit = 1000): Promise<StoredFeedback[]> {
+    /**
+     * Feedback from one source not yet exported to the eval dataset, oldest first
+     * (`eval:import-feedback` reads replies; reactions don't become candidates yet).
+     */
+    async listUnexported(source: FeedbackEntry['source'], limit = 1000): Promise<StoredFeedback[]> {
       const rows = await db
         .select()
         .from(findingFeedback)
-        .where(isNull(findingFeedback.exportedAt))
+        .where(and(isNull(findingFeedback.exportedAt), eq(findingFeedback.source, source)))
         .orderBy(asc(findingFeedback.createdAt), asc(findingFeedback.id))
         .limit(limit);
       return rows.map(({ exportedAt: _exported, ...row }) => row);

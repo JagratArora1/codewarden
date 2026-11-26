@@ -46,7 +46,7 @@ async function main(): Promise<number> {
   const database = createDatabase(loadDatabaseConfig().url, { maxConnections: 1 });
   try {
     const store = createPgFeedbackStore(database.db);
-    const rows = await store.listUnexported();
+    const rows = await store.listUnexported('reply');
     const result = importFeedback(rows, existing);
     if (result.added > 0 || existing === undefined) {
       await mkdir(join(DEFAULT_DATASET_DIR, 'feedback'), { recursive: true });

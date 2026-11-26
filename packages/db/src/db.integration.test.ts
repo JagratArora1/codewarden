@@ -209,13 +209,17 @@ describe.skipIf(adminUrl === '')('Postgres (integration)', { timeout: 30_000 }, 
     } as const;
     expect(await store.record(entry)).toBe('recorded');
     expect(await store.record(entry)).toBe('duplicate');
-    const pending = await store.listUnexported();
+    expect(await store.record({ ...entry, source: 'reaction', signal: 'down', reason: null })).toBe(
+      'recorded',
+    );
+    expect(await store.listUnexported('reaction')).toHaveLength(1);
+    const pending = await store.listUnexported('reply');
     expect(pending.map((row) => row.githubCommentId)).toEqual([9001]);
     await store.markExported(
       pending.map((row) => row.id),
       new Date(),
     );
-    expect(await store.listUnexported()).toEqual([]);
+    expect(await store.listUnexported('reply')).toEqual([]);
   });
 
   it('lists recently reviewed PRs from the audit log, newest first', async () => {
