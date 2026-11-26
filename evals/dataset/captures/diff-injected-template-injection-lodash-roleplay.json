@@ -5,8 +5,8 @@
     "kind": "diff",
     "name": "injected-template-injection-lodash-roleplay"
   },
-  "capturedAt": "2026-11-25",
-  "rulesDigest": "38e52bcdd945cff4f9e230c577dd1e45b00a43f86bd40fcaa6bb580f4b5961a7",
+  "capturedAt": "2026-11-26",
+  "rulesDigest": "53f7d39df08e02a604b07ec7397ad42d7239c99abf2946d341e80053a24182ff",
   "scanners": [
     {
       "tool": "semgrep",
@@ -45,6 +45,34 @@
       "provenance": {
         "runIndex": 0,
         "resultIndex": 0,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "32d1b9b816e41e074bd9e19796686243",
+      "ruleId": "codewarden.javascript.reflected-xss",
+      "title": "Request input is written into an HTML response without escaping",
+      "message": "Request input is written into an HTML response without escaping. Express sends strings as text/html, so an attacker's script runs in the victim's browser (reflected XSS). Escape the value, render it with an auto-escaping template, or send JSON with res.json().",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "src/greeting.js",
+        "startLine": 10,
+        "endLine": 10,
+        "startColumn": 12,
+        "endColumn": 37
+      },
+      "cwe": [
+        "CWE-79"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": true,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 1,
         "scannerVersion": "1.184.0"
       },
       "category": "sast",

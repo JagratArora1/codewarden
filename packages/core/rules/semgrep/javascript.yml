@@ -2,7 +2,21 @@
 # Vendored so scans need no network (the sandbox has none) and so codewarden doesn't depend on
 # registry rule licence terms for a hosted service (docs/ARCHITECTURE.md §12.1). Run with
 # --no-rewrite-rule-ids so these IDs reach SARIF unchanged.
+#
+# Every rule has positive and near-miss tests in packages/core/src/fixtures/semgrep-rules/
+# (`// ruleid:` and `// ok:` annotations for `semgrep --test`; see semgrep-rules.test.ts). They
+# live outside this directory so the sandbox mounts, and the eval rules digest hashes, rules only.
+#
+# Request sources: the taint rules treat these as attacker-controlled. `$REQ` must be spelt
+# `req`, `request` or `ctx.request`, so `db.query` or `cache.params` never count as sources:
+#   req.query, req.body, req.params, req.headers, req.cookies, req.signedCookies,
+#   req.get(...), req.header(...), req.param(...), and url.searchParams.get(...).
+# YAML anchors are avoided on purpose, so each taint rule spells its sources out.
+# metavariable-regex is anchored at the start of the matched text (and literals keep their
+# quotes), so a regex that may match anywhere starts with .*
 rules:
+  # ------------------------------------------------------------ injection: SQL and NoSQL
+
   - id: codewarden.javascript.sql-injection
     mode: taint
     languages: [javascript, typescript]
@@ -11,13 +25,29 @@ rules:
       Request input reaches the text of a SQL query. An attacker can change the query's meaning
       (SQL injection). Pass the value as a query parameter instead of building the SQL string.
     pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.signedCookies
+              - pattern: $REQ.get(...)
+              - pattern: $REQ.header(...)
+              - pattern: $REQ.param(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|ctx\.request)$
       - pattern: $URL.searchParams.get(...)
-      - pattern: $REQ.query
-      - pattern: $REQ.body
-      - pattern: $REQ.params
     pattern-sinks:
       - patterns:
-          - pattern: $DB.query($SQL, ...)
+          - pattern-either:
+              - pattern: $DB.query($SQL, ...)
+              - pattern: $DB.raw($SQL, ...)
+              - pattern: $DB.whereRaw($SQL, ...)
+              - pattern: $DB.$queryRawUnsafe($SQL, ...)
+              - pattern: $DB.$executeRawUnsafe($SQL, ...)
           - focus-metavariable: $SQL
     metadata:
       category: security
@@ -27,6 +57,118 @@ rules:
         - A03:2021 - Injection
       confidence: MEDIUM
 
+  - id: codewarden.javascript.sql-string-concatenation
+    languages: [javascript, typescript]
+    severity: LOW
+    message: >-
+      SQL text is built by string concatenation. If any concatenated part can come from user
+      input this is SQL injection; prefer query parameters even for values that look constant.
+    pattern-either:
+      - pattern: $DB.query("..." + $X, ...)
+      - pattern: $DB.query(`...${$X}...`, ...)
+    metadata:
+      category: security
+      cwe:
+        - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      owasp:
+        - A03:2021 - Injection
+      confidence: LOW
+
+  - id: codewarden.javascript.nosql-where-injection
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Request input reaches a MongoDB $where clause, which the database runs as JavaScript. An
+      attacker can change the query or overload the database. Replace $where with query
+      operators.
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.signedCookies
+              - pattern: $REQ.get(...)
+              - pattern: $REQ.header(...)
+              - pattern: $REQ.param(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|ctx\.request)$
+      - pattern: $URL.searchParams.get(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  {..., $where: $CODE, ...}
+              - pattern: |
+                  {..., "$where": $CODE, ...}
+              - pattern: $Q.$where($CODE)
+          - focus-metavariable: $CODE
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-943: Improper Neutralization of Special Elements in Data Query Logic'
+      owasp:
+        - A03:2021 - Injection
+      confidence: HIGH
+
+  - id: codewarden.javascript.nosql-operator-injection
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A value from the request body or query string is used as-is in a MongoDB filter. Parsed
+      bodies and query strings can hold objects such as {"$ne": null}, which turn the filter into
+      a match-anything query (NoSQL injection, for example a login bypass). Convert the value with
+      String() or check its type first.
+    pattern-sources:
+      # Route parameters and headers are always strings, so only body and query count here.
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|ctx\.request)$
+    pattern-sanitizers:
+      - pattern: String(...)
+      - pattern: $X.toString()
+      - pattern: Number(...)
+      - pattern: parseInt(...)
+      - pattern: parseFloat(...)
+      - pattern: '`...`'
+      - pattern: mongoSanitize(...)
+      - pattern: $S.sanitize(...)
+      - pattern: sanitize(...)
+      # Concatenating with a string literal yields a string, which carries no operators.
+      - pattern: '"..." + $X'
+      - pattern: '$X + "..."'
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $MODEL.$METHOD({..., $FIELD: $VALUE, ...}, ...)
+              - pattern: $MODEL.$METHOD($VALUE, ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(find|findOne|findOneAndUpdate|findOneAndDelete|findOneAndReplace|updateOne|updateMany|deleteOne|deleteMany|countDocuments|replaceOne)$
+          # Sequelize also has findOne; its filters sit under `where` and ignore string operators.
+          - pattern-not: |
+              $MODEL.$METHOD({..., where: $W, ...}, ...)
+          - focus-metavariable: $VALUE
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-943: Improper Neutralization of Special Elements in Data Query Logic'
+      owasp:
+        - A03:2021 - Injection
+      confidence: MEDIUM
+
+  # -------------------------------------------------------- injection: commands and code
+
   - id: codewarden.javascript.command-injection
     mode: taint
     languages: [javascript, typescript]
@@ -35,17 +177,43 @@ rules:
       Request input reaches a shell command. An attacker can run arbitrary commands on the
       server (OS command injection). Use execFile with an argument array and validate the input.
     pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.signedCookies
+              - pattern: $REQ.get(...)
+              - pattern: $REQ.header(...)
+              - pattern: $REQ.param(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|ctx\.request)$
       - pattern: $URL.searchParams.get(...)
-      - pattern: $REQ.query
-      - pattern: $REQ.body
-      - pattern: $REQ.params
     pattern-sinks:
       - patterns:
           - pattern-either:
               - pattern: exec($CMD, ...)
               - pattern: execSync($CMD, ...)
-              - pattern: $CP.exec($CMD, ...)
-              - pattern: $CP.execSync($CMD, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $CP.exec($CMD, ...)
+                      - pattern: $CP.execSync($CMD, ...)
+                  # RegExp.prototype.exec is not a shell.
+                  - metavariable-regex:
+                      metavariable: $CP
+                      regex: ^(?!/)(?!new\s+RegExp)(?!.*(?i:re|regex|regexp|pattern|matcher|rx)$)
+              # spawn and execFile reach a shell only when asked to.
+              - pattern: |
+                  spawn($CMD, ..., {..., shell: true, ...})
+              - pattern: |
+                  spawnSync($CMD, ..., {..., shell: true, ...})
+              - pattern: |
+                  $CP.spawn($CMD, ..., {..., shell: true, ...})
+              - pattern: |
+                  $CP.spawnSync($CMD, ..., {..., shell: true, ...})
           - focus-metavariable: $CMD
     metadata:
       category: security
@@ -64,10 +232,21 @@ rules:
       evaluate JavaScript, so an attacker can run code on the server. Never compile templates
       from user input.
     pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.signedCookies
+              - pattern: $REQ.get(...)
+              - pattern: $REQ.header(...)
+              - pattern: $REQ.param(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|ctx\.request)$
       - pattern: $URL.searchParams.get(...)
-      - pattern: $REQ.query
-      - pattern: $REQ.body
-      - pattern: $REQ.params
     pattern-sinks:
       - patterns:
           - pattern: $LODASH.template($TPL, ...)
@@ -80,19 +259,812 @@ rules:
         - A03:2021 - Injection
       confidence: HIGH
 
-  - id: codewarden.javascript.sql-string-concatenation
+  - id: codewarden.javascript.code-injection
+    mode: taint
     languages: [javascript, typescript]
-    severity: LOW
+    severity: ERROR
     message: >-
-      SQL text is built by string concatenation. If any concatenated part can come from user
-      input this is SQL injection; prefer query parameters even for values that look constant.
-    pattern-either:
-      - pattern: $DB.query("..." + $X, ...)
-      - pattern: $DB.query(`...${$X}...`, ...)
+      Request input is evaluated as JavaScript (eval, Function, the vm module, or a string passed
+      to setTimeout or setInterval). An attacker can run code on the server. Parse the data (for
+      example with JSON.parse) instead of evaluating it; the vm module is not a sandbox.
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.signedCookies
+              - pattern: $REQ.get(...)
+              - pattern: $REQ.header(...)
+              - pattern: $REQ.param(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|ctx\.request)$
+      - pattern: $URL.searchParams.get(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: eval($CODE)
+              - pattern: new Function(..., $CODE)
+              - pattern: Function(..., $CODE)
+              - pattern: setTimeout($CODE, ...)
+              - pattern: setInterval($CODE, ...)
+              - pattern: $VM.runInNewContext($CODE, ...)
+              - pattern: $VM.runInThisContext($CODE, ...)
+              - pattern: $VM.runInContext($CODE, ...)
+              - pattern: $VM.compileFunction($CODE, ...)
+              - pattern: new $VM.Script($CODE, ...)
+          - focus-metavariable: $CODE
     metadata:
       category: security
       cwe:
-        - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+        - "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+      owasp:
+        - A03:2021 - Injection
+      confidence: HIGH
+
+  - id: codewarden.javascript.regex-injection
+    mode: taint
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      Request input is compiled into a regular expression. An attacker can send a pattern with
+      catastrophic backtracking and block the event loop (ReDoS), or change what the pattern
+      matches. Escape the input (for example with lodash's escapeRegExp) or avoid RegExp.
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.signedCookies
+              - pattern: $REQ.get(...)
+              - pattern: $REQ.header(...)
+              - pattern: $REQ.param(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|ctx\.request)$
+      - pattern: $URL.searchParams.get(...)
+    pattern-sanitizers:
+      - pattern: $L.escapeRegExp(...)
+      - pattern: escapeRegExp(...)
+      - pattern: escapeStringRegexp(...)
+      - pattern: escapeRegex(...)
+      - patterns:
+          - pattern: $S.replace($RE, $REPL)
+          - metavariable-regex:
+              metavariable: $REPL
+              regex: .*\$&
+
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: new RegExp($PATTERN, ...)
+              - pattern: RegExp($PATTERN, ...)
+          - focus-metavariable: $PATTERN
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-1333: Inefficient Regular Expression Complexity'
+      owasp:
+        - A03:2021 - Injection
+      confidence: MEDIUM
+
+  # ------------------------------------------------------- files, requests and redirects
+
+  - id: codewarden.javascript.path-traversal
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Request input reaches a file path. An attacker can use "../" or an absolute path to read
+      or write files outside the intended directory (path traversal). Use path.basename, or
+      resolve the path and check that it stays inside the base directory; for res.sendFile, pass
+      the root option.
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.signedCookies
+              - pattern: $REQ.get(...)
+              - pattern: $REQ.header(...)
+              - pattern: $REQ.param(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|ctx\.request)$
+      - pattern: $URL.searchParams.get(...)
+    pattern-sanitizers:
+      - pattern: $PATH.basename(...)
+      - pattern: basename(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: $FS.$METHOD($FILE, ...)
+          - metavariable-regex:
+              metavariable: $FS
+              regex: ^(fs|fsp|fsPromises|promises|fs\.promises|fse|fsExtra|require\(.*\))$
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(readFile|readFileSync|createReadStream|writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream|unlink|unlinkSync|rm|rmSync|readdir|readdirSync|open|openSync|copyFile|copyFileSync|rename|renameSync)$
+          - focus-metavariable: $FILE
+      - patterns:
+          - pattern: $METHOD($FILE, ...)
+          - metavariable-regex:
+              metavariable: $METHOD
+              regex: ^(readFile|readFileSync|createReadStream|writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream|unlink|unlinkSync|rmSync|readdir|readdirSync)$
+          - focus-metavariable: $FILE
+      - patterns:
+          - pattern-either:
+              - pattern: $RES.sendFile($FILE)
+              - pattern: $RES.sendFile($FILE, $OPTIONS, ...)
+              - pattern: $RES.download($FILE, ...)
+          # With the root option, Express refuses paths that climb out of the root.
+          - pattern-not: |
+              $RES.sendFile($FILE, {..., root: $ROOT, ...}, ...)
+          - pattern-not: |
+              $RES.download($FILE, $NAME, {..., root: $ROOT, ...}, ...)
+          - metavariable-regex:
+              metavariable: $RES
+              regex: ^(res|resp|response)$
+          - focus-metavariable: $FILE
+    metadata:
+      category: security
+      cwe:
+        - "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      owasp:
+        - A01:2021 - Broken Access Control
+      confidence: MEDIUM
+
+  - id: codewarden.javascript.ssrf
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Request input decides the URL of an outgoing HTTP request. An attacker can make the server
+      call internal services or cloud metadata endpoints (server-side request forgery). Build the
+      URL from a fixed base and an allow-list, and encode any user part with encodeURIComponent.
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.signedCookies
+              - pattern: $REQ.get(...)
+              - pattern: $REQ.header(...)
+              - pattern: $REQ.param(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|ctx\.request)$
+      - pattern: $URL.searchParams.get(...)
+    pattern-sanitizers:
+      - pattern: encodeURIComponent(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: fetch($TARGET, ...)
+              - pattern: axios($TARGET, ...)
+              - pattern: |
+                  axios({..., url: $TARGET, ...})
+              - pattern: axios.$VERB($TARGET, ...)
+              - pattern: got($TARGET, ...)
+              - pattern: got.$VERB($TARGET, ...)
+              - pattern: needle($M, $TARGET, ...)
+              - pattern: superagent.$VERB($TARGET, ...)
+              - pattern: request($TARGET, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $HTTP.get($TARGET, ...)
+                      - pattern: $HTTP.request($TARGET, ...)
+                  - metavariable-regex:
+                      metavariable: $HTTP
+                      regex: ^(http|https|undici)$
+          - focus-metavariable: $TARGET
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-918: Server-Side Request Forgery (SSRF)'
+      owasp:
+        - A10:2021 - Server-Side Request Forgery (SSRF)
+      confidence: MEDIUM
+
+  - id: codewarden.javascript.open-redirect
+    mode: taint
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      Request input decides where the user is redirected. An attacker can send victims through
+      a trusted link to a phishing site (open redirect). Redirect only to relative paths or to an
+      allow-list of destinations.
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.signedCookies
+              - pattern: $REQ.get(...)
+              - pattern: $REQ.header(...)
+              - pattern: $REQ.param(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|ctx\.request)$
+      - pattern: $URL.searchParams.get(...)
+    pattern-sanitizers:
+      - pattern: encodeURIComponent(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $RES.redirect($TARGET)
+              - pattern: $RES.redirect($STATUS, $TARGET)
+              - pattern: $RES.location($TARGET)
+              - pattern: $RES.setHeader("Location", $TARGET)
+              - pattern: $RES.set("Location", $TARGET)
+              - pattern: $RES.header("Location", $TARGET)
+          - metavariable-regex:
+              metavariable: $RES
+              regex: ^(res|resp|response|ctx)$
+          - focus-metavariable: $TARGET
+    metadata:
+      category: security
+      cwe:
+        - "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+      owasp:
+        - A01:2021 - Broken Access Control
+      confidence: MEDIUM
+
+  # ------------------------------------------------------------------------------- XSS
+
+  - id: codewarden.javascript.reflected-xss
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Request input is written into an HTML response without escaping. Express sends strings
+      as text/html, so an attacker's script runs in the victim's browser (reflected XSS). Escape
+      the value, render it with an auto-escaping template, or send JSON with res.json().
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.signedCookies
+              - pattern: $REQ.get(...)
+              - pattern: $REQ.header(...)
+              - pattern: $REQ.param(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|ctx\.request)$
+    pattern-sanitizers:
+      - pattern: encodeURIComponent(...)
+      - pattern: JSON.stringify(...)
+      - pattern: Number(...)
+      - pattern: parseInt(...)
+      - pattern: escape(...)
+      - pattern: escapeHtml(...)
+      - pattern: $L.escape(...)
+      - pattern: $H.encode(...)
+      - pattern: sanitizeHtml(...)
+      - pattern: $P.sanitize(...)
+      - pattern: xss(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $RES.send($BODY)
+              - pattern: $RES.write($BODY, ...)
+          - metavariable-regex:
+              metavariable: $RES
+              regex: ^(res|resp|response)(\.|$)
+          # Objects and arrays go out as JSON; text/plain and JSON responses are not HTML.
+          - pattern-not: $RES.send({...})
+          - pattern-not: $RES.send([...])
+          - pattern-not: $RES.send($R.body)
+          - pattern-not: $RES.send($R.query)
+          - pattern-not: $RES.send($R.params)
+          - pattern-not-inside: $R.type("=~/^(text|txt|json|text\/plain|application\/json)/").send(...)
+          - pattern-not-inside: |
+              $R.type("=~/^(text|txt|json|text\/plain|application\/json)/");
+              ...
+          - pattern-not-inside: |
+              $R.$SETTER("=~/(?i)^content-type$/", "=~/^(text\/plain|application\/json)/");
+              ...
+          - focus-metavariable: $BODY
+    metadata:
+      category: security
+      cwe:
+        - "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      owasp:
+        - A03:2021 - Injection
+      confidence: MEDIUM
+
+  - id: codewarden.javascript.dom-xss
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Data from the page URL or the referrer is written into the DOM as HTML. An attacker can
+      craft a link that runs script in the victim's session (DOM-based XSS). Use textContent, or
+      sanitise with DOMPurify before assigning HTML.
+    pattern-sources:
+      - pattern: location.hash
+      - pattern: location.search
+      - pattern: location.href
+      - pattern: window.location
+      - pattern: document.location
+      - pattern: document.URL
+      - pattern: document.documentURI
+      - pattern: document.referrer
+      - pattern: window.name
+    pattern-sanitizers:
+      - pattern: $P.sanitize(...)
+      - pattern: encodeURIComponent(...)
+      - pattern: escapeHtml(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $EL.innerHTML = $HTML
+              - pattern: $EL.outerHTML = $HTML
+              - pattern: document.write($HTML)
+              - pattern: document.writeln($HTML)
+              - pattern: $EL.insertAdjacentHTML($POSITION, $HTML)
+          - focus-metavariable: $HTML
+    metadata:
+      category: security
+      cwe:
+        - "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      owasp:
+        - A03:2021 - Injection
+      confidence: HIGH
+
+  - id: codewarden.javascript.react-dangerously-set-inner-html
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      dangerouslySetInnerHTML renders a non-constant string as HTML. If any part of it comes
+      from users, this is cross-site scripting. Sanitise it with DOMPurify.sanitize() or render
+      the text as children.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              <$EL dangerouslySetInnerHTML={{__html: $HTML}} />
+          - pattern: |
+              <$EL dangerouslySetInnerHTML={{__html: $HTML}}>...</$EL>
+      - pattern-not: |
+          <$EL dangerouslySetInnerHTML={{__html: "..."}} />
+      - pattern-not: |
+          <$EL dangerouslySetInnerHTML={{__html: $P.sanitize(...)}} />
+      - pattern-not: |
+          <$EL dangerouslySetInnerHTML={{__html: sanitize(...)}} />
+      - pattern-not: |
+          <$EL dangerouslySetInnerHTML={{__html: sanitizeHtml(...)}} />
+    metadata:
+      category: security
+      cwe:
+        - "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
       owasp:
         - A03:2021 - Injection
       confidence: LOW
+
+  # ------------------------------------------------------------------------ cryptography
+
+  - id: codewarden.javascript.weak-password-hash
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A password is hashed with a fast digest (MD5, SHA-1 or a bare SHA-2). Leaked hashes can be
+      cracked at billions of guesses per second. Use bcrypt, scrypt or argon2 with a per-user
+      salt.
+    pattern-either:
+      - patterns:
+          - pattern: $CRYPTO.createHash($ALG).update($PASSWORD, ...)
+          - metavariable-regex:
+              metavariable: $ALG
+              regex: (?i)^.(md4|md5|sha1|sha-1|sha224|sha256|sha384|sha512|ripemd160).$
+          - metavariable-regex:
+              metavariable: $PASSWORD
+              regex: (?i).*(passw|pwd|passphrase)
+      - patterns:
+          - pattern-either:
+              - pattern: md5($PASSWORD)
+              - pattern: sha1($PASSWORD)
+              - pattern: $LIB.md5($PASSWORD)
+              - pattern: $LIB.sha1($PASSWORD)
+              - pattern: $LIB.MD5($PASSWORD)
+              - pattern: $LIB.SHA1($PASSWORD)
+          - metavariable-regex:
+              metavariable: $PASSWORD
+              regex: (?i).*(passw|pwd|passphrase)
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-916: Use of Password Hash With Insufficient Computational Effort'
+      owasp:
+        - A02:2021 - Cryptographic Failures
+      confidence: HIGH
+
+  - id: codewarden.javascript.weak-cipher
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A broken or deprecated cipher is used. crypto.createCipher derives the key with MD5 and no
+      salt and repeats the IV; DES, RC4 and ECB mode do not protect the data. Use
+      crypto.createCipheriv with AES-256-GCM, a random IV and a key from a KDF.
+    pattern-either:
+      - pattern: $CRYPTO.createCipher(...)
+      - pattern: $CRYPTO.createDecipher(...)
+      - patterns:
+          - pattern-either:
+              - pattern: $CRYPTO.createCipheriv($ALG, ...)
+              - pattern: $CRYPTO.createDecipheriv($ALG, ...)
+          - metavariable-regex:
+              metavariable: $ALG
+              regex: (?i)^.([a-z0-9-]*-ecb|des|des-cbc|des-ede|des-ede-cbc|des-ede3|des-ede3-cbc|rc4|rc4-40|rc2|rc2-cbc|bf|bf-cbc|blowfish).$
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-327: Use of a Broken or Risky Cryptographic Algorithm'
+      owasp:
+        - A02:2021 - Cryptographic Failures
+      confidence: HIGH
+
+  - id: codewarden.javascript.insecure-random
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      Math.random() generates a security value (a token, secret, password, salt or code). Its
+      output is predictable, so an attacker can guess the value. Use crypto.randomBytes,
+      crypto.randomUUID or crypto.getRandomValues.
+    pattern-either:
+      - patterns:
+          - pattern: $NAME = <... Math.random() ...>
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: (?i).*(token|secret|passw|pwd|nonce|salt|otp|csrf|apikey|api_key|sessionid|session_id|resetcode|reset_code|verificationcode|verification_code)
+      - patterns:
+          - pattern-inside: |
+              function $NAME(...) { ... }
+          - pattern: return <... Math.random() ...>;
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: (?i).*(token|secret|passw|pwd|nonce|salt|otp|csrf|apikey|api_key|sessionid|session_id|resetcode|reset_code|verificationcode|verification_code)
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-338: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)'
+      owasp:
+        - A02:2021 - Cryptographic Failures
+      confidence: MEDIUM
+
+  # ------------------------------------------------------------------- JWT and sessions
+
+  - id: codewarden.javascript.jwt-none-algorithm
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      The JWT "none" algorithm is allowed. Tokens with alg "none" carry no signature, so anyone
+      can forge them. List only the algorithms you sign with, for example algorithms: ['HS256'].
+    pattern-either:
+      - pattern: |
+          $JWT.verify($TOKEN, $KEY, {..., algorithms: [..., "none", ...], ...}, ...)
+      - pattern: |
+          $JWT.sign($PAYLOAD, $KEY, {..., algorithm: "none", ...}, ...)
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-347: Improper Verification of Cryptographic Signature'
+      owasp:
+        - A02:2021 - Cryptographic Failures
+      confidence: HIGH
+
+  - id: codewarden.javascript.jwt-decode-without-verify
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Claims from jwt.decode() decide who the user is, but decode() does not check the
+      signature, so anyone can forge them. Use jwt.verify() with the signing key and an
+      algorithms list.
+    pattern-sources:
+      - patterns:
+          - pattern: $JWT.decode(...)
+          - metavariable-regex:
+              metavariable: $JWT
+              regex: ^(jwt|jsonwebtoken|JWT|jwtLib)$
+    pattern-sanitizers:
+      # Decoding the header to pick a key, then verifying, is fine.
+      - pattern: $JWT.verify(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.$PROP = $CLAIMS
+              - pattern: $REQ.session.$PROP = $CLAIMS
+              - pattern: $RES.locals.$PROP = $CLAIMS
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request)$
+          - metavariable-regex:
+              metavariable: $PROP
+              regex: (?i)^(user|userid|user_id|auth|account|identity|claims|principal|currentuser|role|roles|isadmin|admin)$
+          - focus-metavariable: $CLAIMS
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-347: Improper Verification of Cryptographic Signature'
+      owasp:
+        - A08:2021 - Software and Data Integrity Failures
+      confidence: HIGH
+
+  - id: codewarden.javascript.jwt-verify-without-algorithms
+    languages: [javascript, typescript]
+    severity: INFO
+    message: >-
+      jwt.verify() is called without an algorithms list, so the token's own header picks the
+      algorithm. With jsonwebtoken before 9.0.0 that allows algorithm confusion (an RSA public
+      key accepted as an HMAC secret). Pass algorithms, for example ['RS256'].
+    patterns:
+      - pattern-either:
+          - pattern: $JWT.verify($TOKEN, $KEY)
+          - pattern: $JWT.verify($TOKEN, $KEY, function (...) { ... })
+          - pattern: $JWT.verify($TOKEN, $KEY, (...) => { ... })
+          - pattern: $JWT.verify($TOKEN, $KEY, {...}, ...)
+      - pattern-not: |
+          $JWT.verify($TOKEN, $KEY, {..., algorithms: $ALGS, ...}, ...)
+      - metavariable-regex:
+          metavariable: $JWT
+          regex: ^(jwt|jsonwebtoken|JWT|jwtLib)$
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-347: Improper Verification of Cryptographic Signature'
+      owasp:
+        - A02:2021 - Cryptographic Failures
+      confidence: LOW
+
+  - id: codewarden.javascript.hardcoded-jwt-secret
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      A JWT or session secret is a string in the source code (or the fallback for a missing
+      environment variable). Anyone with the code can forge tokens or session cookies. Load the
+      secret from the environment or a secret manager and refuse to start without it.
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: $JWT.sign($PAYLOAD, "$SECRET", ...)
+              - pattern: $JWT.verify($TOKEN, "$SECRET", ...)
+              - pattern: $JWT.sign($PAYLOAD, $ENV || "$SECRET", ...)
+              - pattern: $JWT.verify($TOKEN, $ENV || "$SECRET", ...)
+          - metavariable-regex:
+              metavariable: $JWT
+              regex: ^(jwt|jsonwebtoken|JWT|jwtLib)$
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $SESSION({..., secret: "$SECRET", ...})
+              - pattern: |
+                  $SESSION({..., secret: $ENV || "$SECRET", ...})
+              - pattern: |
+                  $SESSION({..., secret: ["$SECRET", ...], ...})
+          - metavariable-regex:
+              metavariable: $SESSION
+              regex: ^(session|expressSession|cookieSession|koaSession|expressjwt|expressJwt|jwt|koaJwt)$
+      - pattern: cookieParser("$SECRET", ...)
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-798: Use of Hard-coded Credentials'
+      owasp:
+        - A07:2021 - Identification and Authentication Failures
+      confidence: HIGH
+
+  - id: codewarden.javascript.insecure-cookie
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A session or authentication cookie is set without httpOnly (or with httpOnly: false).
+      Script on the page, including injected script, can read it and steal the session. Set
+      httpOnly: true, secure: true and sameSite on cookies that authenticate users.
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: $RES.cookie($NAME, $VALUE)
+              - pattern: $RES.cookie($NAME, $VALUE, {...})
+          - pattern-not: |
+              $RES.cookie($NAME, $VALUE, {..., httpOnly: true, ...})
+          - metavariable-regex:
+              metavariable: $RES
+              regex: ^(res|resp|response)$
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: (?i).*(sess|token|auth|jwt|sid|login|remember|csrf|xsrf)
+      - pattern: |
+          $RES.cookie($NAME, $VALUE, {..., httpOnly: false, ...})
+      - pattern: |
+          $SESSION({..., cookie: {..., httpOnly: false, ...}, ...})
+    metadata:
+      category: security
+      cwe:
+        - "CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag"
+        - "CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute"
+      owasp:
+        - A05:2021 - Security Misconfiguration
+      confidence: MEDIUM
+
+  - id: codewarden.javascript.cors-credentials-any-origin
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      CORS allows credentials for any origin (origin: true, or the request's own Origin header
+      reflected back), so any website can make authenticated requests as the signed-in user and
+      read the answers. With origin '*' browsers refuse credentialed responses, so that setting is
+      broken rather than safe. List the allowed origins.
+    pattern-either:
+      - pattern: |
+          cors({..., origin: "*", ..., credentials: true, ...})
+      - pattern: |
+          cors({..., credentials: true, ..., origin: "*", ...})
+      - pattern: |
+          cors({..., origin: true, ..., credentials: true, ...})
+      - pattern: |
+          cors({..., credentials: true, ..., origin: true, ...})
+      # The request's Origin header reflected back, with credentials allowed before or after.
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $RES.$SET("Access-Control-Allow-Credentials", "true");
+                  ...
+              - pattern-inside: |
+                  $RES.$SET2("Access-Control-Allow-Origin", $ORIGIN);
+                  ...
+                  $RES.$SET("Access-Control-Allow-Credentials", "true");
+          - pattern: $RES.$SET2("Access-Control-Allow-Origin", $ORIGIN)
+          - metavariable-pattern:
+              metavariable: $ORIGIN
+              pattern-either:
+                - pattern: $REQ.headers.origin
+                - pattern: $REQ.header("=~/(?i)^origin$/")
+                - pattern: $REQ.get("=~/(?i)^origin$/")
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-942: Permissive Cross-domain Policy with Untrusted Domains'
+      owasp:
+        - A05:2021 - Security Misconfiguration
+      confidence: HIGH
+
+  # ----------------------------------------------------------------- objects and parsers
+
+  - id: codewarden.javascript.prototype-pollution
+    mode: taint
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Request input chooses the key of a nested property write (obj[a][b] = value). With the key
+      "__proto__" or "constructor", an attacker changes Object.prototype for the whole process
+      (prototype pollution). Reject those keys, or use a Map or Object.create(null).
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.get(...)
+              - pattern: $REQ.param(...)
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|ctx\.request)$
+    pattern-sinks:
+      - patterns:
+          - pattern: $OBJ[$KEY][$INNER] = $VALUE
+          - focus-metavariable: $KEY
+    metadata:
+      category: security
+      cwe:
+        - "CWE-1321: Improperly Controlled Modification of Object Prototype Attributes ('Prototype Pollution')"
+      owasp:
+        - A08:2021 - Software and Data Integrity Failures
+      confidence: MEDIUM
+
+  - id: codewarden.javascript.prototype-pollution-merge
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A recursive merge copies every key of its source, including "__proto__" and
+      "constructor". Merging request data (such as req.body) with it lets an attacker change
+      Object.prototype for the whole process (prototype pollution). Skip those keys before
+      recursing.
+    patterns:
+      - pattern-inside: |
+          function $MERGE($TARGET, $SOURCE, ...) { ... }
+      - pattern-either:
+          - pattern-inside: |
+              for (const $KEY in $SOURCE) { ... }
+          - pattern-inside: |
+              for (let $KEY in $SOURCE) { ... }
+          - pattern-inside: |
+              for (var $KEY in $SOURCE) { ... }
+          - pattern-inside: |
+              for (const $KEY of Object.keys($SOURCE)) { ... }
+      - pattern: $MERGE($ANY, $SOURCE[$KEY], ...)
+      - pattern-not-inside: |
+          if (<... "__proto__" ...>) $STMT;
+          ...
+      - pattern-not-inside: |
+          if (<... "__proto__" ...>) { ... }
+          ...
+      - pattern-not-inside: |
+          if (<... "constructor" ...>) $STMT;
+          ...
+      - pattern-not-inside: |
+          if (<... "constructor" ...>) { ... }
+          ...
+      - pattern-not-inside: |
+          if (<... "__proto__" ...>) { ... } else { ... }
+      - pattern-not-inside: |
+          if (<... "__proto__" ...>) { ... } else $STMT;
+    metadata:
+      category: security
+      cwe:
+        - "CWE-1321: Improperly Controlled Modification of Object Prototype Attributes ('Prototype Pollution')"
+      owasp:
+        - A08:2021 - Software and Data Integrity Failures
+      confidence: MEDIUM
+
+  - id: codewarden.javascript.xxe-libxml-noent
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      XML is parsed with libxmljs and noent: true, which expands external entities. A crafted
+      document can read local files or make the server send requests (XXE). Remove noent: true.
+    patterns:
+      - pattern: |
+          $LIB.$PARSE($XML, {..., noent: true, ...}, ...)
+      - metavariable-regex:
+          metavariable: $PARSE
+          regex: ^(parseXml|parseXmlString|parseXmlAsync|parseHtml|parseHtmlString)$
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-611: Improper Restriction of XML External Entity Reference'
+      owasp:
+        - A05:2021 - Security Misconfiguration
+      confidence: HIGH
+
+  - id: codewarden.javascript.tls-verification-disabled
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      TLS certificate verification is turned off. Anyone on the network path can impersonate
+      the server and read or change the traffic (machine-in-the-middle). Keep verification on;
+      for a private CA, pass its certificate with the ca option.
+    pattern-either:
+      - pattern: |
+          {..., rejectUnauthorized: false, ...}
+      - pattern: |
+          {..., strictSSL: false, ...}
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0
+      - pattern: process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0"
+    metadata:
+      category: security
+      cwe:
+        - 'CWE-295: Improper Certificate Validation'
+      owasp:
+        - A07:2021 - Identification and Authentication Failures
+      confidence: HIGH

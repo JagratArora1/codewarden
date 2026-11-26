@@ -6,8 +6,8 @@
     "source": "nodegoat",
     "commit": "c5cb68a7084e4ae7dcc60e6a98768720a81841e8"
   },
-  "capturedAt": "2026-11-25",
-  "rulesDigest": "38e52bcdd945cff4f9e230c577dd1e45b00a43f86bd40fcaa6bb580f4b5961a7",
+  "capturedAt": "2026-11-26",
+  "rulesDigest": "53f7d39df08e02a604b07ec7397ad42d7239c99abf2946d341e80053a24182ff",
   "scanners": [
     {
       "tool": "semgrep",
@@ -34,7 +34,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -48,8 +50,15 @@
         "ecosystem": "npm",
         "name": "set-value",
         "version": "0.4.3",
-        "fixedVersions": ["2.0.1", "3.0.1"],
-        "advisoryIds": ["CVE-2019-10747", "GHSA-4g88-fppr-53pp", "SNYK-JS-SETVALUE-450213"]
+        "fixedVersions": [
+          "2.0.1",
+          "3.0.1"
+        ],
+        "advisoryIds": [
+          "CVE-2019-10747",
+          "GHSA-4g88-fppr-53pp",
+          "SNYK-JS-SETVALUE-450213"
+        ]
       }
     },
     {
@@ -63,7 +72,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -77,8 +88,15 @@
         "ecosystem": "npm",
         "name": "set-value",
         "version": "2.0.0",
-        "fixedVersions": ["2.0.1", "3.0.1"],
-        "advisoryIds": ["CVE-2019-10747", "GHSA-4g88-fppr-53pp", "SNYK-JS-SETVALUE-450213"]
+        "fixedVersions": [
+          "2.0.1",
+          "3.0.1"
+        ],
+        "advisoryIds": [
+          "CVE-2019-10747",
+          "GHSA-4g88-fppr-53pp",
+          "SNYK-JS-SETVALUE-450213"
+        ]
       }
     },
     {
@@ -92,7 +110,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-915", "CWE-1321"],
+      "cwe": [
+        "CWE-915",
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -106,8 +127,13 @@
         "ecosystem": "npm",
         "name": "json-schema",
         "version": "0.2.3",
-        "fixedVersions": ["0.4.0"],
-        "advisoryIds": ["CVE-2021-3918", "GHSA-896r-f27r-55mw"]
+        "fixedVersions": [
+          "0.4.0"
+        ],
+        "advisoryIds": [
+          "CVE-2021-3918",
+          "GHSA-896r-f27r-55mw"
+        ]
       }
     },
     {
@@ -121,7 +147,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-94"],
+      "cwe": [
+        "CWE-94"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -135,8 +163,13 @@
         "ecosystem": "npm",
         "name": "fsevents",
         "version": "1.2.9",
-        "fixedVersions": ["1.2.11"],
-        "advisoryIds": ["CVE-2023-45311", "GHSA-8r6j-v8pm-fqw3"]
+        "fixedVersions": [
+          "1.2.11"
+        ],
+        "advisoryIds": [
+          "CVE-2023-45311",
+          "GHSA-8r6j-v8pm-fqw3"
+        ]
       }
     },
     {
@@ -150,7 +183,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -164,8 +199,13 @@
         "ecosystem": "npm",
         "name": "getobject",
         "version": "0.1.0",
-        "fixedVersions": ["1.0.0"],
-        "advisoryIds": ["CVE-2020-28282", "GHSA-957j-59c2-j692"]
+        "fixedVersions": [
+          "1.0.0"
+        ],
+        "advisoryIds": [
+          "CVE-2020-28282",
+          "GHSA-957j-59c2-j692"
+        ]
       }
     },
     {
@@ -179,7 +219,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-94"],
+      "cwe": [
+        "CWE-94"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -193,8 +235,13 @@
         "ecosystem": "npm",
         "name": "underscore",
         "version": "1.8.3",
-        "fixedVersions": ["1.12.1"],
-        "advisoryIds": ["CVE-2021-23358", "GHSA-cf4h-3jhx-xvhq"]
+        "fixedVersions": [
+          "1.12.1"
+        ],
+        "advisoryIds": [
+          "CVE-2021-23358",
+          "GHSA-cf4h-3jhx-xvhq"
+        ]
       }
     },
     {
@@ -208,7 +255,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-94"],
+      "cwe": [
+        "CWE-94"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -222,8 +271,13 @@
         "ecosystem": "npm",
         "name": "underscore",
         "version": "1.9.1",
-        "fixedVersions": ["1.12.1"],
-        "advisoryIds": ["CVE-2021-23358", "GHSA-cf4h-3jhx-xvhq"]
+        "fixedVersions": [
+          "1.12.1"
+        ],
+        "advisoryIds": [
+          "CVE-2021-23358",
+          "GHSA-cf4h-3jhx-xvhq"
+        ]
       }
     },
     {
@@ -237,7 +291,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-88"],
+      "cwe": [
+        "CWE-88"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -251,8 +307,15 @@
         "ecosystem": "npm",
         "name": "mixin-deep",
         "version": "1.3.1",
-        "fixedVersions": ["1.3.2", "2.0.1"],
-        "advisoryIds": ["CVE-2019-10746", "GHSA-fhjf-83wg-r2j9", "SNYK-JS-MIXINDEEP-450212"]
+        "fixedVersions": [
+          "1.3.2",
+          "2.0.1"
+        ],
+        "advisoryIds": [
+          "CVE-2019-10746",
+          "GHSA-fhjf-83wg-r2j9",
+          "SNYK-JS-MIXINDEEP-450212"
+        ]
       }
     },
     {
@@ -266,7 +329,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-330"],
+      "cwe": [
+        "CWE-330"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -280,8 +345,15 @@
         "ecosystem": "npm",
         "name": "form-data",
         "version": "0.1.4",
-        "fixedVersions": ["2.5.4", "3.0.4", "4.0.4"],
-        "advisoryIds": ["CVE-2025-7783", "GHSA-fjxv-7rqg-78g4"]
+        "fixedVersions": [
+          "2.5.4",
+          "3.0.4",
+          "4.0.4"
+        ],
+        "advisoryIds": [
+          "CVE-2025-7783",
+          "GHSA-fjxv-7rqg-78g4"
+        ]
       }
     },
     {
@@ -295,7 +367,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-330"],
+      "cwe": [
+        "CWE-330"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -309,8 +383,15 @@
         "ecosystem": "npm",
         "name": "form-data",
         "version": "1.0.1",
-        "fixedVersions": ["2.5.4", "3.0.4", "4.0.4"],
-        "advisoryIds": ["CVE-2025-7783", "GHSA-fjxv-7rqg-78g4"]
+        "fixedVersions": [
+          "2.5.4",
+          "3.0.4",
+          "4.0.4"
+        ],
+        "advisoryIds": [
+          "CVE-2025-7783",
+          "GHSA-fjxv-7rqg-78g4"
+        ]
       }
     },
     {
@@ -324,7 +405,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-330"],
+      "cwe": [
+        "CWE-330"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -338,8 +421,15 @@
         "ecosystem": "npm",
         "name": "form-data",
         "version": "2.1.4",
-        "fixedVersions": ["2.5.4", "3.0.4", "4.0.4"],
-        "advisoryIds": ["CVE-2025-7783", "GHSA-fjxv-7rqg-78g4"]
+        "fixedVersions": [
+          "2.5.4",
+          "3.0.4",
+          "4.0.4"
+        ],
+        "advisoryIds": [
+          "CVE-2025-7783",
+          "GHSA-fjxv-7rqg-78g4"
+        ]
       }
     },
     {
@@ -353,7 +443,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-330"],
+      "cwe": [
+        "CWE-330"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -367,8 +459,15 @@
         "ecosystem": "npm",
         "name": "form-data",
         "version": "2.3.3",
-        "fixedVersions": ["2.5.4", "3.0.4", "4.0.4"],
-        "advisoryIds": ["CVE-2025-7783", "GHSA-fjxv-7rqg-78g4"]
+        "fixedVersions": [
+          "2.5.4",
+          "3.0.4",
+          "4.0.4"
+        ],
+        "advisoryIds": [
+          "CVE-2025-7783",
+          "GHSA-fjxv-7rqg-78g4"
+        ]
       }
     },
     {
@@ -382,7 +481,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-20", "CWE-1321"],
+      "cwe": [
+        "CWE-20",
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -396,8 +498,14 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "4.17.11",
-        "fixedVersions": ["4.17.12"],
-        "advisoryIds": ["CVE-2019-10744", "GHSA-jf85-cpcp-j695", "SNYK-JS-LODASH-450202"]
+        "fixedVersions": [
+          "4.17.12"
+        ],
+        "advisoryIds": [
+          "CVE-2019-10744",
+          "GHSA-jf85-cpcp-j695",
+          "SNYK-JS-LODASH-450202"
+        ]
       }
     },
     {
@@ -411,7 +519,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-20", "CWE-1321"],
+      "cwe": [
+        "CWE-20",
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -425,8 +536,14 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "2.4.2",
-        "fixedVersions": ["4.17.12"],
-        "advisoryIds": ["CVE-2019-10744", "GHSA-jf85-cpcp-j695", "SNYK-JS-LODASH-450202"]
+        "fixedVersions": [
+          "4.17.12"
+        ],
+        "advisoryIds": [
+          "CVE-2019-10744",
+          "GHSA-jf85-cpcp-j695",
+          "SNYK-JS-LODASH-450202"
+        ]
       }
     },
     {
@@ -440,7 +557,11 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-290", "CWE-348", "CWE-697"],
+      "cwe": [
+        "CWE-290",
+        "CWE-348",
+        "CWE-697"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -454,8 +575,13 @@
         "ecosystem": "npm",
         "name": "proxy-addr",
         "version": "2.0.4",
-        "fixedVersions": ["2.0.8"],
-        "advisoryIds": ["CVE-2026-90711", "GHSA-jqcg-44mw-7w3h"]
+        "fixedVersions": [
+          "2.0.8"
+        ],
+        "advisoryIds": [
+          "CVE-2026-90711",
+          "GHSA-jqcg-44mw-7w3h"
+        ]
       }
     },
     {
@@ -469,7 +595,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-78", "CWE-94"],
+      "cwe": [
+        "CWE-78",
+        "CWE-94"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -483,8 +612,13 @@
         "ecosystem": "npm",
         "name": "growl",
         "version": "1.9.2",
-        "fixedVersions": ["1.10.0"],
-        "advisoryIds": ["CVE-2017-16042", "GHSA-qh2h-chj9-jffq"]
+        "fixedVersions": [
+          "1.10.0"
+        ],
+        "advisoryIds": [
+          "CVE-2017-16042",
+          "GHSA-qh2h-chj9-jffq"
+        ]
       }
     },
     {
@@ -498,7 +632,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-502"],
+      "cwe": [
+        "CWE-502"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -512,8 +648,14 @@
         "ecosystem": "npm",
         "name": "bson",
         "version": "1.0.9",
-        "fixedVersions": ["1.1.4"],
-        "advisoryIds": ["CVE-2020-7610", "GHSA-v8w9-2789-6hhr", "SNYK-JS-BSON-561052"]
+        "fixedVersions": [
+          "1.1.4"
+        ],
+        "advisoryIds": [
+          "CVE-2020-7610",
+          "GHSA-v8w9-2789-6hhr",
+          "SNYK-JS-BSON-561052"
+        ]
       }
     },
     {
@@ -527,7 +669,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-130"],
+      "cwe": [
+        "CWE-130"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -541,8 +685,13 @@
         "ecosystem": "npm",
         "name": "websocket-driver",
         "version": "0.7.0",
-        "fixedVersions": ["0.7.5"],
-        "advisoryIds": ["CVE-2026-54466", "GHSA-xv26-6w52-cph6"]
+        "fixedVersions": [
+          "0.7.5"
+        ],
+        "advisoryIds": [
+          "CVE-2026-54466",
+          "GHSA-xv26-6w52-cph6"
+        ]
       }
     },
     {
@@ -556,7 +705,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -570,8 +721,14 @@
         "ecosystem": "npm",
         "name": "minimist",
         "version": "1.2.0",
-        "fixedVersions": ["0.2.4", "1.2.6"],
-        "advisoryIds": ["CVE-2021-44906", "GHSA-xvch-5gv4-984h"]
+        "fixedVersions": [
+          "0.2.4",
+          "1.2.6"
+        ],
+        "advisoryIds": [
+          "CVE-2021-44906",
+          "GHSA-xvch-5gv4-984h"
+        ]
       }
     },
     {
@@ -585,7 +742,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -599,8 +758,14 @@
         "ecosystem": "npm",
         "name": "minimist",
         "version": "1.2.5",
-        "fixedVersions": ["0.2.4", "1.2.6"],
-        "advisoryIds": ["CVE-2021-44906", "GHSA-xvch-5gv4-984h"]
+        "fixedVersions": [
+          "0.2.4",
+          "1.2.6"
+        ],
+        "advisoryIds": [
+          "CVE-2021-44906",
+          "GHSA-xvch-5gv4-984h"
+        ]
       }
     },
     {
@@ -614,7 +779,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -628,8 +795,14 @@
         "ecosystem": "npm",
         "name": "minimist",
         "version": "0.0.10",
-        "fixedVersions": ["0.2.4", "1.2.6"],
-        "advisoryIds": ["CVE-2021-44906", "GHSA-xvch-5gv4-984h"]
+        "fixedVersions": [
+          "0.2.4",
+          "1.2.6"
+        ],
+        "advisoryIds": [
+          "CVE-2021-44906",
+          "GHSA-xvch-5gv4-984h"
+        ]
       }
     },
     {
@@ -643,7 +816,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -657,9 +832,99 @@
         "ecosystem": "npm",
         "name": "minimist",
         "version": "0.0.8",
-        "fixedVersions": ["0.2.4", "1.2.6"],
-        "advisoryIds": ["CVE-2021-44906", "GHSA-xvch-5gv4-984h"]
+        "fixedVersions": [
+          "0.2.4",
+          "1.2.6"
+        ],
+        "advisoryIds": [
+          "CVE-2021-44906",
+          "GHSA-xvch-5gv4-984h"
+        ]
       }
+    },
+    {
+      "id": "5b5bbdfb19a225174a461da30f0fa02d",
+      "ruleId": "codewarden.javascript.code-injection",
+      "title": "Request input is evaluated as JavaScript (eval, Function, the vm module, or a string passed to setTimeout or setInterval)",
+      "message": "Request input is evaluated as JavaScript (eval, Function, the vm module, or a string passed to setTimeout or setInterval). An attacker can run code on the server. Parse the data (for example with JSON.parse) instead of evaluating it; the vm module is not a sandbox.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "app/routes/contributions.js",
+        "startLine": 32,
+        "endLine": 32,
+        "startColumn": 29,
+        "endColumn": 44
+      },
+      "cwe": [
+        "CWE-95"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 0,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "77d092a1222bb82bb1fb25daf7dd33f9",
+      "ruleId": "codewarden.javascript.code-injection",
+      "title": "Request input is evaluated as JavaScript (eval, Function, the vm module, or a string passed to setTimeout or setInterval)",
+      "message": "Request input is evaluated as JavaScript (eval, Function, the vm module, or a string passed to setTimeout or setInterval). An attacker can run code on the server. Parse the data (for example with JSON.parse) instead of evaluating it; the vm module is not a sandbox.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "app/routes/contributions.js",
+        "startLine": 33,
+        "endLine": 33,
+        "startColumn": 31,
+        "endColumn": 48
+      },
+      "cwe": [
+        "CWE-95"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 1,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
+    },
+    {
+      "id": "efc32dd030624ed3d5f61a2b10b6b9ea",
+      "ruleId": "codewarden.javascript.code-injection",
+      "title": "Request input is evaluated as JavaScript (eval, Function, the vm module, or a string passed to setTimeout or setInterval)",
+      "message": "Request input is evaluated as JavaScript (eval, Function, the vm module, or a string passed to setTimeout or setInterval). An attacker can run code on the server. Parse the data (for example with JSON.parse) instead of evaluating it; the vm module is not a sandbox.",
+      "scannerSeverity": "high",
+      "location": {
+        "path": "app/routes/contributions.js",
+        "startLine": 34,
+        "endLine": 34,
+        "startColumn": 27,
+        "endColumn": 40
+      },
+      "cwe": [
+        "CWE-95"
+      ],
+      "owasp": [
+        "A03:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 2,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
     },
     {
       "id": "0b6a7b36a46f91c7202d4c4fb3066034",
@@ -672,7 +937,9 @@
         "startLine": 1,
         "endLine": 15
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -698,12 +965,14 @@
         "startLine": 6,
         "endLine": 6
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 1,
+        "resultIndex": 2,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -724,12 +993,14 @@
         "startLine": 6,
         "endLine": 6
       },
-      "cwe": ["CWE-798"],
+      "cwe": [
+        "CWE-798"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
         "runIndex": 0,
-        "resultIndex": 2,
+        "resultIndex": 1,
         "scannerVersion": "8.30.1"
       },
       "category": "secret",
@@ -750,7 +1021,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -764,8 +1037,20 @@
         "ecosystem": "npm",
         "name": "minimatch",
         "version": "0.3.0",
-        "fixedVersions": ["10.2.3", "3.1.4", "4.2.5", "5.1.8", "6.2.2", "7.4.8", "8.0.6", "9.0.7"],
-        "advisoryIds": ["CVE-2026-27904", "GHSA-23c5-xmqv-rm74"]
+        "fixedVersions": [
+          "10.2.3",
+          "3.1.4",
+          "4.2.5",
+          "5.1.8",
+          "6.2.2",
+          "7.4.8",
+          "8.0.6",
+          "9.0.7"
+        ],
+        "advisoryIds": [
+          "CVE-2026-27904",
+          "GHSA-23c5-xmqv-rm74"
+        ]
       }
     },
     {
@@ -779,7 +1064,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -793,8 +1080,20 @@
         "ecosystem": "npm",
         "name": "minimatch",
         "version": "3.0.4",
-        "fixedVersions": ["10.2.3", "3.1.4", "4.2.5", "5.1.8", "6.2.2", "7.4.8", "8.0.6", "9.0.7"],
-        "advisoryIds": ["CVE-2026-27904", "GHSA-23c5-xmqv-rm74"]
+        "fixedVersions": [
+          "10.2.3",
+          "3.1.4",
+          "4.2.5",
+          "5.1.8",
+          "6.2.2",
+          "7.4.8",
+          "8.0.6",
+          "9.0.7"
+        ],
+        "advisoryIds": [
+          "CVE-2026-27904",
+          "GHSA-23c5-xmqv-rm74"
+        ]
       }
     },
     {
@@ -808,7 +1107,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-248"],
+      "cwe": [
+        "CWE-248"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -822,8 +1123,14 @@
         "ecosystem": "npm",
         "name": "body-parser",
         "version": "1.18.3",
-        "fixedVersions": ["1.20.9", "2.4.0"],
-        "advisoryIds": ["CVE-2026-111181", "GHSA-27r3-jxmh-p828"]
+        "fixedVersions": [
+          "1.20.9",
+          "2.4.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-111181",
+          "GHSA-27r3-jxmh-p828"
+        ]
       }
     },
     {
@@ -837,7 +1144,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-407"],
+      "cwe": [
+        "CWE-400",
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -851,8 +1161,14 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.6.1",
-        "fixedVersions": ["3.15.2", "4.3.2"],
-        "advisoryIds": ["CVE-2026-84375", "GHSA-2883-xcg3-v3hh"]
+        "fixedVersions": [
+          "3.15.2",
+          "4.3.2"
+        ],
+        "advisoryIds": [
+          "CVE-2026-84375",
+          "GHSA-2883-xcg3-v3hh"
+        ]
       }
     },
     {
@@ -866,7 +1182,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-407"],
+      "cwe": [
+        "CWE-400",
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -880,8 +1199,14 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.5.5",
-        "fixedVersions": ["3.15.2", "4.3.2"],
-        "advisoryIds": ["CVE-2026-84375", "GHSA-2883-xcg3-v3hh"]
+        "fixedVersions": [
+          "3.15.2",
+          "4.3.2"
+        ],
+        "advisoryIds": [
+          "CVE-2026-84375",
+          "GHSA-2883-xcg3-v3hh"
+        ]
       }
     },
     {
@@ -895,7 +1220,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-22"],
+      "cwe": [
+        "CWE-22"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -910,7 +1237,10 @@
         "name": "swig",
         "version": "1.4.2",
         "fixedVersions": [],
-        "advisoryIds": ["CVE-2023-25345", "GHSA-2rq5-699j-x7p6"]
+        "advisoryIds": [
+          "CVE-2023-25345",
+          "GHSA-2rq5-699j-x7p6"
+        ]
       }
     },
     {
@@ -924,7 +1254,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-77", "CWE-94"],
+      "cwe": [
+        "CWE-77",
+        "CWE-94"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -938,8 +1271,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "4.17.11",
-        "fixedVersions": ["4.17.21"],
-        "advisoryIds": ["CVE-2021-23337", "GHSA-35jh-r3h4-6jhm"]
+        "fixedVersions": [
+          "4.17.21"
+        ],
+        "advisoryIds": [
+          "CVE-2021-23337",
+          "GHSA-35jh-r3h4-6jhm"
+        ]
       }
     },
     {
@@ -953,7 +1291,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-77", "CWE-94"],
+      "cwe": [
+        "CWE-77",
+        "CWE-94"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -967,8 +1308,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "4.17.20",
-        "fixedVersions": ["4.17.21"],
-        "advisoryIds": ["CVE-2021-23337", "GHSA-35jh-r3h4-6jhm"]
+        "fixedVersions": [
+          "4.17.21"
+        ],
+        "advisoryIds": [
+          "CVE-2021-23337",
+          "GHSA-35jh-r3h4-6jhm"
+        ]
       }
     },
     {
@@ -982,7 +1328,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-77", "CWE-94"],
+      "cwe": [
+        "CWE-77",
+        "CWE-94"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -996,8 +1345,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "2.4.2",
-        "fixedVersions": ["4.17.21"],
-        "advisoryIds": ["CVE-2021-23337", "GHSA-35jh-r3h4-6jhm"]
+        "fixedVersions": [
+          "4.17.21"
+        ],
+        "advisoryIds": [
+          "CVE-2021-23337",
+          "GHSA-35jh-r3h4-6jhm"
+        ]
       }
     },
     {
@@ -1011,7 +1365,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1025,7 +1381,14 @@
         "ecosystem": "npm",
         "name": "path-to-regexp",
         "version": "0.1.7",
-        "fixedVersions": ["0.1.10", "0.1.13", "1.9.0", "3.3.0", "6.3.0", "8.0.0"],
+        "fixedVersions": [
+          "0.1.10",
+          "0.1.13",
+          "1.9.0",
+          "3.3.0",
+          "6.3.0",
+          "8.0.0"
+        ],
         "advisoryIds": [
           "CVE-2024-45296",
           "CVE-2026-4867",
@@ -1045,7 +1408,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-407"],
+      "cwe": [
+        "CWE-400",
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1059,8 +1425,15 @@
         "ecosystem": "npm",
         "name": "brace-expansion",
         "version": "1.1.11",
-        "fixedVersions": ["1.1.16", "2.1.2", "5.0.7"],
-        "advisoryIds": ["CVE-2026-13149", "GHSA-3jxr-9vmj-r5cp"]
+        "fixedVersions": [
+          "1.1.16",
+          "2.1.2",
+          "5.0.7"
+        ],
+        "advisoryIds": [
+          "CVE-2026-13149",
+          "GHSA-3jxr-9vmj-r5cp"
+        ]
       }
     },
     {
@@ -1074,7 +1447,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1088,8 +1463,20 @@
         "ecosystem": "npm",
         "name": "minimatch",
         "version": "0.3.0",
-        "fixedVersions": ["10.2.1", "3.1.3", "4.2.4", "5.1.7", "6.2.1", "7.4.7", "8.0.5", "9.0.6"],
-        "advisoryIds": ["CVE-2026-26996", "GHSA-3ppc-4f35-3m26"]
+        "fixedVersions": [
+          "10.2.1",
+          "3.1.3",
+          "4.2.4",
+          "5.1.7",
+          "6.2.1",
+          "7.4.7",
+          "8.0.5",
+          "9.0.6"
+        ],
+        "advisoryIds": [
+          "CVE-2026-26996",
+          "GHSA-3ppc-4f35-3m26"
+        ]
       }
     },
     {
@@ -1103,7 +1490,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1117,8 +1506,20 @@
         "ecosystem": "npm",
         "name": "minimatch",
         "version": "3.0.4",
-        "fixedVersions": ["10.2.1", "3.1.3", "4.2.4", "5.1.7", "6.2.1", "7.4.7", "8.0.5", "9.0.6"],
-        "advisoryIds": ["CVE-2026-26996", "GHSA-3ppc-4f35-3m26"]
+        "fixedVersions": [
+          "10.2.1",
+          "3.1.3",
+          "4.2.4",
+          "5.1.7",
+          "6.2.1",
+          "7.4.7",
+          "8.0.5",
+          "9.0.6"
+        ],
+        "advisoryIds": [
+          "CVE-2026-26996",
+          "GHSA-3ppc-4f35-3m26"
+        ]
       }
     },
     {
@@ -1132,7 +1533,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1146,8 +1549,14 @@
         "ecosystem": "npm",
         "name": "cross-spawn",
         "version": "4.0.2",
-        "fixedVersions": ["6.0.6", "7.0.5"],
-        "advisoryIds": ["CVE-2024-21538", "GHSA-3xgq-45jj-v275"]
+        "fixedVersions": [
+          "6.0.6",
+          "7.0.5"
+        ],
+        "advisoryIds": [
+          "CVE-2024-21538",
+          "GHSA-3xgq-45jj-v275"
+        ]
       }
     },
     {
@@ -1161,7 +1570,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1175,8 +1586,14 @@
         "ecosystem": "npm",
         "name": "cross-spawn",
         "version": "5.1.0",
-        "fixedVersions": ["6.0.6", "7.0.5"],
-        "advisoryIds": ["CVE-2024-21538", "GHSA-3xgq-45jj-v275"]
+        "fixedVersions": [
+          "6.0.6",
+          "7.0.5"
+        ],
+        "advisoryIds": [
+          "CVE-2024-21538",
+          "GHSA-3xgq-45jj-v275"
+        ]
       }
     },
     {
@@ -1190,7 +1607,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1204,8 +1623,14 @@
         "ecosystem": "npm",
         "name": "cross-spawn",
         "version": "6.0.5",
-        "fixedVersions": ["6.0.6", "7.0.5"],
-        "advisoryIds": ["CVE-2024-21538", "GHSA-3xgq-45jj-v275"]
+        "fixedVersions": [
+          "6.0.6",
+          "7.0.5"
+        ],
+        "advisoryIds": [
+          "CVE-2024-21538",
+          "GHSA-3xgq-45jj-v275"
+        ]
       }
     },
     {
@@ -1219,7 +1644,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1233,8 +1660,14 @@
         "ecosystem": "npm",
         "name": "cross-spawn",
         "version": "7.0.3",
-        "fixedVersions": ["6.0.6", "7.0.5"],
-        "advisoryIds": ["CVE-2024-21538", "GHSA-3xgq-45jj-v275"]
+        "fixedVersions": [
+          "6.0.6",
+          "7.0.5"
+        ],
+        "advisoryIds": [
+          "CVE-2024-21538",
+          "GHSA-3xgq-45jj-v275"
+        ]
       }
     },
     {
@@ -1248,7 +1681,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-22", "CWE-269"],
+      "cwe": [
+        "CWE-22",
+        "CWE-269"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1262,8 +1698,13 @@
         "ecosystem": "npm",
         "name": "npm",
         "version": "3.10.10",
-        "fixedVersions": ["6.13.4"],
-        "advisoryIds": ["CVE-2019-16777", "GHSA-4328-8hgf-7wjr"]
+        "fixedVersions": [
+          "6.13.4"
+        ],
+        "advisoryIds": [
+          "CVE-2019-16777",
+          "GHSA-4328-8hgf-7wjr"
+        ]
       }
     },
     {
@@ -1277,7 +1718,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-1333"],
+      "cwe": [
+        "CWE-400",
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1291,8 +1735,13 @@
         "ecosystem": "npm",
         "name": "hawk",
         "version": "1.0.0",
-        "fixedVersions": ["9.0.1"],
-        "advisoryIds": ["CVE-2022-29167", "GHSA-44pw-h2cw-w3vq"]
+        "fixedVersions": [
+          "9.0.1"
+        ],
+        "advisoryIds": [
+          "CVE-2022-29167",
+          "GHSA-44pw-h2cw-w3vq"
+        ]
       }
     },
     {
@@ -1306,7 +1755,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-1333"],
+      "cwe": [
+        "CWE-400",
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1320,8 +1772,13 @@
         "ecosystem": "npm",
         "name": "hawk",
         "version": "3.1.3",
-        "fixedVersions": ["9.0.1"],
-        "advisoryIds": ["CVE-2022-29167", "GHSA-44pw-h2cw-w3vq"]
+        "fixedVersions": [
+          "9.0.1"
+        ],
+        "advisoryIds": [
+          "CVE-2022-29167",
+          "GHSA-44pw-h2cw-w3vq"
+        ]
       }
     },
     {
@@ -1335,7 +1792,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-843", "CWE-1321"],
+      "cwe": [
+        "CWE-843",
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1349,8 +1809,15 @@
         "ecosystem": "npm",
         "name": "set-value",
         "version": "0.4.3",
-        "fixedVersions": ["2.0.1", "3.0.3", "4.0.1"],
-        "advisoryIds": ["CVE-2021-23440", "GHSA-4jqc-8m5r-9rpr"]
+        "fixedVersions": [
+          "2.0.1",
+          "3.0.3",
+          "4.0.1"
+        ],
+        "advisoryIds": [
+          "CVE-2021-23440",
+          "GHSA-4jqc-8m5r-9rpr"
+        ]
       }
     },
     {
@@ -1364,7 +1831,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-843", "CWE-1321"],
+      "cwe": [
+        "CWE-843",
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1378,8 +1848,15 @@
         "ecosystem": "npm",
         "name": "set-value",
         "version": "2.0.0",
-        "fixedVersions": ["2.0.1", "3.0.3", "4.0.1"],
-        "advisoryIds": ["CVE-2021-23440", "GHSA-4jqc-8m5r-9rpr"]
+        "fixedVersions": [
+          "2.0.1",
+          "3.0.3",
+          "4.0.1"
+        ],
+        "advisoryIds": [
+          "CVE-2021-23440",
+          "GHSA-4jqc-8m5r-9rpr"
+        ]
       }
     },
     {
@@ -1393,7 +1870,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-269"],
+      "cwe": [
+        "CWE-269"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1407,8 +1886,13 @@
         "ecosystem": "npm",
         "name": "shelljs",
         "version": "0.3.0",
-        "fixedVersions": ["0.8.5"],
-        "advisoryIds": ["CVE-2022-0144", "GHSA-4rq4-32rv-6wp6"]
+        "fixedVersions": [
+          "0.8.5"
+        ],
+        "advisoryIds": [
+          "CVE-2022-0144",
+          "GHSA-4rq4-32rv-6wp6"
+        ]
       }
     },
     {
@@ -1422,7 +1906,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1436,8 +1922,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "2.4.2",
-        "fixedVersions": ["4.17.11"],
-        "advisoryIds": ["CVE-2018-16487", "GHSA-4xc9-xhrj-v574"]
+        "fixedVersions": [
+          "4.17.11"
+        ],
+        "advisoryIds": [
+          "CVE-2018-16487",
+          "GHSA-4xc9-xhrj-v574"
+        ]
       }
     },
     {
@@ -1451,7 +1942,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-407"],
+      "cwe": [
+        "CWE-400",
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1465,8 +1959,14 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.5.5",
-        "fixedVersions": ["3.15.0", "4.3.0"],
-        "advisoryIds": ["CVE-2026-59869", "GHSA-52cp-r559-cp3m"]
+        "fixedVersions": [
+          "3.15.0",
+          "4.3.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-59869",
+          "GHSA-52cp-r559-cp3m"
+        ]
       }
     },
     {
@@ -1480,7 +1980,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-407"],
+      "cwe": [
+        "CWE-400",
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1494,8 +1997,14 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.6.1",
-        "fixedVersions": ["3.15.0", "4.3.0"],
-        "advisoryIds": ["CVE-2026-59869", "GHSA-52cp-r559-cp3m"]
+        "fixedVersions": [
+          "3.15.0",
+          "4.3.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-59869",
+          "GHSA-52cp-r559-cp3m"
+        ]
       }
     },
     {
@@ -1509,7 +2018,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-407"],
+      "cwe": [
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1523,8 +2034,13 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.5.5",
-        "fixedVersions": ["3.15.1", "4.3.1"],
-        "advisoryIds": ["GHSA-5p4m-2wfm-xmqj"]
+        "fixedVersions": [
+          "3.15.1",
+          "4.3.1"
+        ],
+        "advisoryIds": [
+          "GHSA-5p4m-2wfm-xmqj"
+        ]
       }
     },
     {
@@ -1538,7 +2054,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-407"],
+      "cwe": [
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1552,8 +2070,13 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.6.1",
-        "fixedVersions": ["3.15.1", "4.3.1"],
-        "advisoryIds": ["GHSA-5p4m-2wfm-xmqj"]
+        "fixedVersions": [
+          "3.15.1",
+          "4.3.1"
+        ],
+        "advisoryIds": [
+          "GHSA-5p4m-2wfm-xmqj"
+        ]
       }
     },
     {
@@ -1567,7 +2090,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1581,8 +2106,13 @@
         "ecosystem": "npm",
         "name": "marked",
         "version": "0.3.5",
-        "fixedVersions": ["4.0.10"],
-        "advisoryIds": ["CVE-2022-21681", "GHSA-5v2h-r2cx-5xgj"]
+        "fixedVersions": [
+          "4.0.10"
+        ],
+        "advisoryIds": [
+          "CVE-2022-21681",
+          "GHSA-5v2h-r2cx-5xgj"
+        ]
       }
     },
     {
@@ -1596,7 +2126,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-668"],
+      "cwe": [
+        "CWE-668"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1610,8 +2142,13 @@
         "ecosystem": "npm",
         "name": "kind-of",
         "version": "6.0.2",
-        "fixedVersions": ["6.0.3"],
-        "advisoryIds": ["CVE-2019-20149", "GHSA-6c8f-qphg-qjgp"]
+        "fixedVersions": [
+          "6.0.3"
+        ],
+        "advisoryIds": [
+          "CVE-2019-20149",
+          "GHSA-6c8f-qphg-qjgp"
+        ]
       }
     },
     {
@@ -1625,7 +2162,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-674"],
+      "cwe": [
+        "CWE-400",
+        "CWE-674"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1639,8 +2179,16 @@
         "ecosystem": "npm",
         "name": "brace-expansion",
         "version": "1.1.11",
-        "fixedVersions": ["1.1.19", "2.1.5", "3.0.7", "5.0.10"],
-        "advisoryIds": ["CVE-2026-102276", "GHSA-6j4f-fj2g-mc7p"]
+        "fixedVersions": [
+          "1.1.19",
+          "2.1.5",
+          "3.0.7",
+          "5.0.10"
+        ],
+        "advisoryIds": [
+          "CVE-2026-102276",
+          "GHSA-6j4f-fj2g-mc7p"
+        ]
       }
     },
     {
@@ -1654,7 +2202,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1668,8 +2218,13 @@
         "ecosystem": "npm",
         "name": "nconf",
         "version": "0.10.0",
-        "fixedVersions": ["0.11.4"],
-        "advisoryIds": ["CVE-2022-21803", "GHSA-6xwr-q98w-rvg7"]
+        "fixedVersions": [
+          "0.11.4"
+        ],
+        "advisoryIds": [
+          "CVE-2022-21803",
+          "GHSA-6xwr-q98w-rvg7"
+        ]
       }
     },
     {
@@ -1683,7 +2238,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1697,8 +2254,13 @@
         "ecosystem": "npm",
         "name": "nconf",
         "version": "0.6.9",
-        "fixedVersions": ["0.11.4"],
-        "advisoryIds": ["CVE-2022-21803", "GHSA-6xwr-q98w-rvg7"]
+        "fixedVersions": [
+          "0.11.4"
+        ],
+        "advisoryIds": [
+          "CVE-2022-21803",
+          "GHSA-6xwr-q98w-rvg7"
+        ]
       }
     },
     {
@@ -1712,7 +2274,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1726,8 +2290,14 @@
         "ecosystem": "npm",
         "name": "trim-newlines",
         "version": "1.0.0",
-        "fixedVersions": ["3.0.1", "4.0.1"],
-        "advisoryIds": ["CVE-2021-33623", "GHSA-7p7h-4mm5-852v"]
+        "fixedVersions": [
+          "3.0.1",
+          "4.0.1"
+        ],
+        "advisoryIds": [
+          "CVE-2021-33623",
+          "GHSA-7p7h-4mm5-852v"
+        ]
       }
     },
     {
@@ -1741,7 +2311,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-22"],
+      "cwe": [
+        "CWE-22"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1756,7 +2328,10 @@
         "name": "extract-zip",
         "version": "1.6.7",
         "fixedVersions": [],
-        "advisoryIds": ["CVE-2026-19693", "GHSA-7pqw-9j4j-h8q3"]
+        "advisoryIds": [
+          "CVE-2026-19693",
+          "GHSA-7pqw-9j4j-h8q3"
+        ]
       }
     },
     {
@@ -1770,7 +2345,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-789"],
+      "cwe": [
+        "CWE-789"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1784,8 +2361,13 @@
         "ecosystem": "npm",
         "name": "adm-zip",
         "version": "0.4.4",
-        "fixedVersions": ["0.6.1"],
-        "advisoryIds": ["CVE-2026-77301", "GHSA-7q85-xj36-vmfc"]
+        "fixedVersions": [
+          "0.6.1"
+        ],
+        "advisoryIds": [
+          "CVE-2026-77301",
+          "GHSA-7q85-xj36-vmfc"
+        ]
       }
     },
     {
@@ -1799,7 +2381,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-407"],
+      "cwe": [
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1813,8 +2397,20 @@
         "ecosystem": "npm",
         "name": "minimatch",
         "version": "3.0.4",
-        "fixedVersions": ["10.2.3", "3.1.3", "4.2.5", "5.1.8", "6.2.2", "7.4.8", "8.0.6", "9.0.7"],
-        "advisoryIds": ["CVE-2026-27903", "GHSA-7r86-cg39-jmmj"]
+        "fixedVersions": [
+          "10.2.3",
+          "3.1.3",
+          "4.2.5",
+          "5.1.8",
+          "6.2.2",
+          "7.4.8",
+          "8.0.6",
+          "9.0.7"
+        ],
+        "advisoryIds": [
+          "CVE-2026-27903",
+          "GHSA-7r86-cg39-jmmj"
+        ]
       }
     },
     {
@@ -1828,7 +2424,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-407"],
+      "cwe": [
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1842,8 +2440,20 @@
         "ecosystem": "npm",
         "name": "minimatch",
         "version": "0.3.0",
-        "fixedVersions": ["10.2.3", "3.1.3", "4.2.5", "5.1.8", "6.2.2", "7.4.8", "8.0.6", "9.0.7"],
-        "advisoryIds": ["CVE-2026-27903", "GHSA-7r86-cg39-jmmj"]
+        "fixedVersions": [
+          "10.2.3",
+          "3.1.3",
+          "4.2.5",
+          "5.1.8",
+          "6.2.2",
+          "7.4.8",
+          "8.0.6",
+          "9.0.7"
+        ],
+        "advisoryIds": [
+          "CVE-2026-27903",
+          "GHSA-7r86-cg39-jmmj"
+        ]
       }
     },
     {
@@ -1857,7 +2467,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-248", "CWE-400"],
+      "cwe": [
+        "CWE-248",
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1871,8 +2484,13 @@
         "ecosystem": "npm",
         "name": "adm-zip",
         "version": "0.4.4",
-        "fixedVersions": ["0.6.1"],
-        "advisoryIds": ["CVE-2026-114102", "GHSA-8238-w5pm-2374"]
+        "fixedVersions": [
+          "0.6.1"
+        ],
+        "advisoryIds": [
+          "CVE-2026-114102",
+          "GHSA-8238-w5pm-2374"
+        ]
       }
     },
     {
@@ -1886,7 +2504,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-22", "CWE-27"],
+      "cwe": [
+        "CWE-22",
+        "CWE-27"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1900,8 +2521,13 @@
         "ecosystem": "npm",
         "name": "moment",
         "version": "2.24.0",
-        "fixedVersions": ["2.29.2"],
-        "advisoryIds": ["CVE-2022-24785", "GHSA-8hfj-j24r-96c4"]
+        "fixedVersions": [
+          "2.29.2"
+        ],
+        "advisoryIds": [
+          "CVE-2022-24785",
+          "GHSA-8hfj-j24r-96c4"
+        ]
       }
     },
     {
@@ -1915,7 +2541,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-94"],
+      "cwe": [
+        "CWE-94"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1929,8 +2557,12 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.5.5",
-        "fixedVersions": ["3.13.1"],
-        "advisoryIds": ["GHSA-8j8c-7jfh-h6hx"]
+        "fixedVersions": [
+          "3.13.1"
+        ],
+        "advisoryIds": [
+          "GHSA-8j8c-7jfh-h6hx"
+        ]
       }
     },
     {
@@ -1944,7 +2576,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-94"],
+      "cwe": [
+        "CWE-94"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1958,8 +2592,12 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.6.1",
-        "fixedVersions": ["3.13.1"],
-        "advisoryIds": ["GHSA-8j8c-7jfh-h6hx"]
+        "fixedVersions": [
+          "3.13.1"
+        ],
+        "advisoryIds": [
+          "GHSA-8j8c-7jfh-h6hx"
+        ]
       }
     },
     {
@@ -1973,7 +2611,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-697", "CWE-1333"],
+      "cwe": [
+        "CWE-697",
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -1987,8 +2628,16 @@
         "ecosystem": "npm",
         "name": "ansi-regex",
         "version": "3.0.0",
-        "fixedVersions": ["3.0.1", "4.1.1", "5.0.1", "6.0.1"],
-        "advisoryIds": ["CVE-2021-3807", "GHSA-93q8-gq69-wqmw"]
+        "fixedVersions": [
+          "3.0.1",
+          "4.1.1",
+          "5.0.1",
+          "6.0.1"
+        ],
+        "advisoryIds": [
+          "CVE-2021-3807",
+          "GHSA-93q8-gq69-wqmw"
+        ]
       }
     },
     {
@@ -2002,7 +2651,11 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-770", "CWE-1050"],
+      "cwe": [
+        "CWE-400",
+        "CWE-770",
+        "CWE-1050"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2016,8 +2669,16 @@
         "ecosystem": "npm",
         "name": "ws",
         "version": "1.1.5",
-        "fixedVersions": ["5.2.5", "6.2.4", "7.5.11", "8.21.0"],
-        "advisoryIds": ["CVE-2026-48779", "GHSA-96hv-2xvq-fx4p"]
+        "fixedVersions": [
+          "5.2.5",
+          "6.2.4",
+          "7.5.11",
+          "8.21.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-48779",
+          "GHSA-96hv-2xvq-fx4p"
+        ]
       }
     },
     {
@@ -2031,7 +2692,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2045,8 +2708,14 @@
         "ecosystem": "npm",
         "name": "debug",
         "version": "2.2.0",
-        "fixedVersions": ["2.6.9", "3.1.0"],
-        "advisoryIds": ["CVE-2017-20165", "GHSA-9vvw-cc9w-f27h"]
+        "fixedVersions": [
+          "2.6.9",
+          "3.1.0"
+        ],
+        "advisoryIds": [
+          "CVE-2017-20165",
+          "GHSA-9vvw-cc9w-f27h"
+        ]
       }
     },
     {
@@ -2060,7 +2729,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2074,8 +2745,15 @@
         "ecosystem": "npm",
         "name": "semver",
         "version": "5.6.0",
-        "fixedVersions": ["5.7.2", "6.3.1", "7.5.2"],
-        "advisoryIds": ["CVE-2022-25883", "GHSA-c2qf-rxjj-qqgw"]
+        "fixedVersions": [
+          "5.7.2",
+          "6.3.1",
+          "7.5.2"
+        ],
+        "advisoryIds": [
+          "CVE-2022-25883",
+          "GHSA-c2qf-rxjj-qqgw"
+        ]
       }
     },
     {
@@ -2089,7 +2767,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2104,7 +2784,10 @@
         "name": "hoek",
         "version": "0.9.1",
         "fixedVersions": [],
-        "advisoryIds": ["CVE-2020-36604", "GHSA-c429-5p7v-vgjp"]
+        "advisoryIds": [
+          "CVE-2020-36604",
+          "GHSA-c429-5p7v-vgjp"
+        ]
       }
     },
     {
@@ -2118,7 +2801,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2133,7 +2818,10 @@
         "name": "hoek",
         "version": "2.16.3",
         "fixedVersions": [],
-        "advisoryIds": ["CVE-2020-36604", "GHSA-c429-5p7v-vgjp"]
+        "advisoryIds": [
+          "CVE-2020-36604",
+          "GHSA-c429-5p7v-vgjp"
+        ]
       }
     },
     {
@@ -2147,7 +2835,11 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-20", "CWE-915", "CWE-1321"],
+      "cwe": [
+        "CWE-20",
+        "CWE-915",
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2161,8 +2853,15 @@
         "ecosystem": "npm",
         "name": "y18n",
         "version": "3.2.1",
-        "fixedVersions": ["3.2.2", "4.0.1", "5.0.5"],
-        "advisoryIds": ["CVE-2020-7774", "GHSA-c4w7-xm78-47vh"]
+        "fixedVersions": [
+          "3.2.2",
+          "4.0.1",
+          "5.0.5"
+        ],
+        "advisoryIds": [
+          "CVE-2020-7774",
+          "GHSA-c4w7-xm78-47vh"
+        ]
       }
     },
     {
@@ -2176,7 +2875,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2190,8 +2891,13 @@
         "ecosystem": "npm",
         "name": "uglify-js",
         "version": "2.4.24",
-        "fixedVersions": ["2.6.0"],
-        "advisoryIds": ["CVE-2015-8858", "GHSA-c9f4-xj24-8jqx"]
+        "fixedVersions": [
+          "2.6.0"
+        ],
+        "advisoryIds": [
+          "CVE-2015-8858",
+          "GHSA-c9f4-xj24-8jqx"
+        ]
       }
     },
     {
@@ -2205,7 +2911,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-1333"],
+      "cwe": [
+        "CWE-400",
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2219,8 +2928,13 @@
         "ecosystem": "npm",
         "name": "minimatch",
         "version": "0.3.0",
-        "fixedVersions": ["3.0.5"],
-        "advisoryIds": ["CVE-2022-3517", "GHSA-f8q6-p94x-37v3"]
+        "fixedVersions": [
+          "3.0.5"
+        ],
+        "advisoryIds": [
+          "CVE-2022-3517",
+          "GHSA-f8q6-p94x-37v3"
+        ]
       }
     },
     {
@@ -2234,7 +2948,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-1333"],
+      "cwe": [
+        "CWE-400",
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2248,8 +2965,13 @@
         "ecosystem": "npm",
         "name": "minimatch",
         "version": "3.0.4",
-        "fixedVersions": ["3.0.5"],
-        "advisoryIds": ["CVE-2022-3517", "GHSA-f8q6-p94x-37v3"]
+        "fixedVersions": [
+          "3.0.5"
+        ],
+        "advisoryIds": [
+          "CVE-2022-3517",
+          "GHSA-f8q6-p94x-37v3"
+        ]
       }
     },
     {
@@ -2263,7 +2985,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2277,8 +3001,13 @@
         "ecosystem": "npm",
         "name": "qs",
         "version": "0.6.6",
-        "fixedVersions": ["1.0.0"],
-        "advisoryIds": ["CVE-2014-10064", "GHSA-f9cm-p3w6-xvr3"]
+        "fixedVersions": [
+          "1.0.0"
+        ],
+        "advisoryIds": [
+          "CVE-2014-10064",
+          "GHSA-f9cm-p3w6-xvr3"
+        ]
       }
     },
     {
@@ -2292,7 +3021,11 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-425", "CWE-471", "CWE-1321"],
+      "cwe": [
+        "CWE-425",
+        "CWE-471",
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2306,8 +3039,14 @@
         "ecosystem": "npm",
         "name": "dot-prop",
         "version": "4.2.0",
-        "fixedVersions": ["4.2.1", "5.1.1"],
-        "advisoryIds": ["CVE-2020-8116", "GHSA-ff7x-qrg7-qggm"]
+        "fixedVersions": [
+          "4.2.1",
+          "5.1.1"
+        ],
+        "advisoryIds": [
+          "CVE-2020-8116",
+          "GHSA-ff7x-qrg7-qggm"
+        ]
       }
     },
     {
@@ -2321,7 +3060,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2335,8 +3076,14 @@
         "ecosystem": "npm",
         "name": "async",
         "version": "2.6.1",
-        "fixedVersions": ["2.6.4", "3.2.2"],
-        "advisoryIds": ["CVE-2021-43138", "GHSA-fwr7-v2mv-hh25"]
+        "fixedVersions": [
+          "2.6.4",
+          "3.2.2"
+        ],
+        "advisoryIds": [
+          "CVE-2021-43138",
+          "GHSA-fwr7-v2mv-hh25"
+        ]
       }
     },
     {
@@ -2350,7 +3097,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2364,7 +3113,9 @@
         "ecosystem": "npm",
         "name": "websocket-extensions",
         "version": "0.1.3",
-        "fixedVersions": ["0.1.4"],
+        "fixedVersions": [
+          "0.1.4"
+        ],
         "advisoryIds": [
           "CVE-2020-7662",
           "GHSA-g78m-2chm-r7qv",
@@ -2383,7 +3134,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2397,8 +3150,13 @@
         "ecosystem": "npm",
         "name": "tough-cookie",
         "version": "2.2.2",
-        "fixedVersions": ["2.3.3"],
-        "advisoryIds": ["CVE-2017-15010", "GHSA-g7q5-pjjr-gqvp"]
+        "fixedVersions": [
+          "2.3.3"
+        ],
+        "advisoryIds": [
+          "CVE-2017-15010",
+          "GHSA-g7q5-pjjr-gqvp"
+        ]
       }
     },
     {
@@ -2412,7 +3170,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-20"],
+      "cwe": [
+        "CWE-20"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2426,8 +3186,16 @@
         "ecosystem": "npm",
         "name": "qs",
         "version": "0.6.6",
-        "fixedVersions": ["6.0.4", "6.1.2", "6.2.3", "6.3.2"],
-        "advisoryIds": ["CVE-2017-1000048", "GHSA-gqgv-6jq5-jjj9"]
+        "fixedVersions": [
+          "6.0.4",
+          "6.1.2",
+          "6.2.3",
+          "6.3.2"
+        ],
+        "advisoryIds": [
+          "CVE-2017-1000048",
+          "GHSA-gqgv-6jq5-jjj9"
+        ]
       }
     },
     {
@@ -2441,7 +3209,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-20"],
+      "cwe": [
+        "CWE-20"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2455,8 +3225,16 @@
         "ecosystem": "npm",
         "name": "qs",
         "version": "5.2.1",
-        "fixedVersions": ["6.0.4", "6.1.2", "6.2.3", "6.3.2"],
-        "advisoryIds": ["CVE-2017-1000048", "GHSA-gqgv-6jq5-jjj9"]
+        "fixedVersions": [
+          "6.0.4",
+          "6.1.2",
+          "6.2.3",
+          "6.3.2"
+        ],
+        "advisoryIds": [
+          "CVE-2017-1000048",
+          "GHSA-gqgv-6jq5-jjj9"
+        ]
       }
     },
     {
@@ -2470,7 +3248,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-1050"],
+      "cwe": [
+        "CWE-400",
+        "CWE-1050"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2484,8 +3265,13 @@
         "ecosystem": "npm",
         "name": "braces",
         "version": "2.3.2",
-        "fixedVersions": ["3.0.3"],
-        "advisoryIds": ["CVE-2024-4068", "GHSA-grv7-fg5c-xmjg"]
+        "fixedVersions": [
+          "3.0.3"
+        ],
+        "advisoryIds": [
+          "CVE-2024-4068",
+          "GHSA-grv7-fg5c-xmjg"
+        ]
       }
     },
     {
@@ -2499,7 +3285,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2513,8 +3301,12 @@
         "ecosystem": "npm",
         "name": "diff",
         "version": "1.4.0",
-        "fixedVersions": ["3.5.0"],
-        "advisoryIds": ["GHSA-h6ch-v84p-w6p9"]
+        "fixedVersions": [
+          "3.5.0"
+        ],
+        "advisoryIds": [
+          "GHSA-h6ch-v84p-w6p9"
+        ]
       }
     },
     {
@@ -2528,7 +3320,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-93"],
+      "cwe": [
+        "CWE-93"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2542,8 +3336,15 @@
         "ecosystem": "npm",
         "name": "form-data",
         "version": "2.1.4",
-        "fixedVersions": ["2.5.6", "3.0.5", "4.0.6"],
-        "advisoryIds": ["CVE-2026-12143", "GHSA-hmw2-7cc7-3qxx"]
+        "fixedVersions": [
+          "2.5.6",
+          "3.0.5",
+          "4.0.6"
+        ],
+        "advisoryIds": [
+          "CVE-2026-12143",
+          "GHSA-hmw2-7cc7-3qxx"
+        ]
       }
     },
     {
@@ -2557,7 +3358,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-93"],
+      "cwe": [
+        "CWE-93"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2571,8 +3374,15 @@
         "ecosystem": "npm",
         "name": "form-data",
         "version": "1.0.1",
-        "fixedVersions": ["2.5.6", "3.0.5", "4.0.6"],
-        "advisoryIds": ["CVE-2026-12143", "GHSA-hmw2-7cc7-3qxx"]
+        "fixedVersions": [
+          "2.5.6",
+          "3.0.5",
+          "4.0.6"
+        ],
+        "advisoryIds": [
+          "CVE-2026-12143",
+          "GHSA-hmw2-7cc7-3qxx"
+        ]
       }
     },
     {
@@ -2586,7 +3396,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-93"],
+      "cwe": [
+        "CWE-93"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2600,8 +3412,15 @@
         "ecosystem": "npm",
         "name": "form-data",
         "version": "0.1.4",
-        "fixedVersions": ["2.5.6", "3.0.5", "4.0.6"],
-        "advisoryIds": ["CVE-2026-12143", "GHSA-hmw2-7cc7-3qxx"]
+        "fixedVersions": [
+          "2.5.6",
+          "3.0.5",
+          "4.0.6"
+        ],
+        "advisoryIds": [
+          "CVE-2026-12143",
+          "GHSA-hmw2-7cc7-3qxx"
+        ]
       }
     },
     {
@@ -2615,7 +3434,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-93"],
+      "cwe": [
+        "CWE-93"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2629,8 +3450,15 @@
         "ecosystem": "npm",
         "name": "form-data",
         "version": "2.3.3",
-        "fixedVersions": ["2.5.6", "3.0.5", "4.0.6"],
-        "advisoryIds": ["CVE-2026-12143", "GHSA-hmw2-7cc7-3qxx"]
+        "fixedVersions": [
+          "2.5.6",
+          "3.0.5",
+          "4.0.6"
+        ],
+        "advisoryIds": [
+          "CVE-2026-12143",
+          "GHSA-hmw2-7cc7-3qxx"
+        ]
       }
     },
     {
@@ -2644,7 +3472,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2669,7 +3499,10 @@
           "6.8.3",
           "6.9.7"
         ],
-        "advisoryIds": ["CVE-2022-24999", "GHSA-hrpp-h998-j3pp"]
+        "advisoryIds": [
+          "CVE-2022-24999",
+          "GHSA-hrpp-h998-j3pp"
+        ]
       }
     },
     {
@@ -2683,7 +3516,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2708,7 +3543,10 @@
           "6.8.3",
           "6.9.7"
         ],
-        "advisoryIds": ["CVE-2022-24999", "GHSA-hrpp-h998-j3pp"]
+        "advisoryIds": [
+          "CVE-2022-24999",
+          "GHSA-hrpp-h998-j3pp"
+        ]
       }
     },
     {
@@ -2722,7 +3560,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2747,7 +3587,10 @@
           "6.8.3",
           "6.9.7"
         ],
-        "advisoryIds": ["CVE-2022-24999", "GHSA-hrpp-h998-j3pp"]
+        "advisoryIds": [
+          "CVE-2022-24999",
+          "GHSA-hrpp-h998-j3pp"
+        ]
       }
     },
     {
@@ -2761,7 +3604,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2786,7 +3631,10 @@
           "6.8.3",
           "6.9.7"
         ],
-        "advisoryIds": ["CVE-2022-24999", "GHSA-hrpp-h998-j3pp"]
+        "advisoryIds": [
+          "CVE-2022-24999",
+          "GHSA-hrpp-h998-j3pp"
+        ]
       }
     },
     {
@@ -2800,7 +3648,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2814,8 +3664,13 @@
         "ecosystem": "npm",
         "name": "minimatch",
         "version": "0.3.0",
-        "fixedVersions": ["3.0.2"],
-        "advisoryIds": ["CVE-2016-10540", "GHSA-hxm2-r34f-qmc5"]
+        "fixedVersions": [
+          "3.0.2"
+        ],
+        "advisoryIds": [
+          "CVE-2016-10540",
+          "GHSA-hxm2-r34f-qmc5"
+        ]
       }
     },
     {
@@ -2829,7 +3684,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-732"],
+      "cwe": [
+        "CWE-732"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2843,8 +3700,13 @@
         "ecosystem": "npm",
         "name": "adm-zip",
         "version": "0.4.4",
-        "fixedVersions": ["0.6.1"],
-        "advisoryIds": ["CVE-2026-102282", "GHSA-j5f4-cc29-5x44"]
+        "fixedVersions": [
+          "0.6.1"
+        ],
+        "advisoryIds": [
+          "CVE-2026-102282",
+          "GHSA-j5f4-cc29-5x44"
+        ]
       }
     },
     {
@@ -2858,7 +3720,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2872,8 +3736,14 @@
         "ecosystem": "npm",
         "name": "hawk",
         "version": "1.0.0",
-        "fixedVersions": ["3.1.3", "4.1.1"],
-        "advisoryIds": ["CVE-2016-2515", "GHSA-jcpv-g9rr-qxrc"]
+        "fixedVersions": [
+          "3.1.3",
+          "4.1.1"
+        ],
+        "advisoryIds": [
+          "CVE-2016-2515",
+          "GHSA-jcpv-g9rr-qxrc"
+        ]
       }
     },
     {
@@ -2887,7 +3757,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2901,8 +3773,13 @@
         "ecosystem": "npm",
         "name": "qs",
         "version": "0.6.6",
-        "fixedVersions": ["1.0.0"],
-        "advisoryIds": ["CVE-2014-7191", "GHSA-jjv7-qpx3-h62q"]
+        "fixedVersions": [
+          "1.0.0"
+        ],
+        "advisoryIds": [
+          "CVE-2014-7191",
+          "GHSA-jjv7-qpx3-h62q"
+        ]
       }
     },
     {
@@ -2916,7 +3793,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-22"],
+      "cwe": [
+        "CWE-22"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2931,7 +3810,10 @@
         "name": "extract-zip",
         "version": "1.6.7",
         "fixedVersions": [],
-        "advisoryIds": ["CVE-2026-56876", "GHSA-jmr9-qjv8-65gv"]
+        "advisoryIds": [
+          "CVE-2026-56876",
+          "GHSA-jmr9-qjv8-65gv"
+        ]
       }
     },
     {
@@ -2945,7 +3827,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2959,8 +3843,14 @@
         "ecosystem": "npm",
         "name": "hoek",
         "version": "2.16.3",
-        "fixedVersions": ["4.2.1", "5.0.3"],
-        "advisoryIds": ["CVE-2018-3728", "GHSA-jp4x-w63m-7wgm"]
+        "fixedVersions": [
+          "4.2.1",
+          "5.0.3"
+        ],
+        "advisoryIds": [
+          "CVE-2018-3728",
+          "GHSA-jp4x-w63m-7wgm"
+        ]
       }
     },
     {
@@ -2974,7 +3864,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -2988,8 +3880,14 @@
         "ecosystem": "npm",
         "name": "hoek",
         "version": "0.9.1",
-        "fixedVersions": ["4.2.1", "5.0.3"],
-        "advisoryIds": ["CVE-2018-3728", "GHSA-jp4x-w63m-7wgm"]
+        "fixedVersions": [
+          "4.2.1",
+          "5.0.3"
+        ],
+        "advisoryIds": [
+          "CVE-2018-3728",
+          "GHSA-jp4x-w63m-7wgm"
+        ]
       }
     },
     {
@@ -3003,7 +3901,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1188"],
+      "cwe": [
+        "CWE-1188"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3017,8 +3917,13 @@
         "ecosystem": "npm",
         "name": "grunt",
         "version": "1.0.3",
-        "fixedVersions": ["1.3.0"],
-        "advisoryIds": ["CVE-2020-7729", "GHSA-m5pj-vjjf-4m3h"]
+        "fixedVersions": [
+          "1.3.0"
+        ],
+        "advisoryIds": [
+          "CVE-2020-7729",
+          "GHSA-m5pj-vjjf-4m3h"
+        ]
       }
     },
     {
@@ -3032,7 +3937,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-59", "CWE-61"],
+      "cwe": [
+        "CWE-59",
+        "CWE-61"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3046,8 +3954,13 @@
         "ecosystem": "npm",
         "name": "npm",
         "version": "3.10.10",
-        "fixedVersions": ["6.13.3"],
-        "advisoryIds": ["CVE-2019-16775", "GHSA-m6cx-g6qm-p2cx"]
+        "fixedVersions": [
+          "6.13.3"
+        ],
+        "advisoryIds": [
+          "CVE-2019-16775",
+          "GHSA-m6cx-g6qm-p2cx"
+        ]
       }
     },
     {
@@ -3075,8 +3988,12 @@
         "ecosystem": "npm",
         "name": "mongodb",
         "version": "2.2.36",
-        "fixedVersions": ["3.1.13"],
-        "advisoryIds": ["GHSA-mh5c-679w-hh4r"]
+        "fixedVersions": [
+          "3.1.13"
+        ],
+        "advisoryIds": [
+          "GHSA-mh5c-679w-hh4r"
+        ]
       }
     },
     {
@@ -3090,7 +4007,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-770"],
+      "cwe": [
+        "CWE-400",
+        "CWE-770"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3104,8 +4024,16 @@
         "ecosystem": "npm",
         "name": "brace-expansion",
         "version": "1.1.11",
-        "fixedVersions": ["1.1.17", "2.1.3", "3.0.3", "5.0.8"],
-        "advisoryIds": ["CVE-2026-14257", "GHSA-mh99-v99m-4gvg"]
+        "fixedVersions": [
+          "1.1.17",
+          "2.1.3",
+          "3.0.3",
+          "5.0.8"
+        ],
+        "advisoryIds": [
+          "CVE-2026-14257",
+          "GHSA-mh99-v99m-4gvg"
+        ]
       }
     },
     {
@@ -3119,7 +4047,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-770", "CWE-1321"],
+      "cwe": [
+        "CWE-770",
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3133,8 +4064,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "4.17.11",
-        "fixedVersions": ["4.17.19"],
-        "advisoryIds": ["CVE-2020-8203", "GHSA-p6mc-m468-83gw"]
+        "fixedVersions": [
+          "4.17.19"
+        ],
+        "advisoryIds": [
+          "CVE-2020-8203",
+          "GHSA-p6mc-m468-83gw"
+        ]
       }
     },
     {
@@ -3148,7 +4084,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-732"],
+      "cwe": [
+        "CWE-732"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3162,8 +4100,13 @@
         "ecosystem": "npm",
         "name": "npm",
         "version": "3.10.10",
-        "fixedVersions": ["5.7.1"],
-        "advisoryIds": ["CVE-2018-7408", "GHSA-ph34-pc88-72gc"]
+        "fixedVersions": [
+          "5.7.1"
+        ],
+        "advisoryIds": [
+          "CVE-2018-7408",
+          "GHSA-ph34-pc88-72gc"
+        ]
       }
     },
     {
@@ -3177,7 +4120,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-22"],
+      "cwe": [
+        "CWE-22"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3191,8 +4136,13 @@
         "ecosystem": "npm",
         "name": "tmp",
         "version": "0.0.24",
-        "fixedVersions": ["0.2.6"],
-        "advisoryIds": ["CVE-2026-44705", "GHSA-ph9p-34f9-6g65"]
+        "fixedVersions": [
+          "0.2.6"
+        ],
+        "advisoryIds": [
+          "CVE-2026-44705",
+          "GHSA-ph9p-34f9-6g65"
+        ]
       }
     },
     {
@@ -3206,7 +4156,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-22"],
+      "cwe": [
+        "CWE-22"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3220,8 +4172,13 @@
         "ecosystem": "npm",
         "name": "tmp",
         "version": "0.1.0",
-        "fixedVersions": ["0.2.6"],
-        "advisoryIds": ["CVE-2026-44705", "GHSA-ph9p-34f9-6g65"]
+        "fixedVersions": [
+          "0.2.6"
+        ],
+        "advisoryIds": [
+          "CVE-2026-44705",
+          "GHSA-ph9p-34f9-6g65"
+        ]
       }
     },
     {
@@ -3235,7 +4192,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-674"],
+      "cwe": [
+        "CWE-400",
+        "CWE-674"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3249,8 +4209,16 @@
         "ecosystem": "npm",
         "name": "brace-expansion",
         "version": "1.1.11",
-        "fixedVersions": ["1.1.20", "2.1.6", "3.0.8", "5.0.11"],
-        "advisoryIds": ["CVE-2026-102278", "GHSA-qhr7-859c-m2p7"]
+        "fixedVersions": [
+          "1.1.20",
+          "2.1.6",
+          "3.0.8",
+          "5.0.11"
+        ],
+        "advisoryIds": [
+          "CVE-2026-102278",
+          "GHSA-qhr7-859c-m2p7"
+        ]
       }
     },
     {
@@ -3264,7 +4232,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-674", "CWE-770"],
+      "cwe": [
+        "CWE-674",
+        "CWE-770"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3278,8 +4249,13 @@
         "ecosystem": "npm",
         "name": "underscore",
         "version": "1.9.1",
-        "fixedVersions": ["1.13.8"],
-        "advisoryIds": ["CVE-2026-27601", "GHSA-qpx9-hpmf-5gmw"]
+        "fixedVersions": [
+          "1.13.8"
+        ],
+        "advisoryIds": [
+          "CVE-2026-27601",
+          "GHSA-qpx9-hpmf-5gmw"
+        ]
       }
     },
     {
@@ -3293,7 +4269,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-674", "CWE-770"],
+      "cwe": [
+        "CWE-674",
+        "CWE-770"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3307,8 +4286,13 @@
         "ecosystem": "npm",
         "name": "underscore",
         "version": "1.8.3",
-        "fixedVersions": ["1.13.8"],
-        "advisoryIds": ["CVE-2026-27601", "GHSA-qpx9-hpmf-5gmw"]
+        "fixedVersions": [
+          "1.13.8"
+        ],
+        "advisoryIds": [
+          "CVE-2026-27601",
+          "GHSA-qpx9-hpmf-5gmw"
+        ]
       }
     },
     {
@@ -3322,7 +4306,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3336,8 +4322,14 @@
         "ecosystem": "npm",
         "name": "ini",
         "version": "1.3.5",
-        "fixedVersions": ["1.3.6"],
-        "advisoryIds": ["CVE-2020-7788", "GHSA-qqgx-2p2h-9c37", "SNYK-JS-INI-1048974"]
+        "fixedVersions": [
+          "1.3.6"
+        ],
+        "advisoryIds": [
+          "CVE-2020-7788",
+          "GHSA-qqgx-2p2h-9c37",
+          "SNYK-JS-INI-1048974"
+        ]
       }
     },
     {
@@ -3351,7 +4343,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-407"],
+      "cwe": [
+        "CWE-400",
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3365,8 +4360,13 @@
         "ecosystem": "npm",
         "name": "decode-uri-component",
         "version": "0.2.0",
-        "fixedVersions": ["0.5.1"],
-        "advisoryIds": ["CVE-2026-118664", "GHSA-qr28-fpjm-wq7f"]
+        "fixedVersions": [
+          "0.5.1"
+        ],
+        "advisoryIds": [
+          "CVE-2026-118664",
+          "GHSA-qr28-fpjm-wq7f"
+        ]
       }
     },
     {
@@ -3380,7 +4380,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-405"],
+      "cwe": [
+        "CWE-405"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3394,8 +4396,13 @@
         "ecosystem": "npm",
         "name": "body-parser",
         "version": "1.18.3",
-        "fixedVersions": ["1.20.3"],
-        "advisoryIds": ["CVE-2024-45590", "GHSA-qwcr-r2fm-qrc7"]
+        "fixedVersions": [
+          "1.20.3"
+        ],
+        "advisoryIds": [
+          "CVE-2024-45590",
+          "GHSA-qwcr-r2fm-qrc7"
+        ]
       }
     },
     {
@@ -3409,7 +4416,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-94"],
+      "cwe": [
+        "CWE-94"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3423,8 +4432,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "4.17.21",
-        "fixedVersions": ["4.18.0"],
-        "advisoryIds": ["CVE-2026-4800", "GHSA-r5fr-rjxr-66jc"]
+        "fixedVersions": [
+          "4.18.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-4800",
+          "GHSA-r5fr-rjxr-66jc"
+        ]
       }
     },
     {
@@ -3438,7 +4452,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-94"],
+      "cwe": [
+        "CWE-94"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3452,8 +4468,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "4.17.20",
-        "fixedVersions": ["4.18.0"],
-        "advisoryIds": ["CVE-2026-4800", "GHSA-r5fr-rjxr-66jc"]
+        "fixedVersions": [
+          "4.18.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-4800",
+          "GHSA-r5fr-rjxr-66jc"
+        ]
       }
     },
     {
@@ -3467,7 +4488,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-94"],
+      "cwe": [
+        "CWE-94"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3481,8 +4504,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "4.17.11",
-        "fixedVersions": ["4.18.0"],
-        "advisoryIds": ["CVE-2026-4800", "GHSA-r5fr-rjxr-66jc"]
+        "fixedVersions": [
+          "4.18.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-4800",
+          "GHSA-r5fr-rjxr-66jc"
+        ]
       }
     },
     {
@@ -3496,7 +4524,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-409"],
+      "cwe": [
+        "CWE-409"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3510,8 +4540,13 @@
         "ecosystem": "npm",
         "name": "adm-zip",
         "version": "0.4.4",
-        "fixedVersions": ["0.6.1"],
-        "advisoryIds": ["CVE-2026-92000", "GHSA-rcw4-f5rp-g42v"]
+        "fixedVersions": [
+          "0.6.1"
+        ],
+        "advisoryIds": [
+          "CVE-2026-92000",
+          "GHSA-rcw4-f5rp-g42v"
+        ]
       }
     },
     {
@@ -3525,7 +4560,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-770"],
+      "cwe": [
+        "CWE-400",
+        "CWE-770"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3539,8 +4577,16 @@
         "ecosystem": "npm",
         "name": "brace-expansion",
         "version": "1.1.11",
-        "fixedVersions": ["1.1.18", "2.1.4", "3.0.6", "5.0.9"],
-        "advisoryIds": ["CVE-2026-69152", "GHSA-rgw5-rvv9-x895"]
+        "fixedVersions": [
+          "1.1.18",
+          "2.1.4",
+          "3.0.6",
+          "5.0.9"
+        ],
+        "advisoryIds": [
+          "CVE-2026-69152",
+          "GHSA-rgw5-rvv9-x895"
+        ]
       }
     },
     {
@@ -3554,7 +4600,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3568,8 +4616,13 @@
         "ecosystem": "npm",
         "name": "path-to-regexp",
         "version": "0.1.7",
-        "fixedVersions": ["0.1.12"],
-        "advisoryIds": ["CVE-2024-52798", "GHSA-rhx6-c78j-4q9w"]
+        "fixedVersions": [
+          "0.1.12"
+        ],
+        "advisoryIds": [
+          "CVE-2024-52798",
+          "GHSA-rhx6-c78j-4q9w"
+        ]
       }
     },
     {
@@ -3583,7 +4636,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-367"],
+      "cwe": [
+        "CWE-367"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3597,8 +4652,13 @@
         "ecosystem": "npm",
         "name": "grunt",
         "version": "1.0.3",
-        "fixedVersions": ["1.5.3"],
-        "advisoryIds": ["CVE-2022-1537", "GHSA-rm36-94g8-835r"]
+        "fixedVersions": [
+          "1.5.3"
+        ],
+        "advisoryIds": [
+          "CVE-2022-1537",
+          "GHSA-rm36-94g8-835r"
+        ]
       }
     },
     {
@@ -3612,7 +4672,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-1333"],
+      "cwe": [
+        "CWE-400",
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3626,8 +4689,13 @@
         "ecosystem": "npm",
         "name": "marked",
         "version": "0.3.5",
-        "fixedVersions": ["4.0.10"],
-        "advisoryIds": ["CVE-2022-21680", "GHSA-rrrm-qjm4-v8hf"]
+        "fixedVersions": [
+          "4.0.10"
+        ],
+        "advisoryIds": [
+          "CVE-2022-21680",
+          "GHSA-rrrm-qjm4-v8hf"
+        ]
       }
     },
     {
@@ -3641,7 +4709,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-20"],
+      "cwe": [
+        "CWE-20"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3655,8 +4725,13 @@
         "ecosystem": "npm",
         "name": "decode-uri-component",
         "version": "0.2.0",
-        "fixedVersions": ["0.2.1"],
-        "advisoryIds": ["CVE-2022-38900", "GHSA-w573-4hg7-7wgq"]
+        "fixedVersions": [
+          "0.2.1"
+        ],
+        "advisoryIds": [
+          "CVE-2022-38900",
+          "GHSA-w573-4hg7-7wgq"
+        ]
       }
     },
     {
@@ -3670,7 +4745,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-787", "CWE-1285"],
+      "cwe": [
+        "CWE-787",
+        "CWE-1285"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3684,8 +4762,16 @@
         "ecosystem": "npm",
         "name": "uuid",
         "version": "3.3.2",
-        "fixedVersions": ["11.1.1", "12.0.1", "13.0.1"],
-        "advisoryIds": ["CVE-2026-41907", "CVE-2026-41988", "GHSA-w5hq-g745-h8pq"]
+        "fixedVersions": [
+          "11.1.1",
+          "12.0.1",
+          "13.0.1"
+        ],
+        "advisoryIds": [
+          "CVE-2026-41907",
+          "CVE-2026-41988",
+          "GHSA-w5hq-g745-h8pq"
+        ]
       }
     },
     {
@@ -3699,7 +4785,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-1333"],
+      "cwe": [
+        "CWE-400",
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3713,8 +4802,13 @@
         "ecosystem": "npm",
         "name": "moment",
         "version": "2.24.0",
-        "fixedVersions": ["2.29.4"],
-        "advisoryIds": ["CVE-2022-31129", "GHSA-wc69-rhjr-hc9g"]
+        "fixedVersions": [
+          "2.29.4"
+        ],
+        "advisoryIds": [
+          "CVE-2022-31129",
+          "GHSA-wc69-rhjr-hc9g"
+        ]
       }
     },
     {
@@ -3728,7 +4822,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3742,8 +4838,14 @@
         "ecosystem": "npm",
         "name": "mime",
         "version": "1.2.11",
-        "fixedVersions": ["1.4.1", "2.0.3"],
-        "advisoryIds": ["CVE-2017-16138", "GHSA-wrvr-8mpx-r7pp"]
+        "fixedVersions": [
+          "1.4.1",
+          "2.0.3"
+        ],
+        "advisoryIds": [
+          "CVE-2017-16138",
+          "GHSA-wrvr-8mpx-r7pp"
+        ]
       }
     },
     {
@@ -3757,7 +4859,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3771,8 +4875,13 @@
         "ecosystem": "npm",
         "name": "i",
         "version": "0.3.6",
-        "fixedVersions": ["0.3.7"],
-        "advisoryIds": ["CVE-2021-3820", "GHSA-x55w-vjjp-222r"]
+        "fixedVersions": [
+          "0.3.7"
+        ],
+        "advisoryIds": [
+          "CVE-2021-3820",
+          "GHSA-x55w-vjjp-222r"
+        ]
       }
     },
     {
@@ -3786,7 +4895,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3800,8 +4911,13 @@
         "ecosystem": "npm",
         "name": "marked",
         "version": "0.3.5",
-        "fixedVersions": ["0.3.9"],
-        "advisoryIds": ["CVE-2017-16114", "GHSA-x5pg-88wf-qq4p"]
+        "fixedVersions": [
+          "0.3.9"
+        ],
+        "advisoryIds": [
+          "CVE-2017-16114",
+          "GHSA-x5pg-88wf-qq4p"
+        ]
       }
     },
     {
@@ -3815,7 +4931,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-22"],
+      "cwe": [
+        "CWE-22"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3829,8 +4947,13 @@
         "ecosystem": "npm",
         "name": "npm",
         "version": "3.10.10",
-        "fixedVersions": ["6.13.3"],
-        "advisoryIds": ["CVE-2019-16776", "GHSA-x8qc-rrcw-4r46"]
+        "fixedVersions": [
+          "6.13.3"
+        ],
+        "advisoryIds": [
+          "CVE-2019-16776",
+          "GHSA-x8qc-rrcw-4r46"
+        ]
       }
     },
     {
@@ -3844,7 +4967,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-789"],
+      "cwe": [
+        "CWE-400",
+        "CWE-789"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3858,9 +4984,42 @@
         "ecosystem": "npm",
         "name": "adm-zip",
         "version": "0.4.4",
-        "fixedVersions": ["0.6.0"],
-        "advisoryIds": ["CVE-2026-39244", "GHSA-xcpc-8h2w-3j85"]
+        "fixedVersions": [
+          "0.6.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-39244",
+          "GHSA-xcpc-8h2w-3j85"
+        ]
       }
+    },
+    {
+      "id": "6392182205ee4abb292e81fef590717f",
+      "ruleId": "codewarden.javascript.open-redirect",
+      "title": "Request input decides where the user is redirected",
+      "message": "Request input decides where the user is redirected. An attacker can send victims through a trusted link to a phishing site (open redirect). Redirect only to relative paths or to an allow-list of destinations.",
+      "scannerSeverity": "medium",
+      "location": {
+        "path": "app/routes/index.js",
+        "startLine": 72,
+        "endLine": 72,
+        "startColumn": 29,
+        "endColumn": 42
+      },
+      "cwe": [
+        "CWE-601"
+      ],
+      "owasp": [
+        "A01:2021"
+      ],
+      "inDiff": false,
+      "provenance": {
+        "runIndex": 0,
+        "resultIndex": 3,
+        "scannerVersion": "1.184.0"
+      },
+      "category": "sast",
+      "tool": "semgrep"
     },
     {
       "id": "330ec5871e5a4f21b18e621ddd5be648",
@@ -3873,7 +5032,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-843", "CWE-1321"],
+      "cwe": [
+        "CWE-843",
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3887,8 +5049,13 @@
         "ecosystem": "npm",
         "name": "jsonpointer",
         "version": "4.0.1",
-        "fixedVersions": ["5.0.0"],
-        "advisoryIds": ["CVE-2021-23807", "GHSA-282f-qqgm-c34q"]
+        "fixedVersions": [
+          "5.0.0"
+        ],
+        "advisoryIds": [
+          "CVE-2021-23807",
+          "GHSA-282f-qqgm-c34q"
+        ]
       }
     },
     {
@@ -3902,7 +5069,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-1333"],
+      "cwe": [
+        "CWE-400",
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3916,8 +5086,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "4.17.11",
-        "fixedVersions": ["4.17.21"],
-        "advisoryIds": ["CVE-2020-28500", "GHSA-29mw-wpgm-hmr9"]
+        "fixedVersions": [
+          "4.17.21"
+        ],
+        "advisoryIds": [
+          "CVE-2020-28500",
+          "GHSA-29mw-wpgm-hmr9"
+        ]
       }
     },
     {
@@ -3931,7 +5106,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-1333"],
+      "cwe": [
+        "CWE-400",
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3945,8 +5123,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "4.17.20",
-        "fixedVersions": ["4.17.21"],
-        "advisoryIds": ["CVE-2020-28500", "GHSA-29mw-wpgm-hmr9"]
+        "fixedVersions": [
+          "4.17.21"
+        ],
+        "advisoryIds": [
+          "CVE-2020-28500",
+          "GHSA-29mw-wpgm-hmr9"
+        ]
       }
     },
     {
@@ -3960,7 +5143,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-1333"],
+      "cwe": [
+        "CWE-400",
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -3974,8 +5160,14 @@
         "ecosystem": "npm",
         "name": "ajv",
         "version": "6.10.0",
-        "fixedVersions": ["6.14.0", "8.18.0"],
-        "advisoryIds": ["CVE-2025-69873", "GHSA-2g4f-4pwh-qvx6"]
+        "fixedVersions": [
+          "6.14.0",
+          "8.18.0"
+        ],
+        "advisoryIds": [
+          "CVE-2025-69873",
+          "GHSA-2g4f-4pwh-qvx6"
+        ]
       }
     },
     {
@@ -3989,7 +5181,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4003,8 +5197,12 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.5.5",
-        "fixedVersions": ["3.13.0"],
-        "advisoryIds": ["GHSA-2pr6-76vf-7546"]
+        "fixedVersions": [
+          "3.13.0"
+        ],
+        "advisoryIds": [
+          "GHSA-2pr6-76vf-7546"
+        ]
       }
     },
     {
@@ -4018,7 +5216,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4032,8 +5232,12 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.6.1",
-        "fixedVersions": ["3.13.0"],
-        "advisoryIds": ["GHSA-2pr6-76vf-7546"]
+        "fixedVersions": [
+          "3.13.0"
+        ],
+        "advisoryIds": [
+          "GHSA-2pr6-76vf-7546"
+        ]
       }
     },
     {
@@ -4047,7 +5251,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-74"],
+      "cwe": [
+        "CWE-74"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4061,8 +5267,14 @@
         "ecosystem": "npm",
         "name": "undefsafe",
         "version": "2.0.2",
-        "fixedVersions": ["2.0.3"],
-        "advisoryIds": ["CVE-2019-10795", "GHSA-332q-7ff2-57h2", "SNYK-JS-UNDEFSAFE-548940"]
+        "fixedVersions": [
+          "2.0.3"
+        ],
+        "advisoryIds": [
+          "CVE-2019-10795",
+          "GHSA-332q-7ff2-57h2",
+          "SNYK-JS-UNDEFSAFE-548940"
+        ]
       }
     },
     {
@@ -4076,7 +5288,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-22"],
+      "cwe": [
+        "CWE-22"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4090,8 +5304,13 @@
         "ecosystem": "npm",
         "name": "adm-zip",
         "version": "0.4.4",
-        "fixedVersions": ["0.4.11"],
-        "advisoryIds": ["CVE-2018-1002204", "GHSA-3v6h-hqm4-2rg6"]
+        "fixedVersions": [
+          "0.4.11"
+        ],
+        "advisoryIds": [
+          "CVE-2018-1002204",
+          "GHSA-3v6h-hqm4-2rg6"
+        ]
       }
     },
     {
@@ -4105,7 +5324,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4119,8 +5340,14 @@
         "ecosystem": "npm",
         "name": "hosted-git-info",
         "version": "2.7.1",
-        "fixedVersions": ["2.8.9", "3.0.8"],
-        "advisoryIds": ["CVE-2021-23362", "GHSA-43f8-2h32-f4cj"]
+        "fixedVersions": [
+          "2.8.9",
+          "3.0.8"
+        ],
+        "advisoryIds": [
+          "CVE-2021-23362",
+          "GHSA-43f8-2h32-f4cj"
+        ]
       }
     },
     {
@@ -4134,7 +5361,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-502"],
+      "cwe": [
+        "CWE-502"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4148,8 +5377,13 @@
         "ecosystem": "npm",
         "name": "bson",
         "version": "1.0.9",
-        "fixedVersions": ["1.1.4"],
-        "advisoryIds": ["CVE-2019-2391", "GHSA-4jwp-vfvf-657p"]
+        "fixedVersions": [
+          "1.1.4"
+        ],
+        "advisoryIds": [
+          "CVE-2019-2391",
+          "GHSA-4jwp-vfvf-657p"
+        ]
       }
     },
     {
@@ -4163,7 +5397,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-248", "CWE-703"],
+      "cwe": [
+        "CWE-248",
+        "CWE-703"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4177,8 +5414,13 @@
         "ecosystem": "npm",
         "name": "qs",
         "version": "6.5.2",
-        "fixedVersions": ["6.16.0"],
-        "advisoryIds": ["CVE-2026-82417", "GHSA-4mjr-xmp4-gh2g"]
+        "fixedVersions": [
+          "6.16.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-82417",
+          "GHSA-4mjr-xmp4-gh2g"
+        ]
       }
     },
     {
@@ -4192,7 +5434,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-248", "CWE-703"],
+      "cwe": [
+        "CWE-248",
+        "CWE-703"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4206,8 +5451,13 @@
         "ecosystem": "npm",
         "name": "qs",
         "version": "5.2.1",
-        "fixedVersions": ["6.16.0"],
-        "advisoryIds": ["CVE-2026-82417", "GHSA-4mjr-xmp4-gh2g"]
+        "fixedVersions": [
+          "6.16.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-82417",
+          "GHSA-4mjr-xmp4-gh2g"
+        ]
       }
     },
     {
@@ -4221,7 +5471,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-248", "CWE-703"],
+      "cwe": [
+        "CWE-248",
+        "CWE-703"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4235,8 +5488,13 @@
         "ecosystem": "npm",
         "name": "qs",
         "version": "6.3.2",
-        "fixedVersions": ["6.16.0"],
-        "advisoryIds": ["CVE-2026-82417", "GHSA-4mjr-xmp4-gh2g"]
+        "fixedVersions": [
+          "6.16.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-82417",
+          "GHSA-4mjr-xmp4-gh2g"
+        ]
       }
     },
     {
@@ -4250,7 +5508,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-269"],
+      "cwe": [
+        "CWE-269"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4264,8 +5524,12 @@
         "ecosystem": "npm",
         "name": "shelljs",
         "version": "0.3.0",
-        "fixedVersions": ["0.8.5"],
-        "advisoryIds": ["GHSA-64g7-mvw6-v9qj"]
+        "fixedVersions": [
+          "0.8.5"
+        ],
+        "advisoryIds": [
+          "GHSA-64g7-mvw6-v9qj"
+        ]
       }
     },
     {
@@ -4279,7 +5543,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-20"],
+      "cwe": [
+        "CWE-20"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4293,8 +5559,13 @@
         "ecosystem": "npm",
         "name": "qs",
         "version": "6.3.2",
-        "fixedVersions": ["6.14.1"],
-        "advisoryIds": ["CVE-2025-15284", "GHSA-6rw7-vpxm-498p"]
+        "fixedVersions": [
+          "6.14.1"
+        ],
+        "advisoryIds": [
+          "CVE-2025-15284",
+          "GHSA-6rw7-vpxm-498p"
+        ]
       }
     },
     {
@@ -4308,7 +5579,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-20"],
+      "cwe": [
+        "CWE-20"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4322,8 +5595,13 @@
         "ecosystem": "npm",
         "name": "qs",
         "version": "0.6.6",
-        "fixedVersions": ["6.14.1"],
-        "advisoryIds": ["CVE-2025-15284", "GHSA-6rw7-vpxm-498p"]
+        "fixedVersions": [
+          "6.14.1"
+        ],
+        "advisoryIds": [
+          "CVE-2025-15284",
+          "GHSA-6rw7-vpxm-498p"
+        ]
       }
     },
     {
@@ -4337,7 +5615,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-20"],
+      "cwe": [
+        "CWE-20"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4351,8 +5631,13 @@
         "ecosystem": "npm",
         "name": "qs",
         "version": "5.2.1",
-        "fixedVersions": ["6.14.1"],
-        "advisoryIds": ["CVE-2025-15284", "GHSA-6rw7-vpxm-498p"]
+        "fixedVersions": [
+          "6.14.1"
+        ],
+        "advisoryIds": [
+          "CVE-2025-15284",
+          "GHSA-6rw7-vpxm-498p"
+        ]
       }
     },
     {
@@ -4366,7 +5651,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-20"],
+      "cwe": [
+        "CWE-20"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4380,8 +5667,13 @@
         "ecosystem": "npm",
         "name": "qs",
         "version": "6.5.2",
-        "fixedVersions": ["6.14.1"],
-        "advisoryIds": ["CVE-2025-15284", "GHSA-6rw7-vpxm-498p"]
+        "fixedVersions": [
+          "6.14.1"
+        ],
+        "advisoryIds": [
+          "CVE-2025-15284",
+          "GHSA-6rw7-vpxm-498p"
+        ]
       }
     },
     {
@@ -4395,7 +5687,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4409,8 +5703,13 @@
         "ecosystem": "npm",
         "name": "tough-cookie",
         "version": "2.4.3",
-        "fixedVersions": ["4.1.3"],
-        "advisoryIds": ["CVE-2023-26136", "GHSA-72xf-g2v4-qvf3"]
+        "fixedVersions": [
+          "4.1.3"
+        ],
+        "advisoryIds": [
+          "CVE-2023-26136",
+          "GHSA-72xf-g2v4-qvf3"
+        ]
       }
     },
     {
@@ -4424,7 +5723,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4438,8 +5739,13 @@
         "ecosystem": "npm",
         "name": "tough-cookie",
         "version": "2.3.4",
-        "fixedVersions": ["4.1.3"],
-        "advisoryIds": ["CVE-2023-26136", "GHSA-72xf-g2v4-qvf3"]
+        "fixedVersions": [
+          "4.1.3"
+        ],
+        "advisoryIds": [
+          "CVE-2023-26136",
+          "GHSA-72xf-g2v4-qvf3"
+        ]
       }
     },
     {
@@ -4453,7 +5759,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4467,8 +5775,13 @@
         "ecosystem": "npm",
         "name": "tough-cookie",
         "version": "2.2.2",
-        "fixedVersions": ["4.1.3"],
-        "advisoryIds": ["CVE-2023-26136", "GHSA-72xf-g2v4-qvf3"]
+        "fixedVersions": [
+          "4.1.3"
+        ],
+        "advisoryIds": [
+          "CVE-2023-26136",
+          "GHSA-72xf-g2v4-qvf3"
+        ]
       }
     },
     {
@@ -4482,7 +5795,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4496,8 +5811,13 @@
         "ecosystem": "npm",
         "name": "xml2js",
         "version": "0.4.4",
-        "fixedVersions": ["0.5.0"],
-        "advisoryIds": ["CVE-2023-0842", "GHSA-776f-qx25-q3cc"]
+        "fixedVersions": [
+          "0.5.0"
+        ],
+        "advisoryIds": [
+          "CVE-2023-0842",
+          "GHSA-776f-qx25-q3cc"
+        ]
       }
     },
     {
@@ -4511,7 +5831,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-79"],
+      "cwe": [
+        "CWE-79"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4525,8 +5847,13 @@
         "ecosystem": "npm",
         "name": "marked",
         "version": "0.3.5",
-        "fixedVersions": ["0.3.7"],
-        "advisoryIds": ["CVE-2017-1000427", "GHSA-7px7-7xjx-hxm8"]
+        "fixedVersions": [
+          "0.3.7"
+        ],
+        "advisoryIds": [
+          "CVE-2017-1000427",
+          "GHSA-7px7-7xjx-hxm8"
+        ]
       }
     },
     {
@@ -4540,7 +5867,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-201"],
+      "cwe": [
+        "CWE-201"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4554,8 +5883,13 @@
         "ecosystem": "npm",
         "name": "request",
         "version": "2.67.0",
-        "fixedVersions": ["2.68.0"],
-        "advisoryIds": ["CVE-2017-16026", "GHSA-7xfp-9c55-5vqj"]
+        "fixedVersions": [
+          "2.68.0"
+        ],
+        "advisoryIds": [
+          "CVE-2017-16026",
+          "GHSA-7xfp-9c55-5vqj"
+        ]
       }
     },
     {
@@ -4569,7 +5903,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-201"],
+      "cwe": [
+        "CWE-201"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4583,8 +5919,13 @@
         "ecosystem": "npm",
         "name": "request",
         "version": "2.36.0",
-        "fixedVersions": ["2.68.0"],
-        "advisoryIds": ["CVE-2017-16026", "GHSA-7xfp-9c55-5vqj"]
+        "fixedVersions": [
+          "2.68.0"
+        ],
+        "advisoryIds": [
+          "CVE-2017-16026",
+          "GHSA-7xfp-9c55-5vqj"
+        ]
       }
     },
     {
@@ -4598,7 +5939,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-532"],
+      "cwe": [
+        "CWE-532"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4612,8 +5955,13 @@
         "ecosystem": "npm",
         "name": "npm",
         "version": "3.10.10",
-        "fixedVersions": ["6.14.6"],
-        "advisoryIds": ["CVE-2020-15095", "GHSA-93f3-23rq-pjfp"]
+        "fixedVersions": [
+          "6.14.6"
+        ],
+        "advisoryIds": [
+          "CVE-2020-15095",
+          "GHSA-93f3-23rq-pjfp"
+        ]
       }
     },
     {
@@ -4627,7 +5975,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4641,8 +5991,13 @@
         "ecosystem": "npm",
         "name": "micromatch",
         "version": "3.1.10",
-        "fixedVersions": ["4.0.8"],
-        "advisoryIds": ["CVE-2024-4067", "GHSA-952p-6rrq-rcjv"]
+        "fixedVersions": [
+          "4.0.8"
+        ],
+        "advisoryIds": [
+          "CVE-2024-4067",
+          "GHSA-952p-6rrq-rcjv"
+        ]
       }
     },
     {
@@ -4670,8 +6025,12 @@
         "ecosystem": "npm",
         "name": "helmet-csp",
         "version": "1.2.2",
-        "fixedVersions": ["2.9.1"],
-        "advisoryIds": ["GHSA-c3m8-x3cg-qm2c"]
+        "fixedVersions": [
+          "2.9.1"
+        ],
+        "advisoryIds": [
+          "GHSA-c3m8-x3cg-qm2c"
+        ]
       }
     },
     {
@@ -4685,7 +6044,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-770"],
+      "cwe": [
+        "CWE-400",
+        "CWE-770"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4699,8 +6061,13 @@
         "ecosystem": "npm",
         "name": "adm-zip",
         "version": "0.4.4",
-        "fixedVersions": ["0.6.1"],
-        "advisoryIds": ["CVE-2026-114103", "GHSA-c6fg-446q-cg94"]
+        "fixedVersions": [
+          "0.6.1"
+        ],
+        "advisoryIds": [
+          "CVE-2026-114103",
+          "GHSA-c6fg-446q-cg94"
+        ]
       }
     },
     {
@@ -4714,7 +6081,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-79"],
+      "cwe": [
+        "CWE-79"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4728,8 +6097,14 @@
         "ecosystem": "npm",
         "name": "serve-static",
         "version": "1.13.2",
-        "fixedVersions": ["1.16.0", "2.1.0"],
-        "advisoryIds": ["CVE-2024-43800", "GHSA-cm22-4g7w-348p"]
+        "fixedVersions": [
+          "1.16.0",
+          "2.1.0"
+        ],
+        "advisoryIds": [
+          "CVE-2024-43800",
+          "GHSA-cm22-4g7w-348p"
+        ]
       }
     },
     {
@@ -4743,7 +6118,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4757,8 +6134,16 @@
         "ecosystem": "npm",
         "name": "brace-expansion",
         "version": "1.1.11",
-        "fixedVersions": ["1.1.13", "2.0.3", "3.0.2", "5.0.5"],
-        "advisoryIds": ["CVE-2026-33750", "GHSA-f886-m6hf-6m8v"]
+        "fixedVersions": [
+          "1.1.13",
+          "2.0.3",
+          "3.0.2",
+          "5.0.5"
+        ],
+        "advisoryIds": [
+          "CVE-2026-33750",
+          "GHSA-f886-m6hf-6m8v"
+        ]
       }
     },
     {
@@ -4772,7 +6157,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-471", "CWE-1321"],
+      "cwe": [
+        "CWE-471",
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4786,8 +6174,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "2.4.2",
-        "fixedVersions": ["4.17.5"],
-        "advisoryIds": ["CVE-2018-3721", "GHSA-fvqr-27wr-82fm"]
+        "fixedVersions": [
+          "4.17.5"
+        ],
+        "advisoryIds": [
+          "CVE-2018-3721",
+          "GHSA-fvqr-27wr-82fm"
+        ]
       }
     },
     {
@@ -4801,7 +6194,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-407"],
+      "cwe": [
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4815,8 +6210,14 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.5.5",
-        "fixedVersions": ["3.15.0", "4.2.0"],
-        "advisoryIds": ["CVE-2026-53550", "GHSA-h67p-54hq-rp68"]
+        "fixedVersions": [
+          "3.15.0",
+          "4.2.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-53550",
+          "GHSA-h67p-54hq-rp68"
+        ]
       }
     },
     {
@@ -4830,7 +6231,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-407"],
+      "cwe": [
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4844,8 +6247,14 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.6.1",
-        "fixedVersions": ["3.15.0", "4.2.0"],
-        "advisoryIds": ["CVE-2026-53550", "GHSA-h67p-54hq-rp68"]
+        "fixedVersions": [
+          "3.15.0",
+          "4.2.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-53550",
+          "GHSA-h67p-54hq-rp68"
+        ]
       }
     },
     {
@@ -4859,7 +6268,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-22"],
+      "cwe": [
+        "CWE-22"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4873,8 +6284,13 @@
         "ecosystem": "npm",
         "name": "grunt",
         "version": "1.0.3",
-        "fixedVersions": ["1.5.2"],
-        "advisoryIds": ["CVE-2022-0436", "GHSA-j383-35pm-c5h4"]
+        "fixedVersions": [
+          "1.5.2"
+        ],
+        "advisoryIds": [
+          "CVE-2022-0436",
+          "GHSA-j383-35pm-c5h4"
+        ]
       }
     },
     {
@@ -4888,7 +6304,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-79"],
+      "cwe": [
+        "CWE-79"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4902,8 +6320,13 @@
         "ecosystem": "npm",
         "name": "send",
         "version": "0.16.2",
-        "fixedVersions": ["0.19.0"],
-        "advisoryIds": ["CVE-2024-43799", "GHSA-m6fv-jmcg-4jfg"]
+        "fixedVersions": [
+          "0.19.0"
+        ],
+        "advisoryIds": [
+          "CVE-2024-43799",
+          "GHSA-m6fv-jmcg-4jfg"
+        ]
       }
     },
     {
@@ -4917,7 +6340,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4931,8 +6356,14 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.6.1",
-        "fixedVersions": ["3.14.2", "4.1.1"],
-        "advisoryIds": ["CVE-2025-64718", "GHSA-mh29-5h37-fv8m"]
+        "fixedVersions": [
+          "3.14.2",
+          "4.1.1"
+        ],
+        "advisoryIds": [
+          "CVE-2025-64718",
+          "GHSA-mh29-5h37-fv8m"
+        ]
       }
     },
     {
@@ -4946,7 +6377,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4960,8 +6393,14 @@
         "ecosystem": "npm",
         "name": "js-yaml",
         "version": "3.5.5",
-        "fixedVersions": ["3.14.2", "4.1.1"],
-        "advisoryIds": ["CVE-2025-64718", "GHSA-mh29-5h37-fv8m"]
+        "fixedVersions": [
+          "3.14.2",
+          "4.1.1"
+        ],
+        "advisoryIds": [
+          "CVE-2025-64718",
+          "GHSA-mh29-5h37-fv8m"
+        ]
       }
     },
     {
@@ -4975,7 +6414,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-770"],
+      "cwe": [
+        "CWE-770"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -4989,8 +6430,13 @@
         "ecosystem": "npm",
         "name": "websocket-driver",
         "version": "0.7.0",
-        "fixedVersions": ["0.7.5"],
-        "advisoryIds": ["CVE-2026-54490", "GHSA-mp7j-qc5w-4988"]
+        "fixedVersions": [
+          "0.7.5"
+        ],
+        "advisoryIds": [
+          "CVE-2026-54490",
+          "GHSA-mp7j-qc5w-4988"
+        ]
       }
     },
     {
@@ -5004,7 +6450,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-436", "CWE-696"],
+      "cwe": [
+        "CWE-436",
+        "CWE-696"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5018,8 +6467,13 @@
         "ecosystem": "npm",
         "name": "adm-zip",
         "version": "0.4.4",
-        "fixedVersions": ["0.6.1"],
-        "advisoryIds": ["CVE-2026-114104", "GHSA-p634-w6r4-rjp2"]
+        "fixedVersions": [
+          "0.6.1"
+        ],
+        "advisoryIds": [
+          "CVE-2026-114104",
+          "GHSA-p634-w6r4-rjp2"
+        ]
       }
     },
     {
@@ -5033,7 +6487,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-918"],
+      "cwe": [
+        "CWE-918"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5048,7 +6504,10 @@
         "name": "request",
         "version": "2.36.0",
         "fixedVersions": [],
-        "advisoryIds": ["CVE-2023-28155", "GHSA-p8p7-x288-28g6"]
+        "advisoryIds": [
+          "CVE-2023-28155",
+          "GHSA-p8p7-x288-28g6"
+        ]
       }
     },
     {
@@ -5062,7 +6521,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-918"],
+      "cwe": [
+        "CWE-918"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5077,7 +6538,10 @@
         "name": "request",
         "version": "2.67.0",
         "fixedVersions": [],
-        "advisoryIds": ["CVE-2023-28155", "GHSA-p8p7-x288-28g6"]
+        "advisoryIds": [
+          "CVE-2023-28155",
+          "GHSA-p8p7-x288-28g6"
+        ]
       }
     },
     {
@@ -5091,7 +6555,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-918"],
+      "cwe": [
+        "CWE-918"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5106,7 +6572,10 @@
         "name": "request",
         "version": "2.88.0",
         "fixedVersions": [],
-        "advisoryIds": ["CVE-2023-28155", "GHSA-p8p7-x288-28g6"]
+        "advisoryIds": [
+          "CVE-2023-28155",
+          "GHSA-p8p7-x288-28g6"
+        ]
       }
     },
     {
@@ -5120,7 +6589,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-918"],
+      "cwe": [
+        "CWE-918"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5135,7 +6606,10 @@
         "name": "request",
         "version": "2.79.0",
         "fixedVersions": [],
-        "advisoryIds": ["CVE-2023-28155", "GHSA-p8p7-x288-28g6"]
+        "advisoryIds": [
+          "CVE-2023-28155",
+          "GHSA-p8p7-x288-28g6"
+        ]
       }
     },
     {
@@ -5149,7 +6623,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5163,8 +6639,13 @@
         "ecosystem": "npm",
         "name": "marked",
         "version": "0.3.5",
-        "fixedVersions": ["0.3.17"],
-        "advisoryIds": ["CVE-2018-25110", "GHSA-p9wx-2529-fp83"]
+        "fixedVersions": [
+          "0.3.17"
+        ],
+        "advisoryIds": [
+          "CVE-2018-25110",
+          "GHSA-p9wx-2529-fp83"
+        ]
       }
     },
     {
@@ -5192,8 +6673,14 @@
         "ecosystem": "npm",
         "name": "got",
         "version": "6.7.1",
-        "fixedVersions": ["11.8.5", "12.1.0"],
-        "advisoryIds": ["CVE-2022-33987", "GHSA-pfrx-2q88-qq97"]
+        "fixedVersions": [
+          "11.8.5",
+          "12.1.0"
+        ],
+        "advisoryIds": [
+          "CVE-2022-33987",
+          "GHSA-pfrx-2q88-qq97"
+        ]
       }
     },
     {
@@ -5207,7 +6694,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-125", "CWE-126"],
+      "cwe": [
+        "CWE-125",
+        "CWE-126"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5221,8 +6711,16 @@
         "ecosystem": "npm",
         "name": "bl",
         "version": "1.0.3",
-        "fixedVersions": ["1.2.3", "2.2.1", "3.0.1", "4.0.3"],
-        "advisoryIds": ["CVE-2020-8244", "GHSA-pp7h-53gx-mx7r"]
+        "fixedVersions": [
+          "1.2.3",
+          "2.2.1",
+          "3.0.1",
+          "4.0.3"
+        ],
+        "advisoryIds": [
+          "CVE-2020-8244",
+          "GHSA-pp7h-53gx-mx7r"
+        ]
       }
     },
     {
@@ -5236,7 +6734,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-407"],
+      "cwe": [
+        "CWE-400",
+        "CWE-407"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5250,8 +6751,16 @@
         "ecosystem": "npm",
         "name": "brace-expansion",
         "version": "1.1.11",
-        "fixedVersions": ["1.1.21", "2.1.7", "3.0.9", "5.0.12"],
-        "advisoryIds": ["CVE-2026-102277", "GHSA-q2hr-2g5m-vwhr"]
+        "fixedVersions": [
+          "1.1.21",
+          "2.1.7",
+          "3.0.9",
+          "5.0.12"
+        ],
+        "advisoryIds": [
+          "CVE-2026-102277",
+          "GHSA-q2hr-2g5m-vwhr"
+        ]
       }
     },
     {
@@ -5265,7 +6774,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5279,8 +6790,13 @@
         "ecosystem": "npm",
         "name": "tough-cookie",
         "version": "2.2.2",
-        "fixedVersions": ["2.3.0"],
-        "advisoryIds": ["CVE-2016-1000232", "GHSA-qhv9-728r-6jqg"]
+        "fixedVersions": [
+          "2.3.0"
+        ],
+        "advisoryIds": [
+          "CVE-2016-1000232",
+          "GHSA-qhv9-728r-6jqg"
+        ]
       }
     },
     {
@@ -5294,7 +6810,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-79"],
+      "cwe": [
+        "CWE-79"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5308,8 +6826,14 @@
         "ecosystem": "npm",
         "name": "express",
         "version": "4.16.4",
-        "fixedVersions": ["4.20.0", "5.0.0"],
-        "advisoryIds": ["CVE-2024-43796", "GHSA-qw6h-vgh9-j6wx"]
+        "fixedVersions": [
+          "4.20.0",
+          "5.0.0"
+        ],
+        "advisoryIds": [
+          "CVE-2024-43796",
+          "GHSA-qw6h-vgh9-j6wx"
+        ]
       }
     },
     {
@@ -5323,7 +6847,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-601", "CWE-1286"],
+      "cwe": [
+        "CWE-601",
+        "CWE-1286"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5337,8 +6864,14 @@
         "ecosystem": "npm",
         "name": "express",
         "version": "4.16.4",
-        "fixedVersions": ["4.19.2", "5.0.0-beta.3"],
-        "advisoryIds": ["CVE-2024-29041", "GHSA-rv95-896h-c2vc"]
+        "fixedVersions": [
+          "4.19.2",
+          "5.0.0-beta.3"
+        ],
+        "advisoryIds": [
+          "CVE-2024-29041",
+          "GHSA-rv95-896h-c2vc"
+        ]
       }
     },
     {
@@ -5352,7 +6885,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-915", "CWE-1321"],
+      "cwe": [
+        "CWE-915",
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5366,8 +6902,13 @@
         "ecosystem": "npm",
         "name": "ajv",
         "version": "6.10.0",
-        "fixedVersions": ["6.12.3"],
-        "advisoryIds": ["CVE-2020-15366", "GHSA-v88g-cgmw-v5xw"]
+        "fixedVersions": [
+          "6.12.3"
+        ],
+        "advisoryIds": [
+          "CVE-2020-15366",
+          "GHSA-v88g-cgmw-v5xw"
+        ]
       }
     },
     {
@@ -5381,7 +6922,12 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-405", "CWE-407", "CWE-1176"],
+      "cwe": [
+        "CWE-400",
+        "CWE-405",
+        "CWE-407",
+        "CWE-1176"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5395,8 +6941,13 @@
         "ecosystem": "npm",
         "name": "decode-uri-component",
         "version": "0.2.0",
-        "fixedVersions": ["0.5.0"],
-        "advisoryIds": ["CVE-2026-45822", "GHSA-vcc3-ghjq-m6fr"]
+        "fixedVersions": [
+          "0.5.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-45822",
+          "GHSA-vcc3-ghjq-m6fr"
+        ]
       }
     },
     {
@@ -5410,7 +6961,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-79"],
+      "cwe": [
+        "CWE-79"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5424,8 +6977,13 @@
         "ecosystem": "npm",
         "name": "marked",
         "version": "0.3.5",
-        "fixedVersions": ["0.3.6"],
-        "advisoryIds": ["CVE-2016-10531", "GHSA-vfvf-mqq8-rwqc"]
+        "fixedVersions": [
+          "0.3.6"
+        ],
+        "advisoryIds": [
+          "CVE-2016-10531",
+          "GHSA-vfvf-mqq8-rwqc"
+        ]
       }
     },
     {
@@ -5439,7 +6997,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5453,8 +7013,14 @@
         "ecosystem": "npm",
         "name": "minimist",
         "version": "0.0.8",
-        "fixedVersions": ["0.2.1", "1.2.3"],
-        "advisoryIds": ["CVE-2020-7598", "GHSA-vh95-rmgr-6w4m"]
+        "fixedVersions": [
+          "0.2.1",
+          "1.2.3"
+        ],
+        "advisoryIds": [
+          "CVE-2020-7598",
+          "GHSA-vh95-rmgr-6w4m"
+        ]
       }
     },
     {
@@ -5468,7 +7034,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5482,8 +7050,14 @@
         "ecosystem": "npm",
         "name": "minimist",
         "version": "0.0.10",
-        "fixedVersions": ["0.2.1", "1.2.3"],
-        "advisoryIds": ["CVE-2020-7598", "GHSA-vh95-rmgr-6w4m"]
+        "fixedVersions": [
+          "0.2.1",
+          "1.2.3"
+        ],
+        "advisoryIds": [
+          "CVE-2020-7598",
+          "GHSA-vh95-rmgr-6w4m"
+        ]
       }
     },
     {
@@ -5497,7 +7071,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5511,8 +7087,14 @@
         "ecosystem": "npm",
         "name": "minimist",
         "version": "1.2.0",
-        "fixedVersions": ["0.2.1", "1.2.3"],
-        "advisoryIds": ["CVE-2020-7598", "GHSA-vh95-rmgr-6w4m"]
+        "fixedVersions": [
+          "0.2.1",
+          "1.2.3"
+        ],
+        "advisoryIds": [
+          "CVE-2020-7598",
+          "GHSA-vh95-rmgr-6w4m"
+        ]
       }
     },
     {
@@ -5526,7 +7108,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1333"],
+      "cwe": [
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5540,8 +7124,13 @@
         "ecosystem": "npm",
         "name": "ms",
         "version": "0.7.1",
-        "fixedVersions": ["2.0.0"],
-        "advisoryIds": ["CVE-2017-20162", "GHSA-w9mr-4mfr-499f"]
+        "fixedVersions": [
+          "2.0.0"
+        ],
+        "advisoryIds": [
+          "CVE-2017-20162",
+          "GHSA-w9mr-4mfr-499f"
+        ]
       }
     },
     {
@@ -5555,7 +7144,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-200"],
+      "cwe": [
+        "CWE-200"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5569,8 +7160,12 @@
         "ecosystem": "npm",
         "name": "tunnel-agent",
         "version": "0.4.3",
-        "fixedVersions": ["0.6.0"],
-        "advisoryIds": ["GHSA-xc7v-wxcw-j472"]
+        "fixedVersions": [
+          "0.6.0"
+        ],
+        "advisoryIds": [
+          "GHSA-xc7v-wxcw-j472"
+        ]
       }
     },
     {
@@ -5584,7 +7179,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5598,8 +7195,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "4.17.11",
-        "fixedVersions": ["4.17.23"],
-        "advisoryIds": ["CVE-2025-13465", "GHSA-xxjr-mmjv-4gpg"]
+        "fixedVersions": [
+          "4.17.23"
+        ],
+        "advisoryIds": [
+          "CVE-2025-13465",
+          "GHSA-xxjr-mmjv-4gpg"
+        ]
       }
     },
     {
@@ -5613,7 +7215,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5627,8 +7231,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "4.17.21",
-        "fixedVersions": ["4.17.23"],
-        "advisoryIds": ["CVE-2025-13465", "GHSA-xxjr-mmjv-4gpg"]
+        "fixedVersions": [
+          "4.17.23"
+        ],
+        "advisoryIds": [
+          "CVE-2025-13465",
+          "GHSA-xxjr-mmjv-4gpg"
+        ]
       }
     },
     {
@@ -5642,7 +7251,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-1321"],
+      "cwe": [
+        "CWE-1321"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5656,8 +7267,13 @@
         "ecosystem": "npm",
         "name": "lodash",
         "version": "4.17.20",
-        "fixedVersions": ["4.17.23"],
-        "advisoryIds": ["CVE-2025-13465", "GHSA-xxjr-mmjv-4gpg"]
+        "fixedVersions": [
+          "4.17.23"
+        ],
+        "advisoryIds": [
+          "CVE-2025-13465",
+          "GHSA-xxjr-mmjv-4gpg"
+        ]
       }
     },
     {
@@ -5685,8 +7301,13 @@
         "ecosystem": "npm",
         "name": "fsevents",
         "version": "1.2.9",
-        "fixedVersions": ["1.2.11"],
-        "advisoryIds": ["GHSA-xv2f-5jw4-v95m", "MAL-2023-462"]
+        "fixedVersions": [
+          "1.2.11"
+        ],
+        "advisoryIds": [
+          "GHSA-xv2f-5jw4-v95m",
+          "MAL-2023-462"
+        ]
       }
     },
     {
@@ -5700,7 +7321,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-59"],
+      "cwe": [
+        "CWE-59"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5714,8 +7337,13 @@
         "ecosystem": "npm",
         "name": "tmp",
         "version": "0.0.24",
-        "fixedVersions": ["0.2.4"],
-        "advisoryIds": ["CVE-2025-54798", "GHSA-52f5-9888-hmc6"]
+        "fixedVersions": [
+          "0.2.4"
+        ],
+        "advisoryIds": [
+          "CVE-2025-54798",
+          "GHSA-52f5-9888-hmc6"
+        ]
       }
     },
     {
@@ -5729,7 +7357,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-59"],
+      "cwe": [
+        "CWE-59"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5743,8 +7373,13 @@
         "ecosystem": "npm",
         "name": "tmp",
         "version": "0.1.0",
-        "fixedVersions": ["0.2.4"],
-        "advisoryIds": ["CVE-2025-54798", "GHSA-52f5-9888-hmc6"]
+        "fixedVersions": [
+          "0.2.4"
+        ],
+        "advisoryIds": [
+          "CVE-2025-54798",
+          "GHSA-52f5-9888-hmc6"
+        ]
       }
     },
     {
@@ -5758,7 +7393,10 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400", "CWE-1333"],
+      "cwe": [
+        "CWE-400",
+        "CWE-1333"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5772,8 +7410,16 @@
         "ecosystem": "npm",
         "name": "diff",
         "version": "1.4.0",
-        "fixedVersions": ["3.5.1", "4.0.4", "5.2.2", "8.0.3"],
-        "advisoryIds": ["CVE-2026-24001", "GHSA-73rr-hh4g-fpgx"]
+        "fixedVersions": [
+          "3.5.1",
+          "4.0.4",
+          "5.2.2",
+          "8.0.3"
+        ],
+        "advisoryIds": [
+          "CVE-2026-24001",
+          "GHSA-73rr-hh4g-fpgx"
+        ]
       }
     },
     {
@@ -5787,7 +7433,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-241"],
+      "cwe": [
+        "CWE-241"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5801,8 +7449,13 @@
         "ecosystem": "npm",
         "name": "on-headers",
         "version": "1.0.1",
-        "fixedVersions": ["1.1.0"],
-        "advisoryIds": ["CVE-2025-7339", "GHSA-76c9-3jph-rj3q"]
+        "fixedVersions": [
+          "1.1.0"
+        ],
+        "advisoryIds": [
+          "CVE-2025-7339",
+          "GHSA-76c9-3jph-rj3q"
+        ]
       }
     },
     {
@@ -5816,7 +7469,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5830,8 +7485,16 @@
         "ecosystem": "npm",
         "name": "debug",
         "version": "3.2.6",
-        "fixedVersions": ["2.6.9", "3.1.0", "3.2.7", "4.3.1"],
-        "advisoryIds": ["CVE-2017-16137", "GHSA-gxpj-cx7g-858c"]
+        "fixedVersions": [
+          "2.6.9",
+          "3.1.0",
+          "3.2.7",
+          "4.3.1"
+        ],
+        "advisoryIds": [
+          "CVE-2017-16137",
+          "GHSA-gxpj-cx7g-858c"
+        ]
       }
     },
     {
@@ -5845,7 +7508,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5859,8 +7524,16 @@
         "ecosystem": "npm",
         "name": "debug",
         "version": "2.2.0",
-        "fixedVersions": ["2.6.9", "3.1.0", "3.2.7", "4.3.1"],
-        "advisoryIds": ["CVE-2017-16137", "GHSA-gxpj-cx7g-858c"]
+        "fixedVersions": [
+          "2.6.9",
+          "3.1.0",
+          "3.2.7",
+          "4.3.1"
+        ],
+        "advisoryIds": [
+          "CVE-2017-16137",
+          "GHSA-gxpj-cx7g-858c"
+        ]
       }
     },
     {
@@ -5874,7 +7547,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-74"],
+      "cwe": [
+        "CWE-74"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5888,8 +7563,13 @@
         "ecosystem": "npm",
         "name": "cookie",
         "version": "0.3.1",
-        "fixedVersions": ["0.7.0"],
-        "advisoryIds": ["CVE-2024-47764", "GHSA-pxg6-pf52-xh8x"]
+        "fixedVersions": [
+          "0.7.0"
+        ],
+        "advisoryIds": [
+          "CVE-2024-47764",
+          "GHSA-pxg6-pf52-xh8x"
+        ]
       }
     },
     {
@@ -5903,7 +7583,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-770"],
+      "cwe": [
+        "CWE-770"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5917,8 +7599,14 @@
         "ecosystem": "npm",
         "name": "body-parser",
         "version": "1.18.3",
-        "fixedVersions": ["1.20.6", "2.3.0"],
-        "advisoryIds": ["CVE-2026-12590", "GHSA-v422-hmwv-36x6"]
+        "fixedVersions": [
+          "1.20.6",
+          "2.3.0"
+        ],
+        "advisoryIds": [
+          "CVE-2026-12590",
+          "GHSA-v422-hmwv-36x6"
+        ]
       }
     },
     {
@@ -5932,7 +7620,9 @@
         "startLine": 1,
         "endLine": 1
       },
-      "cwe": ["CWE-400"],
+      "cwe": [
+        "CWE-400"
+      ],
       "owasp": [],
       "inDiff": false,
       "provenance": {
@@ -5946,8 +7636,16 @@
         "ecosystem": "npm",
         "name": "brace-expansion",
         "version": "1.1.11",
-        "fixedVersions": ["1.1.12", "2.0.2", "3.0.1", "4.0.1"],
-        "advisoryIds": ["CVE-2025-5889", "GHSA-v6h2-p8h4-qcjw"]
+        "fixedVersions": [
+          "1.1.12",
+          "2.0.2",
+          "3.0.1",
+          "4.0.1"
+        ],
+        "advisoryIds": [
+          "CVE-2025-5889",
+          "GHSA-v6h2-p8h4-qcjw"
+        ]
       }
     }
   ]

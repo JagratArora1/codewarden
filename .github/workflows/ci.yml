@@ -76,6 +76,7 @@ jobs:
           npx vitest run packages/core/src/scanners/sandbox-isolation.test.ts
           packages/core/src/scanners/sandbox-hostile-repo.test.ts
           packages/core/src/scanners/sandbox-scan.test.ts
+          packages/core/src/scanners/semgrep-rules.test.ts
         env:
           CODEWARDEN_SANDBOX_IMAGE: codewarden-scanners:local
           CODEWARDEN_OSV_DB_DIR: ${{ runner.temp }}/osv-db
