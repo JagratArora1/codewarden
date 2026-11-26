@@ -1,3 +1,6 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
@@ -131,6 +134,76 @@ describe('createLocalRunner: limits', () => {
     });
     const error = await failure(runner.run(command([]), { cwd: CWD }));
     expect(error.reason).toBe('spawn-failed');
+  });
+});
+
+describe('createLocalRunner: cancellation', () => {
+  /** True while a process with this ID exists. */
+  const alive = (pid: number): boolean => {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  async function until(condition: () => boolean, timeoutMs = 10_000): Promise<void> {
+    const deadline = Date.now() + timeoutMs;
+    while (!condition()) {
+      if (Date.now() > deadline) throw new Error('timed out');
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+  }
+
+  it('kills the scanner when the signal aborts, and rejects as cancelled', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'codewarden-local-cancel-'));
+    try {
+      const pidFile = join(dir, 'pid');
+      const runner = createLocalRunner({ binaries: allFake(`--fake-pidfile=${pidFile}`) });
+      const controller = new AbortController();
+      const run = failure(
+        runner.run(command(['--fake-mode=sleep']), { cwd: CWD, signal: controller.signal }),
+      );
+      await until(() => existsSync(pidFile) && readFileSync(pidFile, 'utf8') !== '');
+      const pid = Number(readFileSync(pidFile, 'utf8'));
+      expect(alive(pid)).toBe(true);
+      const started = Date.now();
+      controller.abort();
+      const error = await run;
+      expect(error).toMatchObject({ tool: 'semgrep', reason: 'cancelled' });
+      expect(error.message).toBe('semgrep was cancelled');
+      expect(Date.now() - started).toBeLessThan(5000);
+      await until(() => !alive(pid));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('starts nothing when the signal is already aborted', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'codewarden-local-cancel-'));
+    try {
+      const pidFile = join(dir, 'pid');
+      const runner = createLocalRunner({
+        binaries: allFake(`--fake-pidfile=${pidFile}`, '--fake-version=1.2.3'),
+      });
+      const signal = AbortSignal.abort();
+      const run = await failure(runner.run(command([]), { cwd: CWD, signal }));
+      expect(run.reason).toBe('cancelled');
+      const version = await failure(runner.version('gitleaks', { signal }));
+      expect(version).toMatchObject({ tool: 'gitleaks', reason: 'cancelled' });
+      expect(existsSync(pidFile)).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('ignores a signal that aborts after the scanner finished', async () => {
+    const runner = createLocalRunner({ binaries: allFake() });
+    const controller = new AbortController();
+    const result = await runner.run(command(['done']), { cwd: CWD, signal: controller.signal });
+    controller.abort();
+    expect(result.exitCode).toBe(0);
   });
 });
 

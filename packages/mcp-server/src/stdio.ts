@@ -2,27 +2,24 @@ import type { Readable, Writable } from 'node:stream';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
-  createLocalRunner,
   createLogger,
+  createScanTarget,
   hasAnthropicCredentials,
   loadCoreConfig,
   type CreateMessage,
   type Env,
-  type ScannerRunner,
+  type ScanTarget,
 } from '@codewarden/core';
 import { loadMcpConfig, type McpConfig } from './config.js';
 import { createCodewardenServer } from './server.js';
 
-/** The local-exec runner with the configured scanner binaries (as the CLI uses). */
-export function defaultRunner(config: McpConfig): ScannerRunner {
-  return createLocalRunner({
-    binaries: {
-      semgrep: { command: config.binaries.semgrep },
-      gitleaks: { command: config.binaries.gitleaks },
-      'osv-scanner': { command: config.binaries['osv-scanner'] },
-    },
-    timeoutMs: config.timeoutSeconds * 1000,
-  });
+/**
+ * Scanners as `CODEWARDEN_SANDBOX` says: local processes with the configured binaries (as the
+ * CLI runs them), or the Docker sandbox with the scanned directory mounted read-only at `/src`
+ * (as the worker runs them).
+ */
+export function defaultScannerFor(config: McpConfig): (dir: string) => ScanTarget {
+  return (dir) => createScanTarget(config, dir);
 }
 
 export interface StdioServerOptions {
@@ -33,7 +30,8 @@ export interface StdioServerOptions {
   readonly stdout?: Writable;
   /** Logs (JSON lines). Default: process.stderr. */
   readonly stderr?: Writable;
-  readonly createRunner?: (config: McpConfig) => ScannerRunner;
+  /** Default: `defaultScannerFor` (tests inject fake runners). */
+  readonly createScannerFor?: (config: McpConfig) => (dir: string) => ScanTarget;
   readonly createMessage?: CreateMessage;
 }
 
@@ -54,7 +52,7 @@ export async function startStdioServer(options: StdioServerOptions = {}): Promis
   const server = createCodewardenServer({
     config,
     env,
-    runner: (options.createRunner ?? defaultRunner)(config),
+    scannerFor: (options.createScannerFor ?? defaultScannerFor)(config),
     logger,
     ...(options.createMessage === undefined ? {} : { createMessage: options.createMessage }),
   });
@@ -65,9 +63,16 @@ export async function startStdioServer(options: StdioServerOptions = {}): Promis
       'CODEWARDEN_MCP_ALLOWED_ROOTS is empty, so scan tools refuse every path',
     );
   }
+  if (config.sandbox.mode === 'docker' && config.sandbox.osvDatabaseDir === undefined) {
+    logger.warn(
+      { event: 'mcp.no_osv_database' },
+      'CODEWARDEN_OSV_DB_DIR is not set, so OSV-Scanner fails in the sandbox and every scan is incomplete',
+    );
+  }
   logger.info(
     {
       event: 'mcp.started',
+      sandbox: config.sandbox.mode,
       allowedRoots: config.allowedRoots.length,
       triage: hasAnthropicCredentials(env),
       sessionBudgetUsd: config.sessionBudgetUsd,

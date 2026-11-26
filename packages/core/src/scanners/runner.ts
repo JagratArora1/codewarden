@@ -10,10 +10,18 @@ export interface ScannerRunner {
   /** Run one scanner in `cwd` (the scan root). Rejects with `ScannerRunError`. */
   run(command: ScannerCommand, options: ScannerRunOptions): Promise<ScannerRunResult>;
   /** The scanner's version, from its own version command (gitleaks' SARIF can't be trusted). */
-  version(tool: ScannerTool): Promise<string>;
+  version(tool: ScannerTool, options?: ScannerVersionOptions): Promise<string>;
 }
 
-export interface ScannerRunOptions {
+export interface ScannerVersionOptions {
+  /**
+   * Cancels the command: the runner kills the process (the Docker runner removes the container)
+   * and rejects with `ScannerRunError` reason `cancelled`. An aborted signal starts nothing.
+   */
+  readonly signal?: AbortSignal | undefined;
+}
+
+export interface ScannerRunOptions extends ScannerVersionOptions {
   /** Absolute path of the directory to scan; the scanner runs with it as working directory. */
   readonly cwd: string;
 }
@@ -33,6 +41,7 @@ export const RUN_FAILURE_REASONS = [
   'timeout',
   'output-too-large',
   'exit-code',
+  'cancelled',
 ] as const;
 export type RunFailureReason = (typeof RUN_FAILURE_REASONS)[number];
 
@@ -55,6 +64,7 @@ export class ScannerRunError extends Error {
       timeout: 'timed out and was killed',
       'output-too-large': 'exceeded the output size limit and was killed',
       'exit-code': `exited with code ${String(exitCode)}`,
+      cancelled: 'was cancelled',
     };
     super(`${tool} ${explanation[reason]}`);
     this.name = 'ScannerRunError';

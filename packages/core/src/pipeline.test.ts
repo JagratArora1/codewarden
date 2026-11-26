@@ -4,9 +4,11 @@ import {
   FindingSchema,
   parseUnifiedDiff,
   scanDirectory,
+  ScanCancelledError,
   ScannerRunError,
   secretMarker,
   type ScannerRunner,
+  type ScanProgressEvent,
   type ScannerTool,
 } from './index.js';
 import {
@@ -161,5 +163,96 @@ describe('scanDirectory', () => {
     });
     expect(calls).toEqual([`semgrep in ${ROOT}`]);
     expect(report.scanners.map((s) => s.tool)).toEqual(['semgrep']);
+  });
+
+  it('reports each scanner starting and finishing, and survives a failing listener', async () => {
+    const events: ScanProgressEvent[] = [];
+    await scanDirectory({
+      root: ROOT,
+      runner: fakeRunner({ ...captured(), gitleaks: new ScannerRunError('gitleaks', 'timeout') }),
+      onProgress: (event) => {
+        events.push(event);
+        throw new Error('listener bug');
+      },
+    });
+    expect(events.filter((event) => event.phase === 'started').map((event) => event.tool)).toEqual([
+      'semgrep',
+      'gitleaks',
+      'osv-scanner',
+    ]);
+    expect(events.filter((event) => event.phase === 'finished')).toEqual(
+      expect.arrayContaining([
+        { tool: 'semgrep', phase: 'finished', status: 'ok', findings: 4 },
+        { tool: 'gitleaks', phase: 'finished', status: 'failed', findings: 0 },
+        { tool: 'osv-scanner', phase: 'finished', status: 'ok', findings: 4 },
+      ]),
+    );
+  });
+});
+
+describe('scanDirectory: cancellation', () => {
+  it('passes the signal to every run and rejects once all of them have stopped', async () => {
+    const controller = new AbortController();
+    const stopped: ScannerTool[] = [];
+    const seen: (AbortSignal | undefined)[] = [];
+    const runner: ScannerRunner = {
+      version: (tool, options) => {
+        seen.push(options?.signal);
+        return Promise.resolve(VERSIONS[tool]);
+      },
+      run: (command, options) =>
+        new Promise((_, reject) => {
+          seen.push(options.signal);
+          options.signal?.addEventListener('abort', () => {
+            // A runner settles after stopping its scanner; the last one takes a while.
+            setTimeout(
+              () => {
+                stopped.push(command.tool);
+                reject(new ScannerRunError(command.tool, 'cancelled'));
+              },
+              command.tool === 'osv-scanner' ? 30 : 0,
+            );
+          });
+          if (stopped.length === 0 && seen.length === 6) controller.abort();
+        }),
+    };
+    await expect(
+      scanDirectory({ root: ROOT, runner, signal: controller.signal }),
+    ).rejects.toBeInstanceOf(ScanCancelledError);
+    expect(seen).toHaveLength(6);
+    expect(seen.every((signal) => signal === controller.signal)).toBe(true);
+    expect(stopped.sort()).toEqual(['gitleaks', 'osv-scanner', 'semgrep']);
+  });
+
+  it('starts nothing when the signal is already aborted', async () => {
+    const calls: string[] = [];
+    await expect(
+      scanDirectory({
+        root: ROOT,
+        runner: fakeRunner(captured(), calls),
+        signal: AbortSignal.abort(),
+      }),
+    ).rejects.toBeInstanceOf(ScanCancelledError);
+    expect(calls).toEqual([]);
+  });
+
+  it('does not start a scanner whose version lookup ends after the abort', async () => {
+    const controller = new AbortController();
+    const calls: string[] = [];
+    const runner = fakeRunner(captured(), calls);
+    await expect(
+      scanDirectory({
+        root: ROOT,
+        signal: controller.signal,
+        runner: {
+          ...runner,
+          version: (tool) => {
+            controller.abort();
+            return Promise.resolve(VERSIONS[tool]);
+          },
+        },
+      }),
+    ).rejects.toBeInstanceOf(ScanCancelledError);
+    expect(calls).toEqual([]);
   });
 });

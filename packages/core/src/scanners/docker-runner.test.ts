@@ -389,6 +389,63 @@ describe('createDockerRunner (with a fake Docker CLI)', { timeout: 30_000 }, () 
     expect(removed()[0]).toMatch(/^[0-9a-f]{64}$/u);
   });
 
+  it('removes the container when the run is cancelled, as on a timeout', async () => {
+    const controller = new AbortController();
+    const run = failure(
+      runnerWith().run(command(['--fake-mode=sleep']), {
+        cwd: SANDBOX_SCAN_ROOT,
+        signal: controller.signal,
+      }),
+    );
+    // Abort once the container has started (the fake Docker CLI marks it).
+    const deadline = Date.now() + 10_000;
+    while (!readdirSync(state).some((name) => name.endsWith('.started'))) {
+      if (Date.now() > deadline) throw new Error('the container never started');
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    const started = Date.now();
+    controller.abort();
+    const error = await run;
+    expect(error).toMatchObject({ tool: 'semgrep', reason: 'cancelled' });
+    expect(Date.now() - started).toBeLessThan(10_000);
+    expect(removed()).toHaveLength(1);
+    expect(removed()[0]).toMatch(/^[0-9a-f]{64}$/u);
+  });
+
+  it('creates no container when the signal is already aborted', async () => {
+    const signal = AbortSignal.abort();
+    const run = await failure(runnerWith().run(command([]), { cwd: SANDBOX_SCAN_ROOT, signal }));
+    expect(run.reason).toBe('cancelled');
+    const version = await failure(runnerWith().version('gitleaks', { signal }));
+    expect(version.reason).toBe('cancelled');
+    expect(readdirSync(state)).toEqual([]);
+  });
+
+  it('removes the created container when cancelled before it starts', async () => {
+    const controller = new AbortController();
+    // The Docker CLI is aborted as `create` answers: the container exists but never starts.
+    const runner = createDockerRunner({
+      image: IMAGE,
+      sourceDir: SOURCE,
+      docker: { command: process.execPath, prefixArgs: [FAKE_DOCKER, `--state=${state}`] },
+      now: () => {
+        // The runner reads the clock just after `create`; abort there.
+        if (readdirSync(state).some((name) => name.endsWith('.json'))) controller.abort();
+        return Date.now();
+      },
+    });
+    const error = await failure(
+      runner.run(command(['--fake-mode=sleep']), {
+        cwd: SANDBOX_SCAN_ROOT,
+        signal: controller.signal,
+      }),
+    );
+    expect(error.reason).toBe('cancelled');
+    expect(readdirSync(state).some((name) => name.endsWith('.started'))).toBe(false);
+    expect(removed()).toHaveLength(1);
+    expect(removed()[0]).toMatch(/^[0-9a-f]{64}$/u);
+  });
+
   it('removes the container when its output passes the byte cap', async () => {
     const error = await failure(
       runnerWith({ maxOutputBytes: 200_000 }).run(command(['--fake-mode=flood']), {

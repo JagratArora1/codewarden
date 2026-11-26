@@ -151,6 +151,7 @@ export {
   type ScannerRunner,
   type ScannerRunOptions,
   type ScannerRunResult,
+  type ScannerVersionOptions,
 } from './scanners/runner.js';
 export {
   ALLOWED_ENV_VARS,
@@ -176,11 +177,24 @@ export {
 export {
   compareFindings,
   redactFinding,
+  ScanCancelledError,
   scanDirectory,
   type ScannerSummary,
   type ScanOptions,
+  type ScanProgressEvent,
   type ScanReport,
 } from './pipeline.js';
+export {
+  createScanTarget,
+  SANDBOX_MODES,
+  scannerEnvFields,
+  scannerSettingsFromEnv,
+  type SandboxMode,
+  type SandboxSettings,
+  type ScanTarget,
+  type ScannerEnv,
+  type ScannerSettings,
+} from './scanner-config.js';
 export {
   applyTriagePolicy,
   CONFIDENCE_LEVELS,

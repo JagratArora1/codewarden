@@ -48,7 +48,7 @@ describe('startStdioServer', () => {
       stdin,
       stdout,
       stderr,
-      createRunner: () => noScanner,
+      createScannerFor: () => (dir) => ({ runner: noScanner, root: dir }),
     });
     try {
       stdin.write(
@@ -86,7 +86,7 @@ describe('startStdioServer', () => {
         stdin: new PassThrough(),
         stdout,
         stderr: new PassThrough(),
-        createRunner: () => noScanner,
+        createScannerFor: () => (dir) => ({ runner: noScanner, root: dir }),
       }),
     ).rejects.toThrow(ConfigError);
     expect(out).toEqual([]);
