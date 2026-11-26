@@ -45,10 +45,12 @@ describe.skipIf(adminUrl === '')('Postgres (integration)', { timeout: 30_000 }, 
   });
 
   it('refuses a migration file changed after it was applied', async () => {
-    const [initial] = await readMigrations();
+    // Every applied migration is passed, so only the edited first one differs (an incomplete
+    // list fails earlier, on a migration the database has but the list lacks).
+    const [initial, ...rest] = await readMigrations();
     if (initial === undefined) throw new Error('no migrations');
     const changed = { ...initial, sql: `${initial.sql}\n-- edited`, checksum: '0'.repeat(64) };
-    await expect(migrate(database.sql, [changed])).rejects.toThrow(
+    await expect(migrate(database.sql, [changed, ...rest])).rejects.toThrow(
       'migration 0001_initial.sql changed after it was applied',
     );
   });

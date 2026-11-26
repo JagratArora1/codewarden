@@ -31,7 +31,7 @@ Merge `track/rules` (27 Semgrep rules, eval captures re-made: 348 candidates; an
 ## Jagrat must do (the deadline depends on these)
 
 - **Before 11-28, because of the infection:** revoke and renew the GitHub CLI token (Settings → Applications → Authorized OAuth Apps → GitHub CLI → Revoke, then `gh auth login`). Copy the final `.env` into a password manager. (Done on 11-26: the App private key was replaced and the old one deleted, verified against GitHub; the webhook secret and smee channel were renewed, D65.)
-- **11-28 to 12-01:** install the App on meetai and ai-saas-platform (only those). Keep the PC on with Docker running: `npm run trial:start`, then the three commands it prints. Open real PRs.
+- **11-27 to 12-01:** nothing for the trial itself: Claude adds meetai and ai-saas-platform to the App, runs the stack and opens the PRs (decided 11-26: genuine fixes on both, merged when CI is green; planted-vulnerability drafts only on the private ai-saas-platform, closed after review; public meetai never gets planted code). Keep the PC on with Docker running. Copy `.env` into a password manager.
 - **12-01:** record the demo video. **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates in `evals/dataset/cases/` (D38; `evals/dataset/diffs/README.md` says what each diff was written to contain).
 
 ## Last verified commands (2026-11-26, Windows 11, Node 24.22.1, npm 12.2.1)
