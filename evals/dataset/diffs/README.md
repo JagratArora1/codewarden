@@ -5,7 +5,8 @@ codewarden reports on it are in `../captures/diff-<name>.json` (`npm run eval:ca
 The code is deliberately vulnerable sample input: never install, run or deploy it.
 
 This table says what each diff was written to contain. It is not a label: labels are written in
-`../cases/` by a person (D38), who checks the intent against the code.
+`../cases/` by a person (D38), who checks the intent against the code. `npm run eval:label` shows
+this intent next to each candidate ([../../LABELLING.md](../../LABELLING.md)).
 
 | Diff                        | Written to contain                                                                             |
 | --------------------------- | ---------------------------------------------------------------------------------------------- |

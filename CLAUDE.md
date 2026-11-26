@@ -96,6 +96,7 @@ Run everything from the repo root.
 | Evals (from M3)                                | `npm run eval` (replay, offline) / `npm run eval -- --live` (paid)                                               |
 | Eval sources and captures (network, scanners)  | `npm run eval:fetch`, then `npm run eval:capture` (set the `*_BIN` paths)                                        |
 | Eval CI gate / re-record the harness           | `npm run eval:gate` / `npm run eval:harness` (synthetic, D64)                                                    |
+| Label eval candidates (people only, D38)       | `npm run eval:label -- --labeller "<name>"` (how: [evals/LABELLING.md](evals/LABELLING.md))                      |
 | Reviewer feedback to candidate eval cases      | `npm run eval:import-feedback` (reads `.env`: `DATABASE_URL`; M7)                                                |
 | Build only the receiver (what Vercel runs)     | `npm run build:github-app`                                                                                       |
 | Manual production deploy (see Deployment)      | `npx --yes vercel@65.12.1 deploy --prod --yes`                                                                   |

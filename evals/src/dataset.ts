@@ -14,7 +14,7 @@ import { z } from 'zod';
  *
  * `loadDataset` joins them into `EvalCase` objects, the shape the runner and metrics use.
  *
- * Labels are written by people (`candidates/*.csv`, imported with `npm run eval:import-labels`).
+ * Labels are written by people, with `npm run eval:label` (`label.ts`, `evals/LABELLING.md`).
  * The hand-made diff cases carry labels fixed by construction, written as `claude-draft`; a
  * draft may feed published numbers only after a person has reviewed it (DECISIONS D35), which
  * `publishableCases` enforces.
