@@ -1,13 +1,7 @@
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NativeConnection, Worker } from '@temporalio/worker';
-import {
-  createDockerRunner,
-  createLocalRunner,
-  createLogger,
-  loadCoreConfig,
-  SANDBOX_SCAN_ROOT,
-} from '@codewarden/core';
+import { createLogger, createScanTarget, loadCoreConfig } from '@codewarden/core';
 import {
   createDatabase,
   createPgAuditSink,
@@ -56,33 +50,12 @@ const audit: AuditRecorder =
         },
       }
     : createPgAuditSink(database.db);
-const scanTimeoutMs = config.sandbox.timeoutSeconds * 1000;
 /**
  * The Docker sandbox in production, which scans `dir` mounted at `/src`; local scanner processes
- * in development only (D29), which scan `dir` itself.
+ * in development only (D29), which scan `dir` itself. Shared with the MCP server (D69).
  */
 function scannerFor(dir: string): ScanTarget {
-  if (config.sandbox.mode === 'local') {
-    const runner = createLocalRunner({
-      binaries: {
-        semgrep: { command: config.binaries.semgrep },
-        gitleaks: { command: config.binaries.gitleaks },
-        'osv-scanner': { command: config.binaries['osv-scanner'] },
-      },
-      timeoutMs: scanTimeoutMs,
-    });
-    return { runner, root: dir };
-  }
-  const runner = createDockerRunner({
-    image: config.sandbox.image,
-    sourceDir: dir,
-    ...(config.sandbox.osvDatabaseDir === undefined
-      ? {}
-      : { osvDatabaseDir: config.sandbox.osvDatabaseDir }),
-    limits: { memory: `${String(config.sandbox.memoryMb)}m`, cpus: config.sandbox.cpus },
-    timeoutMs: scanTimeoutMs,
-  });
-  return { runner, root: SANDBOX_SCAN_ROOT };
+  return createScanTarget(config, dir);
 }
 
 const swept = await sweepStaleWorkspaces(config.checkout.workspaceRoot);

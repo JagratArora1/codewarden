@@ -1620,3 +1620,40 @@ info`.
 - **Alternatives:** a periodic sweep while the worker runs (more moving parts for a rare case);
   deterministic workspace names reused by the retry (a half-written checkout would need
   validating before reuse).
+
+## D69. MCP server: the worker's sandbox, list_findings paging, cancellation and progress
+
+- **Date:** 2026-11-26
+- **Decision:** closes D66's open issues, in `packages/mcp-server` with small additions to core.
+  - **Sandbox:** `CODEWARDEN_SANDBOX=docker|local` for the MCP server, default `local` so
+    existing setups behave as before; docker is recommended for untrusted repositories. One
+    parser, `scannerEnvFields(defaultMode)` in `core/src/scanner-config.ts`, reads the sandbox
+    and scanner variables for both the worker (default `docker`, production guard kept) and
+    the MCP server. `createScanTarget(settings, dir)` returns the runner and the root its
+    scanners see, and the worker's `scannerFor` now uses it too. Docker mode mounts the real
+    path that passed the allow-list read-only at `/src`; findings come back repo-relative. A
+    path Docker can't mount (comma, quote, control character) is a tool error.
+  - **Paging:** scan results carry `scanId` (`scan-<n>` per session) and `total`. The new
+    read-only tool `list_findings` (`scanId`, default the latest scan; `offset`; `limit` 1 to 100) returns the same redacted summaries with the untrusted-data notice, plus `nextOffset`,
+    and doesn't wait behind a running scan. The session keeps its 20 most recent scans; the
+    5,000-entry cache stores findings least severe first, so the most severe are evicted last,
+    and evicted entries are counted as `forgotten`.
+  - **Cancellation:** core runners take an `AbortSignal` (failure reason `cancelled`): the local
+    runner kills the process tree, the Docker runner kills the client and runs
+    `docker rm --force`, as on a timeout. The MCP server passes the SDK's `extra.signal`
+    (aborted on `notifications/cancelled` and on disconnect, in SDK 1.32.2) to the scan and to
+    triage. A cancelled scan settles only after its scanners have stopped, and a job cancelled
+    while queued is skipped, so the one-at-a-time queue never overlaps leftover containers.
+  - **Progress:** with `_meta.progressToken`, `notifications/progress` per scanner start and
+    finish (names and counts only).
+  - **CI:** `packages/mcp-server/src/sandbox-mcp.test.ts` runs in the `sandbox` job.
+- **Why:** one parser keeps the worker and the MCP server from drifting apart. An agent pointed
+  at a repository it doesn't trust should get the App's isolation. Without paging, findings
+  past the first 100 couldn't be explained; without cancellation, an abandoned call kept
+  scanners running and blocked the queue for minutes.
+- **Alternatives:** separate MCP parsing; docker by default (breaks setups without Docker and
+  is about 5x slower on the PC, D57); opaque cursors; returning every finding; `Promise.race`
+  on abort (lets the next scan start while containers are still being removed).
+- **Open (verify):** whether Claude Code sends a progress token and whether progress resets its
+  tool timeout; a client timeout now cancels the scan (the TypeScript SDK client's default is
+  60 s, noted in docs/MCP.md); cancelled triage is tested with a fake model only.
