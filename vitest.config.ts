@@ -18,5 +18,8 @@ export default defineConfig({
     // No test may reach the network or the Anthropic API; live calls belong to `npm run eval -- --live`.
     env: { ANTHROPIC_API_KEY: '' },
     restoreMocks: true,
+    // File-heavy tests (dataset loader, OSV archive) passed 5 s on a busy Windows machine
+    // (2026-11-25 and 11-26); 15 s still catches a hang.
+    testTimeout: 15_000,
   },
 });

@@ -16,6 +16,7 @@ import {
 import { isPublishable } from './dataset.js';
 import { DEFAULT_DATASET_DIR, loadDataset } from './load-dataset.js';
 import { createRecordingStore, recordingCreate, replayingCreate } from './recordings.js';
+import { buildReport, renderMarkdown } from './report.js';
 import { runEval } from './runner.js';
 
 const { values } = parseArgs({
@@ -80,19 +81,18 @@ async function main(): Promise<number> {
     datasetDir: DEFAULT_DATASET_DIR,
     sourcesRoot: resolve('.codewarden', 'eval-sources'),
   });
-  const stamp = new Date().toISOString().replace(/[:.]/gu, '-');
-  const out = resolve('evals', 'results', `${stamp}-${label}.json`);
+  const generatedAt = new Date().toISOString();
+  const report = buildReport(run, cases, { mode: values.live ? 'live' : 'replay', generatedAt });
+  const base = join('evals', 'results', `${generatedAt.replace(/[:.]/gu, '-')}-${label}`);
   await mkdir(resolve('evals', 'results'), { recursive: true });
-  await writeFile(
-    out,
-    `${JSON.stringify({ mode: values.live ? 'live' : 'replay', cases: cases.length, ...run }, null, 2)}\n`,
-  );
+  await writeFile(resolve(`${base}.json`), `${JSON.stringify({ report, run }, null, 2)}\n`);
+  await writeFile(resolve(`${base}.md`), renderMarkdown(report));
   print(
-    `${values.live ? 'live' : 'replay'} ${model} effort ${effort}: ${String(cases.length)} cases, ` +
-      `precision ${pct(run.overall.precision)}, recall ${pct(run.overall.recall)}, F1 ${pct(run.overall.f1)}, ` +
-      `${String(run.calls)} calls, $${run.costUsd.toFixed(4)} at list prices.`,
+    `${report.mode} ${model} effort ${effort}: ${String(report.cases)} cases, ` +
+      `precision ${pct(report.overall.precision)}, recall ${pct(report.overall.recall)}, F1 ${pct(report.overall.f1)}, ` +
+      `${String(report.calls)} calls, $${report.cost.totalUsd.toFixed(4)} at list prices.`,
   );
-  print(`Results: ${join('evals', 'results', `${stamp}-${label}.json`)}`);
+  print(`Results: ${base}.json and ${base}.md`);
   return 0;
 }
 

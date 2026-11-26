@@ -6,6 +6,7 @@ import {
   type CreateMessage,
   type Effort,
   type ReviewContext,
+  type Severity,
 } from '@codewarden/core';
 import type { EvalCase } from './dataset.js';
 import { scoreTriage, type TriageScores } from './metrics.js';
@@ -24,7 +25,13 @@ export interface CaseResult {
   /** Kept as real: triaged and shown. Untriaged findings count as kept (they reach the PR). */
   readonly predicted: boolean;
   readonly status: string;
-  readonly severity: string | undefined;
+  /** The model's verdict, when it answered. */
+  readonly verdict: string | undefined;
+  readonly severity: Severity | undefined;
+  /** The final answer was a refusal (after any server-side fallback). */
+  readonly refused: boolean;
+  /** The review it belongs to: one pinned app or one diff. */
+  readonly review: string;
   readonly costUsd: number;
   readonly latencyMs: number | undefined;
 }
@@ -53,6 +60,7 @@ export interface RunOptions {
 }
 
 interface Group {
+  readonly key: string;
   readonly root: string;
   readonly context: () => Promise<ReviewContext>;
   readonly cases: EvalCase[];
@@ -67,12 +75,14 @@ function groupByRoot(options: RunOptions): Group[] {
     if (group === undefined) {
       if (source.kind === 'pinned-app') {
         group = {
+          key,
           root: resolve(options.sourcesRoot, source.repo),
           context: () => Promise.resolve({ mode: 'repository', changedFiles: [] }),
           cases: [],
         };
       } else {
         group = {
+          key,
           root: resolve(options.datasetDir, source.root),
           context: async () => {
             const diff = parseUnifiedDiff(
@@ -125,7 +135,10 @@ export async function runEval(options: RunOptions): Promise<EvalRun> {
         actual: evalCase.label.isRealVulnerability,
         predicted: result.outcome === undefined || result.outcome.visibility === 'shown',
         status: result.status,
+        verdict: result.outcome?.verdict.verdict,
         severity: result.outcome?.verdict.severity,
+        refused: result.meta?.stopReason === 'refusal',
+        review: group.key,
         costUsd: result.cost?.usd ?? 0,
         latencyMs: result.meta?.latencyMs,
       });
