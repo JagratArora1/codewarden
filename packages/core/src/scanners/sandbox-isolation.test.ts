@@ -193,7 +193,14 @@ if /tmp/busybox true 2>/dev/null; then echo "EXEC /tmp"; else echo "NOEXEC /tmp"
       docker(...args);
       const started = spawnSync('docker', ['start', '--attach', name], { timeout: 60_000 });
       expect(started.status).toBe(137);
-      expect(docker('inspect', '--format', '{{.State.OOMKilled}}', name)).toBe('true');
+      // Docker records OOMKilled from a separate OOM event, which on cgroup v2 can land just
+      // after the exit, so a single read right away is racy (CI failed once that way).
+      let oomKilled = '';
+      for (let attempt = 0; attempt < 40 && oomKilled !== 'true'; attempt += 1) {
+        if (attempt > 0) await new Promise((done) => setTimeout(done, 250));
+        oomKilled = docker('inspect', '--format', '{{.State.OOMKilled}}', name);
+      }
+      expect(oomKilled).toBe('true');
     } finally {
       spawnSync('docker', ['rm', '--force', name]);
     }
