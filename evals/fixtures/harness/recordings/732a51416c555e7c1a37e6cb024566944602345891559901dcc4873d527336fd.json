@@ -1,0 +1,24 @@
+{
+  "key": "732a51416c555e7c1a37e6cb024566944602345891559901dcc4873d527336fd",
+  "model": "claude-opus-5-5",
+  "recordedAt": "2026-11-26T08:08:22.605Z",
+  "response": {
+    "id": "msg_harness_2",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "stop_details": null,
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"Request input reaches the SQL text.\",\"attackScenario\":\"A crafted name parameter changes the query.\",\"fix\":null}"
+      }
+    ],
+    "usage": {
+      "input_tokens": 1200,
+      "output_tokens": 150,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 900,
+      "iterations": null
+    }
+  }
+}

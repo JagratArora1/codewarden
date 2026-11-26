@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "juice-shop",
+      "name": "OWASP Juice Shop",
+      "repository": "https://github.com/juice-shop/juice-shop",
+      "commit": "266448aba68cd8ba5915f526a128da4fa7bc3f9f",
+      "ref": "v20.4.0",
+      "committedAt": "2026-11-08",
+      "license": "MIT",
+      "reason": "Latest release when the dataset was started (published 2026-11-08). Deliberately vulnerable Node.js and Angular app with documented challenges, so true and false positives can be checked against its solutions.",
+      "stripCommentMarkers": ["vuln-code-snippet"]
+    },
+    {
+      "id": "nodegoat",
+      "name": "OWASP NodeGoat",
+      "repository": "https://github.com/OWASP/NodeGoat",
+      "commit": "c5cb68a7084e4ae7dcc60e6a98768720a81841e8",
+      "ref": "master",
+      "committedAt": "2023-06-21",
+      "license": "Apache-2.0",
+      "reason": "Head of master (no tagged releases). Deliberately vulnerable Node.js app covering the OWASP Top 10, with a different code style and dependency set from Juice Shop.",
+      "stripCommentMarkers": []
+    }
+  ]
+}

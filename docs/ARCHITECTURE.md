@@ -370,7 +370,8 @@ sequenceDiagram
 - **Non-determinism.** Sampling parameters can't be set, so headline live numbers use k = 3
   repeats and report mean and range.
 - **CI gate.** Replay mode in CI against `evals/baseline.json`; a missing recording fails the
-  build (prompt changed without re-recording).
+  build (prompt changed without re-recording). Until the first live run it replays a synthetic
+  harness dataset (`evals/fixtures/harness`, D64) that tests the harness, not a model.
 
 ## 8. Security and threat model
 

@@ -123,7 +123,7 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 - [x] 3.7 Fix acceptability: apply the patch to the pinned checkout and re-run the rule; compile check where applicable; LLM-judge rubric with the judge model, calibrated against 20 hand-graded fixes. v0.1 (D38): deterministic checks only; the LLM judge and its hand-graded calibration wait for an API key. (`evals/src/fix-check.ts`, D63: the deterministic checks; the judge waits.)
 - [ ] 3.8 `--live --batch` via the Message Batches API (results keyed by `custom_id`; refused items re-run synchronously). Deferred past v0.1: needs an API key (D37).
 - [ ] 3.9 Comparison runs: `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5` × effort low/medium/high, plus a prompt variant (per-PR batched). Record the spend. Deferred past v0.1: needs an API key (D38).
-- [ ] 3.10 CI gate: `npm run eval` (replay) added to `npm run check` with thresholds in `evals/baseline.json`. v0.1 (D38): replay on synthetic recordings that test the harness, not a model; real thresholds come with the first live run.
+- [x] 3.10 CI gate: `npm run eval` (replay) added to `npm run check` with thresholds in `evals/baseline.json`. v0.1 (D38): replay on synthetic recordings that test the harness, not a model; real thresholds come with the first live run. (`evals/src/gate.ts`, `evals/baseline.json`, `evals/fixtures/harness`, D64; runs in `npm test`.)
 - [ ] 3.11 README results table: real precision, recall, F1, cost per PR, latency p50/p95 for at least two models, with dataset size, split, date and model IDs. Deferred past v0.1 (D38); until then the README says the numbers need an API key.
 
 **Acceptance**

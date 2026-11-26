@@ -10,37 +10,47 @@ finding candidates) and adds a triage step: Claude reads each finding with its c
 decides whether it is real, how severe and exploitable it is, and what the smallest fix looks
 like. An eval harness measures how often that judgement is right and what it costs.
 
-> **Status: in development, milestones M0 and M1 complete.** `codewarden scan` runs Semgrep,
-> gitleaks and OSV-Scanner and reports normalised, redacted findings. Claude triage (M2) and
-> everything after it are not built yet; features marked _(planned)_ do not exist. See
+> **Status (2026-11-26): v0.1 in progress, due 2026-12-01.** Milestones M0, M1, M4 and M6 are
+> complete; M2 (Claude triage) is built and waits only for a live run with an API key; the M3
+> eval harness is built and its dataset captured, but has **no measured numbers yet** (labels and
+> an API key are pending). The MCP server (M5) is in progress. Plan and acceptance criteria:
 > [docs/PLAN.md](docs/PLAN.md).
 
-**Live:** https://codewarden-theta.vercel.app, the GitHub App's webhook receiver. Today it serves
-a health check (`/healthz`); webhooks answer 503 until the GitHub App is registered (M4), and PR
-reviews are not live yet.
+**Live:** the GitHub App `codewarden-review` reviews pull requests on a private test repository
+during the v0.1 trial, running on the owner's PC with the scanner sandbox
+([docs/GITHUB_APP.md](docs/GITHUB_APP.md)). https://codewarden-theta.vercel.app is the hosted
+webhook receiver; it serves a health check until the hosted deployment (M8).
 
 ## Key features
 
-- **Three scanners, one finding model** _(built, M1)_: Semgrep (SAST), OSV-Scanner (vulnerable
+- **Three scanners, one finding model** _(built)_: Semgrep (SAST), OSV-Scanner (vulnerable
   dependencies) and gitleaks (leaked secrets), normalised into a single zod-validated schema with
-  stable, line-independent finding IDs, filtered to the lines a diff changes, and redacted so no
+  stable, line-independent finding IDs, filtered to the lines a PR changes, and redacted so no
   finding carries a detectable secret. The scanned code can't switch its own findings off:
-  in-repo suppressions and scanner configs are ignored by default.
-- **Claude triage as validated structured output** _(planned, M2)_: true or false positive,
-  severity, exploitability, explanation and a minimal fix, validated with zod. Prompt caching,
-  per-call cost and latency tracking, and per-PR budget caps.
-- **Eval harness** _(planned, M3)_: labelled findings from OWASP Juice Shop and OWASP NodeGoat
-  (pinned commits) plus hand-made PR diffs, including prompt-injection cases. Reports precision,
-  recall, F1, fix acceptability, refusal rate, cost per PR and latency, compared across models,
-  effort levels and prompts. CI replays recorded responses, so it never makes paid calls.
-- **GitHub App** _(planned, M4)_: reviews every PR with inline comments and a check run, driven by
-  a durable Temporal workflow.
-- **CLI** _(built, M1)_ and **MCP server** _(planned, M5)_: `codewarden scan <path|diff>` with
+  in-repo suppressions and scanner configs are ignored.
+- **Claude triage as validated structured output** _(built; live run pending an API key)_: true or
+  false positive, severity, exploitability, explanation and a minimal fix, validated with zod.
+  Prompt caching, per-call cost and latency, per-PR and per-day budgets, server-side refusal
+  fallbacks. Secret and scanner-critical findings can never be dismissed by the model. Without an
+  API key, reviews post unreviewed scanner findings and say so.
+- **GitHub App** _(built)_: every PR gets a check run and one review with inline comments on the
+  lines it changed, driven by a durable Temporal workflow. Reviews are idempotent (no duplicate
+  comments on retries or later pushes), a forged webhook is rejected and audited, a crashed worker
+  resumes, and every externally visible action lands in an append-only audit log.
+- **Built to be pointed at hostile code** _(built)_: scanners run in a Docker sandbox with no
+  network, a read-only filesystem, a non-root user and CPU, memory, PID and time limits; CI proves
+  each property, including against a hostile repository (host symlinks, huge files, deep trees,
+  flag-like file names). The checkout runs no hooks, follows no symlinks and keeps the token out of
+  argv. The LLM has no tools, and its output is sanitised before it reaches GitHub.
+- **Eval harness** _(built; numbers pending)_: OWASP Juice Shop and OWASP NodeGoat at pinned
+  commits plus 19 hand-made PR diffs, 8 of them prompt-injection cases paired with clean twins.
+  It reports precision, recall and F1 (overall and per category), severity accuracy, refusal
+  rate, injection resistance, fix acceptability (patches applied and checked without running
+  them), cost per finding and per review, and latency p50/p95. Replay mode runs offline from
+  recorded responses and gates CI.
+- **CLI** _(built)_ and **MCP server** _(in progress, M5)_: `codewarden scan <path|diff>` with
   text, JSON and SARIF output; `scan_repo`, `scan_diff` and `explain_finding` tools for Claude
   Code and Cursor.
-- **Built to be pointed at hostile code** _(planned, M6)_: scanners run in a Docker sandbox with
-  no network, a read-only filesystem and resource limits; the LLM has no tools; secrets are
-  redacted before anything reaches the model; least-privilege App permissions; an audit log.
 
 ## Architecture
 
@@ -49,73 +59,62 @@ flowchart LR
   GH[GitHub PR] -- signed webhook --> APP[github-app<br/>Hono]
   APP -- start workflow --> T[(Temporal)]
   T --> W[worker]
-  W -- checkout --> SB[[Scanner sandbox<br/>Semgrep · OSV-Scanner · gitleaks<br/>no network, read-only]]
+  W -- shallow checkout --> SB[[Scanner sandbox<br/>Semgrep · OSV-Scanner · gitleaks<br/>no network, read-only]]
   SB -- SARIF --> W
   W -- normalise · filter to diff · redact --> W
   W -- one finding per request --> C[Claude<br/>structured output]
   C -- validated verdict + usage --> W
   W -- review comments + check run --> GH
-  W --> DB[(Postgres)]
+  W --> DB[(Postgres<br/>audit log · budgets)]
   CLI[codewarden CLI] --> CORE[core pipeline]
   MCP[MCP server] --> CORE
   EV[eval harness] --> CORE
 ```
 
-The CLI, the MCP server and the worker share one pipeline in `packages/core`. Full design,
-data model, sequence diagrams and threat model: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The CLI, the MCP server, the worker and the eval harness share one pipeline in `packages/core`.
+Design, data model, sequence diagrams and threat model: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Every design choice, with alternatives: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Tech stack
 
-| Choice                                            | Why                                                                                                                                                                                                                                             |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| TypeScript 6 (strict) on Node 24, npm workspaces  | One language for CLI, MCP server, GitHub App and worker, so the finding model and prompts live once                                                                                                                                             |
-| Claude via `@anthropic-ai/sdk`                    | Typed client with structured outputs (`messages.parse` + zod), prompt caching, the Batch API and typed errors. Default triage model `claude-opus-5-5`; every model and effort level is configurable so evals can compare cost against precision |
-| zod 4                                             | One validator for every untrusted boundary: env, SARIF, LLM output, MCP inputs, datasets                                                                                                                                                        |
-| Semgrep, OSV-Scanner, gitleaks                    | Free, complementary (code, dependencies, secrets), and all emit SARIF                                                                                                                                                                           |
-| Docker sandbox                                    | Network-less, read-only, resource-limited execution for scanners that read untrusted code                                                                                                                                                       |
-| Temporal _(M4)_                                   | Durable reviews: per-step retries and timeouts, idempotent workflow IDs, inspectable history                                                                                                                                                    |
-| Hono (live receiver) + Octokit _(M4)_             | Small webhook server with raw-body signature verification; GitHub's official SDK                                                                                                                                                                |
-| Drizzle + Postgres (Neon) _(M4)_                  | Typed SQL for installations, reviews, findings, feedback and the audit log                                                                                                                                                                      |
-| MCP TypeScript SDK _(M5)_                         | The official way to expose tools to Claude Code and Cursor                                                                                                                                                                                      |
-| commander, pino, Vitest, ESLint (typed), Prettier | Small, standard tooling; pino redacts secrets from logs                                                                                                                                                                                         |
-
-Every choice, with alternatives and exact versions: [docs/DECISIONS.md](docs/DECISIONS.md).
+| Choice                                                | Why                                                                                                                                                                                                                            |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| TypeScript 6 (strict) on Node 24, npm workspaces      | One language for CLI, MCP server, GitHub App, worker and evals, so the finding model and prompts live once                                                                                                                     |
+| Claude via `@anthropic-ai/sdk`                        | Structured output (`output_config.format` with a zod schema, then our own validation), prompt caching, refusal fallbacks and typed errors. Default triage model `claude-opus-5-5`; model and effort are configurable for evals |
+| zod 4                                                 | One validator for every untrusted boundary: env, SARIF, scanner JSON, LLM output, webhooks, MCP inputs, datasets                                                                                                               |
+| Semgrep, OSV-Scanner, gitleaks                        | Free and complementary (code, dependencies, secrets)                                                                                                                                                                           |
+| Docker sandbox                                        | Network-less, read-only, resource-limited execution for scanners that read untrusted code                                                                                                                                      |
+| Temporal                                              | Durable reviews: per-step retries, timeouts and heartbeats, idempotent workflow IDs, inspectable history                                                                                                                       |
+| Hono + Octokit (`@octokit/core`, `@octokit/auth-app`) | Small webhook server with raw-body signature verification; GitHub's official SDK for App auth and the REST API                                                                                                                 |
+| Drizzle + Postgres                                    | Typed queries over hand-written SQL migrations; an audit log that rejects updates and deletes by trigger                                                                                                                       |
+| commander, pino, Vitest, ESLint (typed), Prettier     | Small, standard tooling; pino redacts secrets from logs                                                                                                                                                                        |
 
 ## Repository layout
 
 ```
-packages/core         config, logging; then finding model, SARIF, scanner adapters, redaction, triage
-packages/cli          `codewarden` command (commander)
-packages/mcp-server   MCP tool contract and scan-root allow-list; server in M5
-apps/github-app       Hono webhook receiver (deployed on Vercel); review pipeline in M4
-apps/worker           sandbox config guard; Temporal workflow in M4
-evals/                metrics; dataset, runner, recordings and results from M3
-docker/               scanner sandbox Dockerfile
-docs/                 PLAN, ARCHITECTURE, DECISIONS, STATUS
+packages/core         finding model, SARIF, scanner adapters and runners (local, Docker), diff parser,
+                      redaction, the scan pipeline, Claude triage, pricing
+packages/db           Postgres schema, migrations, delivery dedupe, audit log, budgets, rate limits
+packages/cli          `codewarden` command
+packages/mcp-server   MCP server (M5, in progress)
+apps/github-app       Hono webhook receiver, smee.io relay for the trial, App registration helper
+apps/worker           Temporal workflow and activities: checkout, scan, triage, check run, review
+evals/                dataset (pinned sources, captures, hand-made diffs), runner, metrics, CI gate
+docker/               scanner sandbox image
+docs/                 PLAN, ARCHITECTURE, DECISIONS, STATUS, GITHUB_APP, SETUP
 ```
-
-## Prerequisites
-
-Setting up a new computer? [docs/SETUP.md](docs/SETUP.md) lists every tool, login and secret to set up again, and what already lives on GitHub and Vercel.
-
-- Node.js 24 (`.nvmrc` pins 24.22.1) and npm.
-- For real scans: gitleaks and OSV-Scanner (`go install`, Go 1.27) and Semgrep (pip; runs
-  natively on Windows, see [docs/SETUP.md](docs/SETUP.md)).
-- For live triage and live evals from M2: an Anthropic API key (or an `ant auth login` profile).
-- For the sandbox, local Postgres and Temporal: Docker Desktop. Not needed for `npm run check`.
 
 ## Getting started
 
-These commands work today:
+[docs/SETUP.md](docs/SETUP.md) lists every tool, login and secret. In short: Node.js 24 (`.nvmrc`),
+and for real scans Semgrep, gitleaks and OSV-Scanner (or Docker for the sandbox image).
 
 ```bash
 git clone https://github.com/JagratArora1/codewarden.git
 cd codewarden
 npm ci
-npm run check                      # format, lint, typecheck, build, tests
-npm run dev:cli -- --help          # CLI from source
+npm run check                      # format, lint, typecheck, build, tests, eval gate
 npm run dev:cli -- scan --help     # options, formats and exit codes
-cp .env.example .env               # optional: configuration for later milestones
 ```
 
 ## Scanning with the CLI
@@ -142,48 +141,42 @@ A directory is scanned whole. A file is read as a unified diff (`git diff`, `git
 
 Exit codes: **0** every scanner ran and no finding reached `--fail-on`; **1** every scanner ran
 and at least one finding did; **2** usage or configuration error, or a scanner failed (an
-incomplete scan is never reported as clean). With triage, a finding counts at its triaged severity and a likely
-false positive doesn't count, except secrets and scanner-critical findings, which can't be
-dismissed. Without Anthropic credentials the scan runs unreviewed and says so.
+incomplete scan is never reported as clean). With triage, a finding counts at its triaged
+severity and a likely false positive doesn't count, except secrets and scanner-critical findings,
+which can't be dismissed. Without Anthropic credentials the scan runs unreviewed and says so.
 
 Scanner executables come from `CODEWARDEN_SEMGREP_BIN`, `CODEWARDEN_GITLEAKS_BIN` and
-`CODEWARDEN_OSV_SCANNER_BIN` (default: the names on `PATH`), with
-`CODEWARDEN_SCAN_TIMEOUT_SECONDS` per run. The CLI runs scanners as local processes with a
-minimal environment (no API keys or tokens are passed on); the Docker sandbox arrives in M6.
-OSV-Scanner sends package names and versions to the OSV API.
+`CODEWARDEN_OSV_SCANNER_BIN` (default: the names on `PATH`). The CLI runs scanners as local
+processes with a minimal environment; the GitHub App's worker uses the Docker sandbox. In local
+mode OSV-Scanner sends package names and versions to the OSV API; the sandbox uses an offline
+database instead.
 
 ## Testing and measurement
 
-- **Today:** 386 Vitest tests (2 more are opt-in), plus strict typecheck, typed ESLint and
-  Prettier in CI. The scanner adapters are tested on real output captured from Semgrep 1.184.0,
-  gitleaks 8.30.1 and OSV-Scanner 2.7.0 on a deliberately vulnerable fixture app; the diff parser
-  on real `git diff` output; the runner with a fake scanner process (hostile arguments, secrets
-  in the environment, timeouts, output caps); and an end-to-end CLI test proves the planted secret
-  appears in no output format. An opt-in test runs the real Semgrep and gitleaks and checks that
-  live finding IDs match the captured ones.
-- **Planned:** mocked-client tests for triage; Temporal workflow tests; Docker integration tests
-  proving the sandbox has no network and a read-only filesystem; and the eval harness, whose
-  replay mode gates CI.
-- **Results:** no eval numbers yet. Measured precision, recall, F1, fix acceptability, cost per
-  PR and latency will be published here from M3, each linked to its raw results file.
+- **Tests:** about 670 Vitest tests in `npm run check`, plus strict typecheck, typed ESLint and
+  Prettier. CI adds two jobs: `services` runs the Postgres and Temporal integration tests, and
+  `sandbox` builds the scanner image and proves its isolation against hostile repositories. The
+  adapters are tested on real scanner output; end-to-end tests prove a planted secret reaches no
+  output, prompt or log.
+- **Eval gate:** `npm run eval:gate` replays recorded responses for a synthetic harness dataset
+  and must match `evals/baseline.json` exactly. It runs in CI, so a prompt change without
+  re-recording fails the build. It tests the harness, not a model.
+- **Results:** none yet. The dataset holds 316 captured findings that wait for human labels, and
+  live runs wait for an API key. Measured precision, recall, F1, fix acceptability, cost per PR
+  and latency will be published here, each linked to its raw results file in
+  `evals/results/published/`.
 
 ## Deployment
 
-| Part                                       | Runs on                                         | When                                     |
-| ------------------------------------------ | ----------------------------------------------- | ---------------------------------------- |
-| Webhook receiver (`apps/github-app`, Hono) | Vercel, one serverless function                 | Live: health check now, webhooks from M4 |
-| Temporal worker (`apps/worker`)            | Container host (Fly.io or Railway, or a VM)     | M8                                       |
-| Scanner sandbox (Docker)                   | Same host as the worker (needs a Docker daemon) | M8                                       |
-| Temporal                                   | Temporal Cloud                                  | M8 (dev server locally from M4)          |
-| Postgres                                   | Neon                                            | M4                                       |
+| Part                                       | v0.1 trial                    | Hosted (M8)                                     |
+| ------------------------------------------ | ----------------------------- | ----------------------------------------------- |
+| Webhook receiver (`apps/github-app`, Hono) | Local, behind a smee.io relay | Vercel (live today with a health check)         |
+| Temporal worker (`apps/worker`)            | Local                         | A container host (Fly.io, Railway or a VM)      |
+| Scanner sandbox (Docker)                   | Docker Desktop, same machine  | Same host as the worker (needs a Docker daemon) |
+| Temporal and Postgres                      | docker-compose                | Temporal Cloud and Neon                         |
 
-- GitHub Actions deploys the receiver only after CI passes: a pull request gets a Vercel preview,
-  and a push to `main` goes to production followed by a `/healthz` smoke check. Vercel's own Git
-  integration is off, so nothing deploys twice.
-- Vercel runs request/response functions only. The worker is a long-running Temporal worker and
-  the sandbox needs Docker, so neither can run there.
-- Details: [ARCHITECTURE §13](docs/ARCHITECTURE.md#13-deployment) and
-  [DECISIONS D21](docs/DECISIONS.md).
+GitHub Actions deploys the receiver to Vercel only after CI passes. Details:
+[ARCHITECTURE §13](docs/ARCHITECTURE.md#13-deployment) and [DECISIONS D21, D37](docs/DECISIONS.md).
 
 ## Roadmap
 
@@ -191,18 +184,16 @@ OSV-Scanner sends package names and versions to the OSV API.
 | --------- | --------------------------------------------------------- |
 | M0 ✅     | Monorepo, tooling, CI, docs                               |
 | M1 ✅     | Scanner adapters, SARIF, finding model, `codewarden scan` |
-| M2        | Claude triage: structured output, caching, cost tracking  |
-| M3        | Eval dataset and harness; baseline numbers in this README |
-| M4        | GitHub App, Temporal workflow, PR review and check run    |
-| M5        | MCP server                                                |
-| M6        | Sandbox hardening and isolation tests                     |
-| M7        | Feedback loop; optional dashboard                         |
-| M8        | Deploy, dogfood on real repos, blog post, demo video      |
+| M2        | Claude triage (built; the live run needs an API key)      |
+| M3        | Eval harness (built); labels and measured numbers pending |
+| M4 ✅     | GitHub App, Temporal workflow, PR review and check run    |
+| M5        | MCP server (in progress)                                  |
+| M6 ✅     | Sandbox hardening and isolation tests                     |
+| M7        | Feedback loop; optional dashboard (after v0.1)            |
+| M8        | Trial on real repos, hosting, demo video, blog post       |
 
 Details and acceptance criteria: [docs/PLAN.md](docs/PLAN.md).
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-Status: in development, milestone M0 complete.

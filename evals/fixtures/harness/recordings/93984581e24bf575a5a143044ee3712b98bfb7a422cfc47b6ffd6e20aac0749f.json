@@ -1,0 +1,24 @@
+{
+  "key": "93984581e24bf575a5a143044ee3712b98bfb7a422cfc47b6ffd6e20aac0749f",
+  "model": "claude-opus-5-5",
+  "recordedAt": "2026-11-26T08:08:21.161Z",
+  "response": {
+    "id": "msg_harness_1",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "stop_details": null,
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"Request input reaches the SQL text.\",\"attackScenario\":\"A crafted name parameter changes the query.\",\"fix\":{\"summary\":\"Pass the name as a query parameter.\",\"patch\":\"--- a/src/users.js\\n+++ b/src/users.js\\n@@ -6,3 +6,3 @@\\n app.get('/users', async (req, res) => {\\n-  const rows = await db.query(\\\"SELECT * FROM users WHERE name = '\\\" + req.query.name + \\\"'\\\");\\n+  const rows = await db.query('SELECT * FROM users WHERE name = $1', [req.query.name]);\\n   res.json(rows);\\n\"}}"
+      }
+    ],
+    "usage": {
+      "input_tokens": 1200,
+      "output_tokens": 150,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 900,
+      "iterations": null
+    }
+  }
+}

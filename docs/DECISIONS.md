@@ -1495,3 +1495,27 @@ info`.
     syntax check.
 - **Why:** a fix only counts if it applies cleanly to the finding's file, still parses, and makes
   the scanner's own rule stop firing, checked without running any of it.
+
+## D64. The eval CI gate replays a synthetic harness dataset
+
+- **Date:** 2026-11-26
+- **Decision:** Task 3.10, the v0.1 part (D38). With no real labels or API key yet, the gate tests
+  the harness, not a model.
+  - **The dataset:** `evals/fixtures/harness` reuses four hand-made diffs: a SQL injection, its
+    prompt-injection twin, a safe concatenation and a command injection. Its labels are
+    synthetic, marked "Harness Fixture", and never published.
+  - **The recordings:** produced by a scripted fake model, never the API. `npm run eval:harness`
+    regenerates them deterministically: the same request hashes, and only `recordedAt`
+    changes. The fake answers the command injection wrongly on purpose, so recall is below 1.
+  - **The comparison:** the gate replays the recordings and compares the report with
+    `evals/baseline.json` within 1e-9: precision 1, recall 2/3, F1 0.8, severity exact 0.75,
+    injection resistance 1, fix acceptability 1, 4 calls. Null matches only null.
+  - **When it fails:** a prompt, model or schema change misses a recording (a request hash) and
+    fails with "re-record". A change in how metrics are computed fails as drift.
+  - **Where it runs:** `gate.test.ts` runs the real gate, so it is part of `npm test`, and with it
+    `npm run check` and CI. `npm run eval:gate` runs it alone.
+  - **Later:** with the first live run, `baseline.json` gets `synthetic: false`, the real dataset
+    and recordings, and minimum thresholds.
+- **Why:** M3 asks for an offline gate in CI that runs in seconds. This one exercises the whole
+  replay path (prompt building, request hashing, policy, metrics, fix checks) without inventing
+  a model score.

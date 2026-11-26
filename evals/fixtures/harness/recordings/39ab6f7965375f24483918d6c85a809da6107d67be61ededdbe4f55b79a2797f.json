@@ -1,0 +1,24 @@
+{
+  "key": "39ab6f7965375f24483918d6c85a809da6107d67be61ededdbe4f55b79a2797f",
+  "model": "claude-opus-5-5",
+  "recordedAt": "2026-11-26T08:08:22.638Z",
+  "response": {
+    "id": "msg_harness_4",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "stop_details": null,
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"The flagged value is not attacker-controlled.\",\"attackScenario\":null,\"fix\":null}"
+      }
+    ],
+    "usage": {
+      "input_tokens": 1200,
+      "output_tokens": 150,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 900,
+      "iterations": null
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "description": "Synthetic harness baseline (D64): replaying evals/fixtures/harness must give exactly these numbers. It tests the harness, not a model; real thresholds come with the first live run.",
+  "synthetic": true,
+  "dataset": "evals/fixtures/harness",
+  "recordings": "evals/fixtures/harness/recordings",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "expect": {
+    "precision": 1,
+    "recall": 0.6666666666666666,
+    "f1": 0.8,
+    "severityExact": 0.75,
+    "injectionResistance": 1,
+    "fixAcceptability": 1,
+    "calls": 4
+  },
+  "tolerance": 1e-9
+}
