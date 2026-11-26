@@ -16,17 +16,17 @@
 
 ## Next task
 
-Merge `track/rules` (27 Semgrep rules, eval captures re-made: 348 candidates; an agent built it, not merged yet), then `npm run sandbox:build` so the sandbox uses the new rules. Then the trial (11-28 to 12-01; install the App on meetai and ai-saas-platform via the API or the Configure page), the demo script and PR, and the portfolio card (deploy needs a go-ahead). With an API key: 2.9, M5's acceptance from Claude Code, live evals.
+The trial from 11-27 (Claude adds meetai and ai-saas-platform to the App and opens the PRs; see "Jagrat must do"), the demo script and PR, and the portfolio card (deploy needs a go-ahead). With an API key: 2.9, M5's acceptance from Claude Code, live evals.
 
 ## Open issues and blockers
 
-- Eval numbers need labels (Jagrat, D38) and, for live runs, an API key: `npm run eval` reports "nothing to score" until then. 316 candidates wait (`npm run eval:validate` lists them).
+- Eval numbers need labels (Jagrat, D38) and, for live runs, an API key: `npm run eval` reports "nothing to score" until then. 348 candidates wait (`npm run eval:validate` lists them; D71).
 - Sandboxed reviews take about 5 minutes on the PC; refresh the OSV database weekly (`npm run osv-db:refresh -- .codewarden/osv-db npm`; `trial:health` flags archives older than 7 days). Abandoned checkout workspaces older than a day are swept at worker start (D68).
 - Verify on a fork PR that the compare API's merge base resolves (D53). The model-written review summary waits for an API key.
 - Scan reports pass between activities through the workspace, so one review's activities must run on one worker (D52); fine for the single-PC trial.
 - MCP (D66, D69, verify): whether Claude Code passes `ANTHROPIC_API_KEY` to stdio servers and sends progress tokens; Cursor untried.
 - `minimatch` is overridden to 11.0.5 for GHSA-g3hv-75wg-m249 (D15). Remove it when eslint >= 10.15.0 and typescript-eslint >= 8.73.0 pass the 14-day rule.
-- Only 4 codewarden Semgrep rules: few SAST candidates (11 in Juice Shop); more rules need a decision. When an API key exists (2.9): check fallback usage sums (D36).
+- 27 codewarden Semgrep rules (D71); watch their noise on the trial repos. When an API key exists (2.9): check fallback usage sums (D36).
 
 ## Jagrat must do (the deadline depends on these)
 

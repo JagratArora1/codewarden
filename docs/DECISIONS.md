@@ -1710,3 +1710,43 @@ info`.
   already lists it; check the settings page).
 - **Acceptance:** shown by tests (a reply produces a candidate; a confirmed candidate is scored
   by `npm run eval`); a live reply on `codewarden-e2e` is still to do.
+
+## D71. codewarden's Semgrep pack grows to 27 rules, tested with `semgrep --test`
+
+- **Date:** 2026-11-26
+- **Decision:** `packages/core/rules/semgrep/javascript.yml` goes from 4 to 27 rules for JS and
+  TS, each with CWE, OWASP 2021, confidence and a message, in the format the adapter maps (D26).
+  - **New rules:** NoSQL `$where` and operator injection (CWE-943), code injection (CWE-95),
+    regex injection (CWE-1333), path traversal (CWE-22), SSRF (CWE-918), open redirect
+    (CWE-601), reflected and DOM XSS and `dangerouslySetInnerHTML` (CWE-79), weak password
+    hashing (CWE-916), weak ciphers (CWE-327), insecure randomness (CWE-338), JWT `none`,
+    decode-without-verify and verify-without-algorithms (CWE-347, the last INFO), hard-coded
+    JWT secrets (CWE-798), insecure cookies (CWE-1004, CWE-614), CORS credentials with any
+    origin (CWE-942), prototype pollution (CWE-1321, two rules), XXE via libxml `noent`
+    (CWE-611) and disabled TLS verification (CWE-295). The existing SQL and command injection
+    rules gain sinks (knex and Prisma raw queries, `spawn` with `shell: true`).
+  - **Taint sources:** one shared set (`req.query`, `body`, `params`, `headers`, `cookies`,
+    `signedCookies`, `req.get/header/param`, `url.searchParams.get`), with the request object
+    named `req`, `request` or `ctx.request`, so `db.query` is not a source.
+  - **Precision choices:** name heuristics for password hashing, `Math.random` and cookies;
+    `jwt.decode` only when its claims reach `req.user` or similar; reflected XSS only for
+    `res.send`/`res.write` of non-JSON; `sendFile` with `root` allowed; no rule for a missing
+    `helmet` (too noisy). No sanitizers on the existing rules, so the eval diffs' safe variants
+    stay candidates (D60).
+  - **Tests:** annotated samples in `src/fixtures/semgrep-rules/` (outside the rules directory,
+    so the sandbox mount and the rules digest hold rules only); `semgrep-rules.test.ts` checks
+    every rule's metadata and samples, and runs `semgrep --test` with a local binary or the
+    sandbox image (CI's `sandbox` job). Semgrep 1.184.0: 27 of 27 rule tests pass.
+  - **Eval captures re-made:** 316 → 348 candidates (Juice Shop SAST 11 → 37, NodeGoat 0 → 4,
+    diffs 23 → 25; secrets and dependencies unchanged; no finding lost or changed). Nothing was
+    labelled yet, so nothing was overwritten.
+  - **The image bakes the rules in:** rebuild it (`npm run sandbox:build`) after every rule
+    change.
+- **Why:** 11 SAST candidates in Juice Shop and few findings on real PRs before the trial on
+  JS/TS repos.
+- **Alternatives:** Semgrep registry rules (need the network; licence for a hosted service
+  undecided, D25); any variable as the request object; sanitizers on the existing rules; a
+  `helmet` rule.
+- **Open:** expected noise on real repos (`jwt-verify-without-algorithms` on jsonwebtoken 9+,
+  `hardcoded-jwt-secret` on `process.env.X || 'literal'` fallbacks); handlers whose request
+  object has another name are missed.
