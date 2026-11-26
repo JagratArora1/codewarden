@@ -3,6 +3,7 @@ export {
   GITHUB_APP_CREDENTIAL_VARS,
   loadGitHubAppConfig,
   loadReceiverConfig,
+  loadReceiverPort,
   type GitHubAppConfig,
   type ReceiverConfig,
 } from './config.js';

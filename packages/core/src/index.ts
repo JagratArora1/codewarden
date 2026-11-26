@@ -111,6 +111,7 @@ export {
   type ScannerCommand,
   type ScannerOutput,
 } from './scanners/types.js';
+export { isAbsolutePath } from './scanners/util.js';
 export {
   GITLEAKS_CONFIG_FILE,
   gitleaksCommand,

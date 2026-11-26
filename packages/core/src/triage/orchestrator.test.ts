@@ -182,16 +182,30 @@ describe('triageFindings', () => {
   });
 
   it('runs no more calls at once than the concurrency limit', async () => {
+    const total = 5;
     let inFlight = 0;
+    let started = 0;
     let peak = 0;
+    let held: (() => void)[] = [];
     const create: CreateMessage = async () => {
       inFlight += 1;
+      started += 1;
       peak = Math.max(peak, inFlight);
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      // Each call waits until the limit is reached, or no further call can start, so the peak
+      // doesn't depend on machine speed (a 10 ms timer let a busy machine finish one call
+      // before the next began). A pool that ignored the limit would still show a peak of 5.
+      const release = new Promise<void>((resolve) => held.push(resolve));
+      if (inFlight === 2 || started === total) {
+        const waiting = held;
+        held = [];
+        for (const resolve of waiting) resolve();
+      }
+      await release;
       inFlight -= 1;
       return reply();
     };
     await triageFindings(findings('a', 'b', 'c', 'd', 'e'), options(create, { concurrency: 2 }));
+    expect(started).toBe(total);
     expect(peak).toBe(2);
   });
 

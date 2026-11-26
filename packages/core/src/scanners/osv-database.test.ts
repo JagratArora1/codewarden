@@ -1,5 +1,13 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  utimesSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -80,6 +88,16 @@ describe('refreshOsvDatabase', () => {
     const results = await refreshOsvDatabase({ dir, ecosystems: ['npm'], fetch: again.fetch });
     expect(results).toEqual([{ ecosystem: 'npm', status: 'current', bytes: npm.length }]);
     expect(again.calls.map((call) => call.method)).toEqual(['HEAD']);
+  });
+
+  it('marks a current archive as refreshed, so its age shows the last check', async () => {
+    await refreshOsvDatabase({ dir, ecosystems: ['npm'], fetch: fakeBucket({ npm }).fetch });
+    const longAgo = new Date('2026-01-01T00:00:00Z');
+    utimesSync(osvArchivePath(dir, 'npm'), longAgo, longAgo);
+    const before = Date.now();
+    await refreshOsvDatabase({ dir, ecosystems: ['npm'], fetch: fakeBucket({ npm }).fetch });
+    // Filesystem timestamps can be coarser than the clock: allow a few seconds.
+    expect(statSync(osvArchivePath(dir, 'npm')).mtimeMs).toBeGreaterThan(before - 5_000);
   });
 
   it('replaces an outdated archive', async () => {
