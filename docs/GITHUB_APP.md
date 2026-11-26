@@ -259,18 +259,58 @@ Every PR event on an installed repository is reviewed while these run. Start Doc
 first, then from the repo root:
 
 ```bash
-docker compose up -d postgres temporal   # once per boot
-npm run db:migrate                       # once, and after pulling new migrations
-npm run dev:receiver                     # terminal 1: webhooks on 127.0.0.1:3000
-npm run dev:webhooks                     # terminal 2: the smee.io relay
-npm run dev:worker                       # terminal 3: checkout, scan, review
+npm run trial:start      # once per boot: Postgres, Temporal, migrations, a preflight check
+npm run dev:receiver     # terminal 1: webhooks on 127.0.0.1:3000
+npm run dev:webhooks     # terminal 2: the smee.io relay
+npm run dev:worker       # terminal 3: checkout, scan, review
+npm run trial:health     # any time: is every part up?
 ```
 
-All three read `.env`. For the trial it sets `DATABASE_URL` to the docker-compose Postgres and
+`npm run trial:start` does what these two did by hand, and you can still run them yourself:
+
+```bash
+docker compose up -d postgres temporal   # once per boot
+npm run db:migrate                       # once, and after pulling new migrations
+```
+
+It runs `docker compose up --detach --wait` for Postgres and Temporal (it returns once Postgres
+is healthy, within 3 minutes). It switches off compose's own reading of `.env`
+(`COMPOSE_DISABLE_ENV_FILE=1`): compose would only use it for variables, which
+`docker-compose.yml` doesn't have, and it quotes a line it can't parse, value included, in its
+error. It applies pending migrations as `npm run db:migrate` does, waits up to a minute for
+Temporal to answer, and checks everything below except the receiver. Then it prints the three
+commands. Exit code 0 means every check passed; with 1, fix the lines marked
+`PROBLEM` first. It doesn't start the three processes itself: from one script on Windows they
+would share one console (three interleaved logs, and Ctrl+C reaching npm, tsx and node
+unreliably) or need `cmd /c start` or Windows Terminal to open new windows. One terminal each
+keeps every log readable and every process stoppable on its own.
+
+All of them read `.env`. For the trial it sets `DATABASE_URL` to the docker-compose Postgres and
 scans in the Docker sandbox (D57): `CODEWARDEN_SANDBOX=docker`, `CODEWARDEN_OSV_DB_DIR` for the
 offline database, a 900 s scan timeout and 2 CPUs per scanner. The image and the database are
 built once with `npm run sandbox:build` and `npm run osv-db:refresh -- .codewarden/osv-db npm`;
-rerun the refresh weekly so dependency advisories stay current.
+rerun the refresh weekly so dependency advisories stay current (`CODEWARDEN_OSV_DB_DIR` must be
+that directory's absolute path).
+
+`npm run trial:health` prints one line per check, `OK` or `PROBLEM` with what to do, and exits 0
+only when all are OK:
+
+| Check             | OK when                                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `receiver`        | `GET http://127.0.0.1:<PORT>/healthz` answers 200 with webhooks configured                                                                        |
+| `postgres`        | `DATABASE_URL` connects and `codewarden_migrations` holds every migration file, unchanged                                                         |
+| `temporal`        | `TEMPORAL_ADDRESS` answers and the `TEMPORAL_NAMESPACE` namespace (default `default`) exists                                                      |
+| `docker`          | `CODEWARDEN_SANDBOX` is `docker`, the daemon answers and `CODEWARDEN_SANDBOX_IMAGE` (default `codewarden-scanners:local`) exists                  |
+| `osv database`    | every `all.zip` under `CODEWARDEN_OSV_DB_DIR` was refreshed less than 7 days ago (a refresh that finds an archive current also counts)            |
+| `app credentials` | `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET` and `CODEWARDEN_WEBHOOK_PROXY_URL` are set, and the App values are well formed |
+
+The check messages are fixed text: they name variables, never their values, and never print the
+database URL, the smee.io channel or an error from a dependency. Besides them, `trial:start`
+prints only migration names, an error's class and code, and on failure the end of compose's own
+output (with `.env` switched off for compose). So both commands are safe to run inside a Claude
+Code session. Nothing checks that the relay is connected (it has no local
+endpoint): if deliveries don't arrive, look at its terminal, or redeliver one from the App's
+**Recent Deliveries**.
 
 What a review looks like (task 4.9, PR #1 on `codewarden-e2e`): a `codewarden` check run that
 fails on a high finding, and one review from `codewarden-review[bot]` with inline comments on the

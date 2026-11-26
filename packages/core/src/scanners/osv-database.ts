@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, rename, rm, stat } from 'node:fs/promises';
+import { mkdir, rename, rm, stat, utimes } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -115,6 +115,10 @@ async function refreshArchive(
   const expected = md5FromGoogHash(head.headers.get('x-goog-hash'));
   if (expected === undefined) throw new OsvDatabaseError(ecosystem, 'the bucket sent no MD5');
   if ((await fileMd5(target)) === expected) {
+    // The modification time records the last refresh, current or not, so `npm run
+    // trial:health` can tell a database checked today from one left alone for weeks.
+    const now = new Date();
+    await utimes(target, now, now);
     return { ecosystem, status: 'current', bytes: (await stat(target)).size };
   }
 
