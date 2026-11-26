@@ -13,7 +13,7 @@ like. An eval harness measures how often that judgement is right and what it cos
 > **Status (2026-11-26): v0.1 in progress, due 2026-12-01.** Milestones M0, M1, M4 and M6 are
 > complete; M2 (Claude triage) is built and waits only for a live run with an API key; the M3
 > eval harness is built and its dataset captured, but has **no measured numbers yet** (labels and
-> an API key are pending). The MCP server (M5) is in progress. Plan and acceptance criteria:
+> an API key are pending). The MCP server (M5) is built. Plan and acceptance criteria:
 > [docs/PLAN.md](docs/PLAN.md).
 
 **Live:** the GitHub App `codewarden-review` reviews pull requests on a private test repository
@@ -48,7 +48,7 @@ webhook receiver; it serves a health check until the hosted deployment (M8).
   rate, injection resistance, fix acceptability (patches applied and checked without running
   them), cost per finding and per review, and latency p50/p95. Replay mode runs offline from
   recorded responses and gates CI.
-- **CLI** _(built)_ and **MCP server** _(in progress, M5)_: `codewarden scan <path|diff>` with
+- **CLI** _(built)_ and **MCP server** _(built; [setup](docs/MCP.md))_: `codewarden scan <path|diff>` with
   text, JSON and SARIF output; `scan_repo`, `scan_diff` and `explain_finding` tools for Claude
   Code and Cursor.
 
@@ -96,7 +96,7 @@ packages/core         finding model, SARIF, scanner adapters and runners (local,
                       redaction, the scan pipeline, Claude triage, pricing
 packages/db           Postgres schema, migrations, delivery dedupe, audit log, budgets, rate limits
 packages/cli          `codewarden` command
-packages/mcp-server   MCP server (M5, in progress)
+packages/mcp-server   stdio MCP server: scan_repo, scan_diff, explain_finding
 apps/github-app       Hono webhook receiver, smee.io relay for the trial, App registration helper
 apps/worker           Temporal workflow and activities: checkout, scan, triage, check run, review
 evals/                dataset (pinned sources, captures, hand-made diffs), runner, metrics, CI gate
@@ -151,6 +151,14 @@ processes with a minimal environment; the GitHub App's worker uses the Docker sa
 mode OSV-Scanner sends package names and versions to the OSV API; the sandbox uses an offline
 database instead.
 
+## The MCP server
+
+`npm run build`, then register `packages/mcp-server/dist/bin.js` with Claude Code or Cursor
+(`claude mcp add ...`; exact commands in [docs/MCP.md](docs/MCP.md)). It offers `scan_repo`,
+`scan_diff` and `explain_finding`, scans only inside `CODEWARDEN_MCP_ALLOWED_ROOTS` (checked by
+realpath on every call), redacts every result and marks it untrusted, and caps triage spend per
+session with `CODEWARDEN_MCP_SESSION_BUDGET_USD`.
+
 ## Testing and measurement
 
 - **Tests:** about 670 Vitest tests in `npm run check`, plus strict typecheck, typed ESLint and
@@ -187,7 +195,7 @@ GitHub Actions deploys the receiver to Vercel only after CI passes. Details:
 | M2        | Claude triage (built; the live run needs an API key)      |
 | M3        | Eval harness (built); labels and measured numbers pending |
 | M4 ✅     | GitHub App, Temporal workflow, PR review and check run    |
-| M5        | MCP server (in progress)                                  |
+| M5        | MCP server (built; triage from Claude Code needs a key)   |
 | M6 ✅     | Sandbox hardening and isolation tests                     |
 | M7        | Feedback loop; optional dashboard (after v0.1)            |
 | M8        | Trial on real repos, hosting, demo video, blog post       |

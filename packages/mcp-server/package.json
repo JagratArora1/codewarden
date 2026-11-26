@@ -15,8 +15,12 @@
   "files": [
     "dist"
   ],
+  "bin": {
+    "codewarden-mcp": "./dist/bin.js"
+  },
   "dependencies": {
     "@codewarden/core": "0.0.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "zod": "4.6.7"
   }
 }
