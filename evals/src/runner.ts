@@ -6,9 +6,11 @@ import {
   type CreateMessage,
   type Effort,
   type ReviewContext,
+  type ScannerRunner,
   type Severity,
 } from '@codewarden/core';
 import type { EvalCase } from './dataset.js';
+import { checkFix, type FixCheckResult } from './fix-check.js';
 import { scoreTriage, type TriageScores } from './metrics.js';
 
 /**
@@ -32,6 +34,8 @@ export interface CaseResult {
   readonly refused: boolean;
   /** The review it belongs to: one pinned app or one diff. */
   readonly review: string;
+  /** The deterministic fix check, for cases with a `fixCheck` whose verdict carried a patch. */
+  readonly fix: FixCheckResult | undefined;
   readonly costUsd: number;
   readonly latencyMs: number | undefined;
 }
@@ -57,6 +61,8 @@ export interface RunOptions {
   readonly sourcesRoot: string;
   /** Per-root budget cap, so a run can't overspend by accident. Default 5 USD. */
   readonly budgetUsd?: number;
+  /** Re-runs scanners for `scanner-clears` fix checks; without it they are not applicable. */
+  readonly fixRunner?: ScannerRunner;
 }
 
 interface Group {
@@ -126,9 +132,17 @@ export async function runEval(options: RunOptions): Promise<EvalRun> {
     );
     costUsd += run.costUsd;
     calls += run.calls;
-    run.results.forEach((result, index) => {
+    for (const [index, result] of run.results.entries()) {
       const evalCase = group.cases[index];
-      if (evalCase === undefined) return;
+      if (evalCase === undefined) continue;
+      const patch = result.outcome?.verdict.fix?.patch;
+      const fix =
+        evalCase.fixCheck === undefined || patch === undefined
+          ? undefined
+          : await checkFix(
+              { check: evalCase.fixCheck, finding: evalCase.finding, patch, root: group.root },
+              options.fixRunner === undefined ? {} : { runner: options.fixRunner },
+            );
       results.push({
         id: evalCase.id,
         category: evalCase.finding.category,
@@ -141,8 +155,9 @@ export async function runEval(options: RunOptions): Promise<EvalRun> {
         review: group.key,
         costUsd: result.cost?.usd ?? 0,
         latencyMs: result.meta?.latencyMs,
+        fix,
       });
-    });
+    }
   }
   const categories = [...new Set(results.map((result) => result.category))].sort();
   return {

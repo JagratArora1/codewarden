@@ -2,7 +2,7 @@
 
 **Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). M7 deferred, dogfooding shortened, eval dataset full size.
 
-**Current milestone:** M3 (evals). M0, M1, M4 and M6 are complete (M4 acceptance D56; M6 CI suite green, D60). M2 is done except the live run (2.9, waits for an API key, D38). M3: 3.1, 3.2, 3.3a, 3.5 and 3.6 done; 3.4's diffs captured; labelling is Jagrat's (D38).
+**Current milestone:** M3 (evals). M0, M1, M4 and M6 are complete (M4 acceptance D56; M6 CI suite green, D60). M2 is done except the live run (2.9, waits for an API key, D38). M3: 3.1, 3.2, 3.3a, 3.5, 3.6 and 3.7 done; 3.4's diffs captured; labelling is Jagrat's (D38).
 
 **Live:** the App `codewarden-review` reviews PRs on the private `JagratArora1/codewarden-e2e` while the receiver, relay and worker run on the PC (docs/GITHUB_APP.md step 8); it scans in the Docker sandbox (D57). https://codewarden-theta.vercel.app serves only the health check.
 
@@ -15,7 +15,7 @@
 
 ## Next task
 
-M3 3.7 (deterministic fix checks), 3.10 (CI gate on synthetic recordings). Then M5 (MCP server), then M8 v0.1 items (README, demo).
+M3 3.10 (CI gate on synthetic recordings). Then M5 (MCP server), then M8 v0.1 items (README, demo).
 
 ## Open issues and blockers
 

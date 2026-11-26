@@ -39,6 +39,12 @@ export interface EvalReport {
     readonly p95: number | null;
     readonly samples: number;
   };
+  /** Passed share of checked fixes; invalid patches count as failed, not-applicable as unchecked. */
+  readonly fixAcceptability: {
+    readonly passed: number;
+    readonly checked: number;
+    readonly rate: number | null;
+  };
   readonly calls: number;
 }
 
@@ -98,6 +104,13 @@ export function buildReport(
       p95: percentile(latencies, 95),
       samples: latencies.length,
     },
+    fixAcceptability: (() => {
+      const checked = run.results.filter(
+        (result) => result.fix !== undefined && result.fix.status !== 'not-applicable',
+      );
+      const passed = checked.filter((result) => result.fix?.status === 'passed').length;
+      return { passed, checked: checked.length, rate: rate(passed, checked.length) };
+    })(),
     calls: run.calls,
   };
 }
@@ -130,6 +143,7 @@ export function renderMarkdown(report: EvalReport): string {
     `| Cost per finding | ${usd(report.cost.perFindingUsd)} |`,
     `| Cost per review | ${usd(report.cost.perReviewUsd)} (${String(report.cost.reviews)} reviews) |`,
     `| Total cost (API list prices) | ${usd(report.cost.totalUsd)} |`,
+    `| Fix acceptability (deterministic checks) | ${pct(report.fixAcceptability.rate)} (${String(report.fixAcceptability.passed)} of ${String(report.fixAcceptability.checked)}) |`,
     `| Latency p50 / p95 | ${ms(report.latencyMs.p50)} / ${ms(report.latencyMs.p95)} (${String(report.latencyMs.samples)} calls) |`,
     '',
   ].join('\n');

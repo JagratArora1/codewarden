@@ -52,6 +52,7 @@ function result(id: string, extra: Partial<CaseResult>): CaseResult {
     review: `diff:${id}`,
     costUsd: 0.02,
     latencyMs: 1000,
+    fix: undefined,
     ...extra,
   };
 }
@@ -102,6 +103,25 @@ describe('buildReport', () => {
     expect(report.cost.perFindingUsd).toBeCloseTo(0.05 / 3, 10);
     expect(report.cost).toMatchObject({ totalUsd: 0.05, reviews: 3 });
     expect(report.latencyMs).toEqual({ p50: 1200, p95: 3000, samples: 3 });
+  });
+
+  it('counts fix acceptability over checked fixes only', () => {
+    const withFixes = buildReport(
+      {
+        ...run,
+        results: [
+          result('a', { fix: { status: 'passed', reason: 'ok' } }),
+          result('b', { fix: { status: 'invalid-patch', reason: 'bad' } }),
+          result('c', { fix: { status: 'not-applicable', reason: 'none' } }),
+        ],
+      },
+      cases,
+      { mode: 'replay', generatedAt: '2026-11-26T10:00:00Z' },
+    );
+    expect(withFixes.fixAcceptability).toEqual({ passed: 1, checked: 2, rate: 0.5 });
+    expect(renderMarkdown(withFixes)).toContain(
+      '| Fix acceptability (deterministic checks) | 50.0% (1 of 2) |',
+    );
   });
 
   it('renders every metric in Markdown, with n/a for empty slices', () => {

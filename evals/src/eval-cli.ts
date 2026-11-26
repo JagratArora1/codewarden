@@ -11,6 +11,7 @@ import {
   EFFORT_LEVELS,
   hasAnthropicCredentials,
   loadCoreConfig,
+  createLocalRunner,
   type CreateMessage,
 } from '@codewarden/core';
 import { isPublishable } from './dataset.js';
@@ -80,6 +81,15 @@ async function main(): Promise<number> {
     effort,
     datasetDir: DEFAULT_DATASET_DIR,
     sourcesRoot: resolve('.codewarden', 'eval-sources'),
+    // `scanner-clears` fix checks re-run the finding's scanner on the patched file (task 3.7).
+    fixRunner: createLocalRunner({
+      binaries: {
+        semgrep: { command: process.env.CODEWARDEN_SEMGREP_BIN ?? 'semgrep' },
+        gitleaks: { command: process.env.CODEWARDEN_GITLEAKS_BIN ?? 'gitleaks' },
+        'osv-scanner': { command: process.env.CODEWARDEN_OSV_SCANNER_BIN ?? 'osv-scanner' },
+      },
+      timeoutMs: 300_000,
+    }),
   });
   const generatedAt = new Date().toISOString();
   const report = buildReport(run, cases, { mode: values.live ? 'live' : 'replay', generatedAt });

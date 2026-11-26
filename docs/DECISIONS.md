@@ -1474,3 +1474,24 @@ info`.
   well within 15 s, which still catches a hang.
 - **Why:** each metric that ARCHITECTURE §7 names gets one definition, written down, so published
   numbers can be checked against it.
+
+## D63. Deterministic fix checks on untrusted patches
+
+- **Date:** 2026-11-26
+- **Decision:** `checkFix` (task 3.7, the v0.1 part) checks the model's patch for each case with
+  a `fixCheck`.
+  - **Untrusted input:** the patch may touch only the finding's file; otherwise, or when it isn't
+    a unified diff, it is `invalid-patch`.
+  - **Applying it:** `git apply` runs with the host's git config shut out, on a copy of that one
+    file in a temporary directory. `git apply` itself refuses `..` and absolute paths.
+  - **`compiles`:** a syntax-only parse (`node --check` for JavaScript, TypeScript's syntactic
+    diagnostics for TypeScript). Nothing is executed.
+  - **`scanner-clears`:** re-runs the finding's own scanner on the patched copy, and passes when
+    that rule no longer fires on the file.
+  - **`rubric` (the LLM judge):** not applicable until there is an API key (D38).
+  - **Reporting:** fix acceptability is the passed share of checked fixes. Invalid patches count
+    as failed; not-applicable ones are left out.
+  - **Dependency:** the eval package now declares TypeScript (6.0.3, already the root's) for the
+    syntax check.
+- **Why:** a fix only counts if it applies cleanly to the finding's file, still parses, and makes
+  the scanner's own rule stop firing, checked without running any of it.
