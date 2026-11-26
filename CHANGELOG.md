@@ -92,6 +92,17 @@ live API, and there are no eval numbers yet (see "Not in this release").
 - Report metrics, written as JSON and Markdown: precision, recall and F1 overall and per
   category, severity accuracy, refusal rate, injection resistance, cost per finding and per
   review, and latency p50 and p95 (D62).
+- Deterministic fix checks on untrusted patches: applied to a copy with `git apply`, then a
+  compile check and the scanner re-run (D63).
+- A CI gate that replays a synthetic harness dataset against `evals/baseline.json`; it tests the
+  harness, not a model, and a changed prompt fails until it is re-recorded (D64).
+
+**MCP server (M5)**
+
+- A stdio MCP server (`npm run mcp`) with `scan_repo`, `scan_diff` and `explain_finding` for
+  Claude Code and Cursor: allowed roots checked lexically and by realpath on every call, a
+  per-session findings cache, scans run one at a time, a session triage budget, and results
+  redacted again and marked untrusted. Setup in [docs/MCP.md](docs/MCP.md) (D66).
 
 **Trial operations (M8)**
 
@@ -99,6 +110,8 @@ live API, and there are no eval numbers yet (see "Not in this release").
   checks what the receiver, relay and worker need, and prints the three commands to run.
   `npm run trial:health` checks the running stack, one line per part. See step 8 of
   [docs/GITHUB_APP.md](docs/GITHUB_APP.md).
+- `npm run app:rotate-webhook` renews the App's webhook secret and smee.io channel in one step
+  and writes both to `.env`, printing neither (D65).
 - This security policy ([SECURITY.md](SECURITY.md)) and this changelog.
 
 ### Security
@@ -119,5 +132,5 @@ The security properties codewarden claims, and how to report a vulnerability pri
 - The feedback loop and the dashboard (M7) are deferred (D35).
 - No hosted worker: reviews happen while Jagrat's PC runs the receiver, the relay and the worker
   (D37). The Vercel receiver serves only its health check until a hosted deployment (task 8.2a).
-- The MCP server (M5) is not built yet; the tool contract and the scan-root allow-list exist.
+- The MCP server scans with the local runner only; the Docker sandbox is not wired into it (D66).
 - The README results table and the blog post wait for measured numbers (D38).

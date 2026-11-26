@@ -1541,3 +1541,65 @@ info`.
   own credentials can change its webhook, so no extra permission or token is needed.
 - **Not covered:** the private key can only be generated in the App's settings page, and the
   GitHub CLI token is renewed with `gh auth`.
+
+## D66. The MCP server: SDK 1.32.2, zod schemas as they are, a realpath allow-list, one session per process
+
+- **Date:** 2026-11-26
+- **Decision:** M5 (tasks 5.1 to 5.4), in `packages/mcp-server`.
+  - **SDK:** `@modelcontextprotocol/sdk@1.32.2` (npm `latest`, published 2026-10-23, not
+    deprecated; its 74 new transitive packages were all published by 2026-11-09), stdio
+    transport. The zod objects in `TOOL_DEFINITIONS` go to `registerTool` unchanged, so the SDK
+    validates arguments with them and lists them as JSON Schema; at most 16 input elements.
+  - **Allowed roots:** `CODEWARDEN_MCP_ALLOWED_ROOTS`, absolute entries only (at most 64). A
+    request passes the lexical check, then realpath on the request and on every root, on every
+    call; the real path must stay inside a root's real path and is what gets scanned. No roots
+    means every scan is refused.
+  - **Session:** one server process is one session: a findings cache of 5,000 IDs (oldest
+    dropped first), scans and triage run one at a time, and a session triage budget
+    `CODEWARDEN_MCP_SESSION_BUDGET_USD` (default $5) on top of the per-scan caps.
+    `explain_finding` triages an untriaged finding on demand, once.
+  - **Results:** JSON text with an untrusted-data notice and the 100 most severe findings with
+    previews, redacted again with the scan's secrets. Logs go to stderr; stdout carries only MCP
+    messages.
+  - **Scanners:** the local runner, as the CLI uses; triage only with an API key (D38).
+- **Why:** the official SDK; passing the zod schemas keeps one source for validation and the
+  schema clients see. realpath defeats symlink and junction escapes, and scanning the checked
+  real path means what was checked is what is scanned. Clients may call read-only tools in
+  parallel, so running one at a time stops parallel calls multiplying scanner processes and
+  racing the budget. An agent can loop on scans, so cost needs a session cap.
+- **Alternatives:** the v2 split packages `@modelcontextprotocol/server` 2.4.0 and
+  `@modelcontextprotocol/core` (a much smaller tree; worth revisiting, but PLAN names the v1 SDK
+  and both lines ship together); hand-written JSON Schema; roots resolved once at start-up; no
+  session budget.
+- **Open (verify):** whether Claude Code passes `ANTHROPIC_API_KEY` to stdio servers (docs/MCP.md
+  says to check `triage.status`); the Cursor setup is untried; the Docker sandbox is not wired
+  in; no cancellation or progress; findings past the first 100 are cached but not listed.
+- **Acceptance:** traversal outside the roots is refused (tested, including symlinks and
+  junctions). "`scan_diff` returns triaged findings from Claude Code" waits for an API key, as
+  2.9 does; without one the tools return unreviewed findings (shown over real stdio with the
+  built server).
+
+## D67. Trial start helper and health check: a preflight and printed commands, fixed messages
+
+- **Date:** 2026-11-26
+- **Decision:** task 8.2's v0.1 part (D37), in `apps/worker/src/trial/`, all I/O injected.
+  - **`npm run trial:health`:** six checks, one line each (`OK` or `PROBLEM` with a fixed message
+    that names variables, never values), exit 0 only when all pass: the receiver's `/healthz`;
+    Postgres connects and its applied migrations match `readMigrations()`; Temporal answers
+    `describeNamespace` within a deadline; Docker answers and the sandbox image exists (local
+    mode is a problem); every OSV archive is younger than 7 days; the App variables and
+    `CODEWARDEN_WEBHOOK_PROXY_URL` are set and valid.
+  - **`npm run trial:start`:** `docker compose up --detach --wait` for Postgres and Temporal with
+    `COMPOSE_DISABLE_ENV_FILE=1`, the migrations in-process, a wait for Temporal, every check
+    but the receiver, then the three commands to run in three terminals. It does not spawn them.
+  - **Side changes:** `osv-db:refresh` updates the archive's timestamp when it is already
+    current, so the age check measures the last refresh. The trial helpers add `PROGRAMFILES` to
+    the Docker CLI's allow-listed environment.
+- **Why:** both commands must be safe in a Claude Code session and reliable on a busy Windows
+  PC. Compose reads `.env` for interpolation and quotes an unparsable line, value included, in
+  its error; `docker-compose.yml` uses no variables, so switching the file off costs nothing.
+  `docker compose` finds its plugins under `%ProgramFiles%`. Spawning three long-running
+  processes from one script means one console with unreliable Ctrl+C, or a shell string.
+- **Also (8.8):** `SECURITY.md` (GitHub private vulnerability reporting, with a fallback while
+  the repo is private, scope, and the security properties with ARCHITECTURE §8 references) and
+  `CHANGELOG.md` (0.1.0, unreleased; no eval numbers exist).

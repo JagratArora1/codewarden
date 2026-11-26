@@ -166,12 +166,12 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 
 **Dependencies to install:** `@modelcontextprotocol/sdk` (check how its current version takes zod schemas).
 
-- [ ] 5.1 stdio server registering `TOOL_DEFINITIONS`; allowed roots from `CODEWARDEN_MCP_ALLOWED_ROOTS` with realpath symlink checks.
-- [ ] 5.2 Per-session findings cache for `explain_finding`.
-- [ ] 5.3 Tests through the SDK's in-memory transport or client.
-- [ ] 5.4 Setup docs for Claude Code and Cursor (verify the current `claude mcp add` syntax).
+- [x] 5.1 stdio server registering `TOOL_DEFINITIONS`; allowed roots from `CODEWARDEN_MCP_ALLOWED_ROOTS` with realpath symlink checks. (`server.ts`, `stdio.ts`, `paths.ts`, D66.)
+- [x] 5.2 Per-session findings cache for `explain_finding`. (`session.ts`, D66.)
+- [x] 5.3 Tests through the SDK's in-memory transport or client. (`server.test.ts` and five more, D66.)
+- [x] 5.4 Setup docs for Claude Code and Cursor (verify the current `claude mcp add` syntax). (docs/MCP.md; the syntax checked against Claude Code 2.1.316, D66.)
 
-**Acceptance:** from Claude Code, `scan_diff` on a local repo returns triaged findings; traversal outside the allowed roots is refused (tested).
+**Acceptance:** from Claude Code, `scan_diff` on a local repo returns triaged findings; traversal outside the allowed roots is refused (tested). Traversal refusal is tested; triaged findings wait for an API key (D66).
 
 ---
 
@@ -214,7 +214,7 @@ The webhook receiver went live on Vercel early (2026-11-23, D21). M8 adds the pa
 
 - [x] 8.0 Webhook receiver on Vercel with GitHub Actions CD: PR previews, production on `main` only after CI passes, `/healthz` smoke check, Vercel Git integration off (D21, ARCHITECTURE §13). Live at https://codewarden-theta.vercel.app. Deploys start once Jagrat adds the `VERCEL_TOKEN` secret.
 - [x] 8.1 Hosting decision in DECISIONS for the worker and the sandbox (the receiver is settled on Vercel, D21): Fly.io or Railway, or a small VM with Docker, given the sandbox needs a container runtime (ARCHITECTURE §12.7); Temporal Cloud (trial credits) or self-hosted Temporal on the same VM; Postgres on Neon's free tier. Check every free tier's current terms at the time. (v0.1: Jagrat's PC with Docker Desktop, the compose Postgres and Temporal, and a smee.io relay; D37.)
-- [ ] 8.2 Deploy the worker and the sandbox with platform-managed secrets and a health check, and add a CD job for them after CI. For v0.1 (D37): run the worker, the scanner sandbox and a local receiver on Jagrat's PC with a start script and a health check; no CD job.
+- [ ] 8.2 Deploy the worker and the sandbox with platform-managed secrets and a health check, and add a CD job for them after CI. For v0.1 (D37): run the worker, the scanner sandbox and a local receiver on Jagrat's PC with a start script and a health check; no CD job. v0.1 part done: `npm run trial:start` and `npm run trial:health` (D67); the hosted part waits.
 - [ ] 8.2a Production receiver: confirm `@temporalio/client` and the Postgres driver work from a Vercel function (ARCHITECTURE §12.9); add the App credentials, `DATABASE_URL` and `TEMPORAL_*` as sensitive Vercel production env vars; set the App's webhook URL to `https://codewarden-theta.vercel.app/webhooks`. Deferred until a hosted deployment (D37).
 - [ ] 8.2b (Optional) Custom domain for the receiver (for example a subdomain of Jagrat's domain); update the App's webhook URL, the README and the docs.
 - [ ] 8.3 Install the App on Jagrat's repos (meetai, ai-saas-platform) and collect reviews and feedback until 2026-12-01 (shortened from a week, D35; the README and blog state the real length and PR count). Scan-only reviews without an API key (D38).
@@ -222,7 +222,7 @@ The webhook receiver went live on Vercel early (2026-11-23, D21). M8 adds the pa
 - [ ] 8.5 Blog post in `C:\Users\hp\Downloads\Jagrat_Portfolio\content\blog\<slug>.md` with front matter `title`, `description`, `date`, `topic`, using the real eval numbers. Deferred past v0.1: it needs the eval numbers (D38).
 - [ ] 8.6 Portfolio card: add codewarden to the `projects` array in `Jagrat_Portfolio/src/constants/index.js` with `type: "personal"`; deploy that repo with `npx vercel@latest deploy --prod --yes` (pushing does not deploy).
 - [ ] 8.7 Record the demo video (script below) and link it in the README.
-- [ ] 8.8 `SECURITY.md` (private vulnerability reporting through GitHub) and a v0.1.0 changelog.
+- [x] 8.8 `SECURITY.md` (private vulnerability reporting through GitHub) and a v0.1.0 changelog. (D67.)
 
 **Acceptance:** the App reviews PRs on real repos, the README has the eval table and demo link, and the blog post is live.
 
