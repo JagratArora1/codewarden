@@ -154,8 +154,10 @@ The checkboxes offered depend on the permissions above, so set permissions first
 
 - **Pull request**: starts a review on `opened`, `synchronize`, `reopened` and
   `ready_for_review` (drafts are skipped).
-- **Pull request review comment**: for `/codewarden fp|tp` replies (M7, deferred past v0.1;
-  the receiver acknowledges and ignores these until then).
+- **Pull request review comment**: for `/codewarden fp|tp <reason>` replies on codewarden's
+  comments (task 7.1). An App registered before 2026-11-26 may lack it: open the App's settings
+  → **Permissions & events** → **Subscribe to events**, tick **Pull request review comment** and
+  save. It needs no new permission (pull requests write is already granted).
 
 Leave every other event unselected. Not in the list, and needing nothing from you:
 
@@ -316,6 +318,24 @@ What a review looks like (task 4.9, PR #1 on `codewarden-e2e`): a `codewarden` c
 fails on a high finding, and one review from `codewarden-review[bot]` with inline comments on the
 lines the PR added. A later push posts comments only for new findings. Without an Anthropic key,
 findings are posted as unreviewed scanner output.
+
+## Reviewer feedback replies (task 7.1)
+
+Anyone with write, maintain or admin access can reply to a codewarden inline comment with
+`/codewarden fp <reason>` (a false positive) or `/codewarden tp <reason>` (a real issue). The reason
+is required, at most 400 characters, and secrets in it are redacted. The worker checks that the
+parent comment is the App's own, checks the user's role through
+`GET /repos/{owner}/{repo}/collaborators/{username}/permission`, stores the verdict in
+`finding_feedback` (needs `DATABASE_URL` and `npm run db:migrate`) and reacts with 👍. Other
+replies get no answer. `npm run eval:import-feedback` then turns the stored verdicts into
+unconfirmed candidates in `evals/dataset/feedback/` for a person to confirm.
+
+GitHub sends no webhook for reactions (the webhook events reference has no reaction event, and
+`pull_request_review_comment` fires only on `created`, `edited` and `deleted`). With
+`DATABASE_URL` set, the worker therefore starts an hourly Temporal cron workflow
+(`feedback-reactions`, task 7.2) that reads 👍 and 👎 on codewarden's inline comments in PRs
+it reviewed in the last 14 days and stores those from people with write access as `up` or
+`down`. It writes nothing to GitHub. Only `fp`/`tp` replies become eval candidates for now.
 
 ## If something leaks
 

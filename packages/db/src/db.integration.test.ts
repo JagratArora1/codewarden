@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase, type Database } from './client.js';
 import { migrate, readMigrations } from './migrate.js';
 import { TABLES, auditLog } from './schema.js';
+import { createPgFeedbackStore, recentReviewTargets } from './feedback.js';
 import { createPgAuditSink, createPgDeliveryStore, pruneDeliveries } from './stores.js';
 import { createPgReviewLimiter, createPgUsageStore } from './usage.js';
 
@@ -35,9 +36,12 @@ describe.skipIf(adminUrl === '')('Postgres (integration)', { timeout: 30_000 }, 
 
   it('applies the migrations once', async () => {
     const first = await migrate(database.sql);
-    expect(first.applied).toEqual(['0001_initial.sql']);
+    expect(first.applied).toEqual(['0001_initial.sql', '0002_finding_feedback.sql']);
     const second = await migrate(database.sql);
-    expect(second).toEqual({ applied: [], alreadyApplied: ['0001_initial.sql'] });
+    expect(second).toEqual({
+      applied: [],
+      alreadyApplied: ['0001_initial.sql', '0002_finding_feedback.sql'],
+    });
   });
 
   it('refuses a migration file changed after it was applied', async () => {
@@ -184,5 +188,61 @@ describe.skipIf(adminUrl === '')('Postgres (integration)', { timeout: 30_000 }, 
     expect(await store.claim('delivery-a')).toBe(true);
     expect(await pruneDeliveries(database.db, new Date(Date.now() + 60_000))).toBe(1);
     expect(await store.claim('delivery-a')).toBe(true);
+  });
+
+  it('records reply feedback once per comment and exports it once', async () => {
+    const store = createPgFeedbackStore(database.db);
+    const entry = {
+      findingKey: 'a'.repeat(32),
+      githubRepoId: 11,
+      repoFullName: 'octo/app',
+      prNumber: 3,
+      commitSha: 'b'.repeat(40),
+      githubUserId: 42,
+      signal: 'fp',
+      reason: 'the input is a constant',
+      source: 'reply',
+      githubCommentId: 9001,
+      tool: 'semgrep',
+      ruleId: 'codewarden.sqli',
+      triageModel: null,
+    } as const;
+    expect(await store.record(entry)).toBe('recorded');
+    expect(await store.record(entry)).toBe('duplicate');
+    expect(await store.record({ ...entry, source: 'reaction', signal: 'down', reason: null })).toBe(
+      'recorded',
+    );
+    expect(await store.listUnexported('reaction')).toHaveLength(1);
+    const pending = await store.listUnexported('reply');
+    expect(pending.map((row) => row.githubCommentId)).toEqual([9001]);
+    await store.markExported(
+      pending.map((row) => row.id),
+      new Date(),
+    );
+    expect(await store.listUnexported('reply')).toEqual([]);
+  });
+
+  it('lists recently reviewed PRs from the audit log, newest first', async () => {
+    const sink = createPgAuditSink(database.db);
+    const since = new Date(Date.now() - 60_000);
+    for (const target of ['octo/app#1', 'octo/app#2', 'octo/app#1']) {
+      await sink.record({
+        actor: 'codewarden',
+        action: 'review.posted',
+        installationId: 5,
+        target,
+        details: {},
+      });
+    }
+    await sink.record({
+      actor: 'github',
+      action: 'review.requested',
+      target: 'octo/app#3',
+      details: {},
+    });
+    expect(await recentReviewTargets(database.db, since)).toEqual([
+      { installationId: 5, target: 'octo/app#1' },
+      { installationId: 5, target: 'octo/app#2' },
+    ]);
   });
 });

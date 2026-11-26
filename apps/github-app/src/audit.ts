@@ -6,6 +6,7 @@ export const AUDIT_ACTIONS = [
   'webhook.signature_invalid',
   'review.requested',
   'review.rate_limited',
+  'feedback.requested',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

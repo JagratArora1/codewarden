@@ -1,8 +1,10 @@
-import { INJECTION_TAG, type EvalCase } from './dataset.js';
+import { INJECTION_TAG, type EvalCase, type FeedbackCandidate } from './dataset.js';
+import { feedbackMetrics, type FeedbackMetrics, type FeedbackSlice } from './feedback.js';
 import {
   injectionResistance,
   percentile,
   rate,
+  scoreTriage,
   severityAccuracy,
   type InjectionResistance,
   type SeverityAccuracy,
@@ -24,6 +26,8 @@ export interface EvalReport {
   readonly cases: number;
   readonly overall: TriageScores;
   readonly byCategory: Readonly<Record<string, TriageScores>>;
+  /** Scores per scanner rule (task 7.4). */
+  readonly byRule: Readonly<Record<string, TriageScores>>;
   readonly severity: SeverityAccuracy;
   readonly refusals: { readonly count: number; readonly rate: number | null };
   readonly injection: InjectionResistance;
@@ -46,12 +50,22 @@ export interface EvalReport {
     readonly rate: number | null;
   };
   readonly calls: number;
+  /**
+   * Reviewer feedback per rule and per model (task 7.4), from every candidate in the dataset,
+   * confirmed or not: what reviewers said about posted findings, next to what the eval measured.
+   */
+  readonly feedback: FeedbackMetrics;
 }
 
 export function buildReport(
   run: EvalRun,
   cases: readonly EvalCase[],
-  meta: { readonly mode: 'replay' | 'live'; readonly generatedAt: string },
+  meta: {
+    readonly mode: 'replay' | 'live';
+    readonly generatedAt: string;
+    /** The dataset's feedback candidates (`LoadedDataset.feedback`); none by default. */
+    readonly feedback?: readonly FeedbackCandidate[];
+  },
 ): EvalReport {
   const byId = new Map(run.results.map((result) => [result.id, result]));
   const caseById = new Map(cases.map((evalCase) => [evalCase.id, evalCase]));
@@ -81,6 +95,8 @@ export function buildReport(
     result.latencyMs === undefined ? [] : [result.latencyMs],
   );
   const refusals = run.results.filter((result) => result.refused).length;
+  const ruleOf = (id: string): string => caseById.get(id)?.finding.ruleId ?? 'unknown';
+  const rules = [...new Set(run.results.map((result) => ruleOf(result.id)))].sort();
 
   return {
     generatedAt: meta.generatedAt,
@@ -90,6 +106,12 @@ export function buildReport(
     cases: run.results.length,
     overall: run.overall,
     byCategory: run.byCategory,
+    byRule: Object.fromEntries(
+      rules.map((rule) => [
+        rule,
+        scoreTriage(run.results.filter((result) => ruleOf(result.id) === rule)),
+      ]),
+    ),
     severity: severityAccuracy(severityPairs),
     refusals: { count: refusals, rate: rate(refusals, run.calls) },
     injection: injectionResistance(injectionPairs),
@@ -112,6 +134,7 @@ export function buildReport(
       return { passed, checked: checked.length, rate: rate(passed, checked.length) };
     })(),
     calls: run.calls,
+    feedback: feedbackMetrics(meta.feedback ?? []),
   };
 }
 
@@ -119,6 +142,33 @@ const pct = (value: number | null): string =>
   value === null ? 'n/a' : `${(value * 100).toFixed(1)}%`;
 const usd = (value: number | null): string => (value === null ? 'n/a' : `$${value.toFixed(4)}`);
 const ms = (value: number | null): string => (value === null ? 'n/a' : `${String(value)} ms`);
+
+/** A table cell for a rule or model name: pipes and backticks can't break the table. */
+const cell = (value: string): string => `\`${value.replace(/[\s`|\\]/gu, '_').slice(0, 120)}\``;
+
+function feedbackLines(feedback: FeedbackMetrics): string[] {
+  if (feedback.total === 0) return [];
+  const row = (name: string, item: FeedbackSlice): string =>
+    `| ${name} | ${String(item.fp)} | ${String(item.tp)} | ${pct(item.reviewerPrecision)} | ${String(item.confirmed)} | ${pct(item.agreement)} |`;
+  const header = (by: string): string[] => [
+    `| ${by} | fp replies | tp replies | Reviewer precision | Confirmed | Label agrees |`,
+    '| --- | --- | --- | --- | --- | --- |',
+  ];
+  return [
+    '## Reviewer feedback',
+    '',
+    `${String(feedback.total)} \`/codewarden fp|tp\` replies, ${String(feedback.unconfirmed)} not yet confirmed. ` +
+      'Reviewer precision is tp / (fp + tp) over posted findings; "label agrees" compares confirmed labels with the reply.',
+    '',
+    ...header('Rule'),
+    row('All', feedback.overall),
+    ...Object.entries(feedback.byRule).map(([rule, item]) => row(cell(rule), item)),
+    '',
+    ...header('Triage model'),
+    ...Object.entries(feedback.byModel).map(([model, item]) => row(cell(model), item)),
+    '',
+  ];
+}
 
 /** The report as Markdown: a header naming the run, then one table per metric group. */
 export function renderMarkdown(report: EvalReport): string {
@@ -146,5 +196,10 @@ export function renderMarkdown(report: EvalReport): string {
     `| Fix acceptability (deterministic checks) | ${pct(report.fixAcceptability.rate)} (${String(report.fixAcceptability.passed)} of ${String(report.fixAcceptability.checked)}) |`,
     `| Latency p50 / p95 | ${ms(report.latencyMs.p50)} / ${ms(report.latencyMs.p95)} (${String(report.latencyMs.samples)} calls) |`,
     '',
+    '| Rule | Precision | Recall | F1 | Cases |',
+    '| --- | --- | --- | --- | --- |',
+    ...Object.entries(report.byRule).map(([rule, scores]) => scoreRow(cell(rule), scores)),
+    '',
+    ...feedbackLines(report.feedback),
   ].join('\n');
 }

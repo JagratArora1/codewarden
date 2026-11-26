@@ -10,7 +10,7 @@ import {
 } from '@codewarden/db';
 import { loadReceiverConfig, loadReceiverPort } from './config.js';
 import { createReceiver, type ReceiverDeps } from './receiver.js';
-import { createTemporalReviewStarter } from './temporal-starter.js';
+import { createTemporalFeedbackStarter, createTemporalReviewStarter } from './temporal-starter.js';
 
 /**
  * Local entry point (`npm run dev:receiver`): the same receiver as the Vercel deployment, served
@@ -41,18 +41,24 @@ const deps: ReceiverDeps = {
         audit: createPgAuditSink(database.db),
         limiter: createPgReviewLimiter(database.db, { reviewsPerHour }),
       }),
-  ...(config.webhooks === 'configured'
-    ? {
-        reviews: createTemporalReviewStarter(
-          new Client({
-            connection: Connection.lazy({ address: config.app.temporal.address }),
-            namespace: config.app.temporal.namespace,
-          }).workflow,
-          config.app.temporal.taskQueue,
-        ),
-      }
-    : {}),
+  ...(config.webhooks === 'configured' ? temporalStarters(config.app.temporal) : {}),
 };
+
+/** Review and feedback workflows on one lazily connected Temporal client. */
+function temporalStarters(temporal: {
+  readonly address: string;
+  readonly namespace: string;
+  readonly taskQueue: string;
+}): Pick<ReceiverDeps, 'reviews' | 'feedback'> {
+  const { workflow } = new Client({
+    connection: Connection.lazy({ address: temporal.address }),
+    namespace: temporal.namespace,
+  });
+  return {
+    reviews: createTemporalReviewStarter(workflow, temporal.taskQueue),
+    feedback: createTemporalFeedbackStarter(workflow, temporal.taskQueue),
+  };
+}
 
 serve({ fetch: createReceiver(config, deps).fetch, hostname: '127.0.0.1', port }, (info) => {
   log.info(

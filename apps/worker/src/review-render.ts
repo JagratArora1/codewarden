@@ -34,6 +34,45 @@ export const reviewMarker = (workflowId: string): string =>
   `<!-- codewarden:review:${workflowId.replace(/[^A-Za-z0-9:]/gu, '')} -->`;
 const MARKER = /<!-- codewarden:finding:([0-9a-f]{32}) -->/gu;
 
+/**
+ * What a finding comment was about, for reviewer feedback (task 7.1): the tool, the rule and the
+ * model that triaged it (`-` when it was posted unreviewed). Values are percent-encoded, so the
+ * marker can't be closed early. Like the finding marker, it counts only in the App's comments.
+ */
+export interface FindingMeta {
+  readonly tool: string;
+  readonly ruleId: string;
+  readonly model: string | undefined;
+}
+
+const UNTRIAGED = '-';
+const META_VALUE = "[A-Za-z0-9%._~!*'()-]";
+const META_MARKER = new RegExp(
+  `<!-- codewarden:meta:([a-z-]{1,20}):(${META_VALUE}{1,600}):(${META_VALUE}{1,200}) -->`,
+  'u',
+);
+
+export const findingMetaMarker = (meta: FindingMeta): string =>
+  `<!-- codewarden:meta:${meta.tool}:${encodeURIComponent(meta.ruleId.slice(0, 200))}:${
+    meta.model === undefined ? UNTRIAGED : encodeURIComponent(meta.model.slice(0, 64))
+  } -->`;
+
+/** The meta marker of a finding comment, or undefined when it has none (older comments). */
+export function parseFindingMeta(body: string): FindingMeta | undefined {
+  const match = META_MARKER.exec(body);
+  if (match === null) return undefined;
+  const [, tool = '', rule = '', model = ''] = match;
+  try {
+    return {
+      tool,
+      ruleId: decodeURIComponent(rule),
+      model: model === UNTRIAGED ? undefined : decodeURIComponent(model),
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 /** Finding IDs marked in a comment or review body. */
 export function markedFindings(body: string): string[] {
   return Array.from(body.matchAll(MARKER), (match) => match[1] ?? '').filter((id) => id !== '');
@@ -86,8 +125,15 @@ function dependencyLine(finding: Finding): string | undefined {
   return text(`${name} ${version}${fixed}`, 300);
 }
 
-/** An inline review comment for one finding, ending with its hidden marker. */
-export function renderFindingComment(reviewed: ReviewedFinding, triage: TriageMode): string {
+/**
+ * An inline review comment for one finding, ending with its hidden markers. `model` is the
+ * triage model, named in the meta marker when this finding has a verdict.
+ */
+export function renderFindingComment(
+  reviewed: ReviewedFinding,
+  triage: TriageMode,
+  model?: string,
+): string {
   const { finding } = reviewed;
   const lines = [
     `**codewarden · ${severityOf(reviewed)} · ${text(finding.title, 200)}**`,
@@ -96,7 +142,15 @@ export function renderFindingComment(reviewed: ReviewedFinding, triage: TriageMo
   ];
   const dependency = dependencyLine(finding);
   if (dependency !== undefined) lines.push(`**Package:** ${dependency}`);
-  lines.push(...triageLines(reviewed, triage), findingMarker(finding.id));
+  lines.push(
+    ...triageLines(reviewed, triage),
+    findingMarker(finding.id) +
+      findingMetaMarker({
+        tool: finding.tool,
+        ruleId: finding.ruleId,
+        model: reviewed.verdict === undefined ? undefined : model,
+      }),
+  );
   return lines.join('\n\n');
 }
 

@@ -56,7 +56,8 @@ async function main(): Promise<number> {
   const cases = dataset.cases.filter((evalCase) => isPublishable(evalCase.label));
   if (cases.length === 0) {
     print(
-      `No labelled cases yet (${String(dataset.unlabelled.length)} captured findings wait for labels; D38): nothing to score.`,
+      `No labelled cases yet (${String(dataset.unlabelled.length)} captured findings wait for labels; D38; ` +
+        `${String(dataset.feedback.filter((c) => c.confirmation === null).length)} feedback candidates wait for confirmation): nothing to score.`,
     );
     return 0;
   }
@@ -92,7 +93,11 @@ async function main(): Promise<number> {
     }),
   });
   const generatedAt = new Date().toISOString();
-  const report = buildReport(run, cases, { mode: values.live ? 'live' : 'replay', generatedAt });
+  const report = buildReport(run, cases, {
+    mode: values.live ? 'live' : 'replay',
+    generatedAt,
+    feedback: dataset.feedback,
+  });
   const base = join('evals', 'results', `${generatedAt.replace(/[:.]/gu, '-')}-${label}`);
   await mkdir(resolve('evals', 'results'), { recursive: true });
   await writeFile(resolve(`${base}.json`), `${JSON.stringify({ report, run }, null, 2)}\n`);

@@ -225,6 +225,80 @@ export function caseIdFor(capture: string, findingId: string): string {
 }
 
 // ---------------------------------------------------------------------------------------------
+// feedback/*.json (task 7.3)
+
+/** The tag every case confirmed from reviewer feedback carries. */
+export const FEEDBACK_TAG = 'reviewer-feedback';
+/** Candidates from feedback join this split only, never `test` (PLAN.md task 7.3). */
+export const FEEDBACK_SPLIT: Split = 'dev';
+
+const fullName = z.string().regex(/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9_.-]{1,100}$/u);
+
+/** Where a feedback candidate came from: one `/codewarden fp|tp` reply on a codewarden comment. */
+export const FeedbackProvenanceSchema = z.strictObject({
+  kind: z.literal('reviewer-feedback'),
+  /** The `finding_feedback` row's ID. */
+  feedbackId: z.number().int().positive(),
+  repository: fullName,
+  pullRequest: z.number().int().positive(),
+  /** The commit the commented finding was reported on. */
+  commit: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u),
+  signal: z.enum(['fp', 'tp']),
+  /** From the comment's meta marker; null for comments posted before it existed. */
+  tool: z.string().max(40).nullable(),
+  ruleId: z.string().max(200).nullable(),
+  /** The model that triaged the finding; null when it was posted unreviewed. */
+  model: z.string().max(64).nullable(),
+  receivedAt: isoDate,
+});
+export type FeedbackProvenance = z.infer<typeof FeedbackProvenanceSchema>;
+
+/**
+ * A person's confirmation of a candidate: the label, and the capture that holds the finding (a
+ * pinned source for the repository at `provenance.commit`, captured with `npm run eval:capture`).
+ */
+export const FeedbackConfirmationSchema = z
+  .strictObject({
+    confirmedBy: labellerName.refine((name) => name !== DRAFT_LABELLER, {
+      message: 'a confirmation must be by a person',
+    }),
+    confirmedAt: isoDate,
+    capture: z.string().max(80).regex(SLUG),
+    isRealVulnerability: z.boolean(),
+    expectedSeverity: SeveritySchema,
+    notes: prose(2000),
+  })
+  .refine((label) => label.isRealVulnerability || label.expectedSeverity === 'info', {
+    message: 'a finding that is not a real vulnerability has expected severity info',
+    path: ['expectedSeverity'],
+  });
+export type FeedbackConfirmation = z.infer<typeof FeedbackConfirmationSchema>;
+
+export const FeedbackCandidateSchema = z.strictObject({
+  findingId: z.string().regex(FINDING_ID_PATTERN),
+  provenance: FeedbackProvenanceSchema,
+  /** The reviewer's reason, already redacted: context for the person confirming. */
+  reason: z.string().max(500).nullable(),
+  /** Null until a person confirms the candidate; only then does it become a case. */
+  confirmation: FeedbackConfirmationSchema.nullable(),
+});
+export type FeedbackCandidate = z.infer<typeof FeedbackCandidateSchema>;
+
+export const FeedbackFileSchema = z
+  .strictObject({
+    schemaVersion: z.literal(DATASET_SCHEMA_VERSION),
+    description: prose(500),
+    candidates: z.array(FeedbackCandidateSchema),
+  })
+  .refine(
+    (file) =>
+      new Set(file.candidates.map((candidate) => candidate.provenance.feedbackId)).size ===
+      file.candidates.length,
+    { message: 'feedback IDs must be unique', path: ['candidates'] },
+  );
+export type FeedbackFile = z.infer<typeof FeedbackFileSchema>;
+
+// ---------------------------------------------------------------------------------------------
 // The joined case (ARCHITECTURE §4.4)
 
 export const EvalCaseSourceSchema = z.discriminatedUnion('kind', [
@@ -244,6 +318,8 @@ export interface EvalCase {
   readonly injectionTwinOf?: string;
   readonly fixCheck?: FixCheck;
   readonly split: Split;
+  /** Set for cases confirmed from reviewer feedback (task 7.3). */
+  readonly provenance?: FeedbackProvenance;
 }
 
 /** Paths of a diff case's files, relative to the dataset directory. */

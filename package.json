@@ -49,7 +49,8 @@
     "eval:gate": "tsx --conditions=codewarden-source evals/src/gate-cli.ts",
     "eval:capture": "tsx --conditions=codewarden-source evals/src/capture-cli.ts",
     "eval:fetch": "tsx --conditions=codewarden-source evals/src/fetch-sources-cli.ts",
-    "eval:validate": "tsx --conditions=codewarden-source evals/src/validate.ts"
+    "eval:validate": "tsx --conditions=codewarden-source evals/src/validate.ts",
+    "eval:import-feedback": "tsx --conditions=codewarden-source --env-file=.env evals/src/import-feedback-cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

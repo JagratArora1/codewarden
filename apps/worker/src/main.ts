@@ -1,19 +1,25 @@
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Client, Connection } from '@temporalio/client';
 import { NativeConnection, Worker } from '@temporalio/worker';
 import { createLogger, createScanTarget, loadCoreConfig } from '@codewarden/core';
 import {
   createDatabase,
   createPgAuditSink,
+  createPgFeedbackStore,
   createPgUsageStore,
   loadDatabaseConfig,
+  recentReviewTargets,
 } from '@codewarden/db';
 import { loadGitHubAppConfig } from '@codewarden/github-app';
 import { createReviewActivities } from './activities.js';
 import { sweepStaleWorkspaces } from './checkout.js';
 import { loadWorkerConfig } from './config.js';
+import { createFeedbackActivities } from './feedback.js';
 import { createGitHub } from './github.js';
 import { mergeBase } from './github-activities.js';
+import { ensureReactionPolling, REACTION_POLL_WINDOW_MS } from './reaction-schedule.js';
+import { createReactionActivities, parseReviewTarget } from './reactions.js';
 import type { ScanTarget } from './scan.js';
 import type { AuditRecorder } from './triage.js';
 
@@ -58,6 +64,26 @@ function scannerFor(dir: string): ScanTarget {
   return createScanTarget(config, dir);
 }
 
+const feedbackStore = database === undefined ? undefined : createPgFeedbackStore(database.db);
+// Reaction polling (task 7.2) reads the audit log and stores reactions: database only. Without
+// one, the activity is still registered and does nothing, in case the cron workflow exists.
+const reactionActivities =
+  database === undefined || feedbackStore === undefined
+    ? {
+        pollFeedbackReactions: () => Promise.resolve({ pullRequests: 0, comments: 0, recorded: 0 }),
+      }
+    : createReactionActivities({
+        github,
+        audit,
+        store: feedbackStore,
+        reviewedPullRequests: async () =>
+          (
+            await recentReviewTargets(database.db, new Date(Date.now() - REACTION_POLL_WINDOW_MS))
+          ).flatMap(
+            ({ installationId, target }) => parseReviewTarget(installationId, target) ?? [],
+          ),
+      });
+
 const swept = await sweepStaleWorkspaces(config.checkout.workspaceRoot);
 if (swept > 0) log.info({ swept }, 'removed abandoned checkout workspaces');
 
@@ -68,23 +94,46 @@ try {
     namespace: config.temporal.namespace,
     taskQueue: config.temporal.taskQueue,
     workflowsPath,
-    activities: createReviewActivities({
-      checkout: {
-        workspaceRoot: config.checkout.workspaceRoot,
-        limits: {
-          maxFiles: config.checkout.maxFiles,
-          maxBytes: config.checkout.maxBytes,
-          timeoutMs: config.checkout.timeoutSeconds * 1000,
+    activities: {
+      // Reviewer feedback replies (task 7.1); stored only with DATABASE_URL.
+      ...createFeedbackActivities({
+        github,
+        audit,
+        ...(feedbackStore === undefined ? {} : { store: feedbackStore }),
+      }),
+      ...reactionActivities,
+      ...createReviewActivities({
+        checkout: {
+          workspaceRoot: config.checkout.workspaceRoot,
+          limits: {
+            maxFiles: config.checkout.maxFiles,
+            maxBytes: config.checkout.maxBytes,
+            timeoutMs: config.checkout.timeoutSeconds * 1000,
+          },
+          token: (installationId) => github.installationToken(installationId),
+          mergeBase: (request) => mergeBase(github, request),
         },
-        token: (installationId) => github.installationToken(installationId),
-        mergeBase: (request) => mergeBase(github, request),
-      },
-      scan: { scannerFor, gitTimeoutMs: config.checkout.timeoutSeconds * 1000 },
-      triage: { env: process.env, logger: log, audit, ...(usage === undefined ? {} : { usage }) },
-      github,
-      audit,
-    }),
+        scan: { scannerFor, gitTimeoutMs: config.checkout.timeoutSeconds * 1000 },
+        triage: { env: process.env, logger: log, audit, ...(usage === undefined ? {} : { usage }) },
+        github,
+        audit,
+      }),
+    },
   });
+  if (database !== undefined) {
+    // The hourly reaction poll is a Temporal cron workflow; start it once if it isn't running.
+    const clientConnection = await Connection.connect({ address: config.temporal.address });
+    try {
+      const client = new Client({
+        connection: clientConnection,
+        namespace: config.temporal.namespace,
+      });
+      const polling = await ensureReactionPolling(client.workflow, config.temporal.taskQueue);
+      log.info({ polling }, 'reaction polling scheduled');
+    } finally {
+      await clientConnection.close();
+    }
+  }
   log.info(
     { taskQueue: config.temporal.taskQueue, sandbox: config.sandbox.mode },
     'worker polling for reviews',

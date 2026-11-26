@@ -3,7 +3,9 @@ import { FindingSchema } from '@codewarden/core';
 import {
   commentLine,
   findingMarker,
+  findingMetaMarker,
   markedFindings,
+  parseFindingMeta,
   renderCheckOutput,
   renderFindingComment,
   reviewMarker,
@@ -59,7 +61,12 @@ describe('renderFindingComment', () => {
     expect(body).not.toContain('https://');
     expect(body).not.toContain('<script>');
     expect(body).not.toMatch(/(^|\s)#12/u);
-    expect(body.endsWith(findingMarker(finding.id))).toBe(true);
+    expect(
+      body.endsWith(
+        findingMarker(finding.id) +
+          findingMetaMarker({ tool: finding.tool, ruleId: finding.ruleId, model: undefined }),
+      ),
+    ).toBe(true);
   });
 
   it('shows the verdict and a fenced fix when triage ran', () => {
@@ -114,5 +121,20 @@ describe('renderCheckOutput', () => {
     expect(output.summary).toContain('Findings: 1 medium.');
     expect(output.summary).toContain('Likely false positives (not commented): 2.');
     expect(output.summary).toContain('Some scanners failed (semgrep)');
+  });
+});
+
+describe('finding meta markers (task 7.1)', () => {
+  it('round-trips the tool, rule and model, and cannot be closed early', () => {
+    const meta = { tool: 'osv-scanner', ruleId: 'GHSA-1 --> <b>x</b>', model: 'claude-opus-5-5' };
+    const marker = findingMetaMarker(meta);
+    expect(marker.indexOf('-->')).toBe(marker.length - 3);
+    expect(parseFindingMeta(`text ${marker}`)).toEqual(meta);
+    expect(parseFindingMeta(findingMetaMarker({ ...meta, model: undefined }))).toEqual({
+      ...meta,
+      model: undefined,
+    });
+    expect(parseFindingMeta('no marker')).toBeUndefined();
+    expect(parseFindingMeta('<!-- codewarden:meta:semgrep:%E0%A4%A:- -->')).toBeUndefined();
   });
 });

@@ -5,6 +5,11 @@ import { createLogger } from '@codewarden/core';
 import type { AuditEntry, AuditSink } from './audit.js';
 import type { GitHubAppConfig } from './config.js';
 import { createMemoryDeliveryStore } from './deliveries.js';
+import {
+  FeedbackQueueUnavailableError,
+  type FeedbackRequest,
+  type FeedbackStarter,
+} from './feedback-request.js';
 import { createReceiver, type ReceiverDeps } from './receiver.js';
 import {
   ReviewQueueUnavailableError,
@@ -390,5 +395,120 @@ describe('POST /webhooks: dedupe and failures', () => {
     expect(logged).not.toContain(TITLE_MARKER);
     expect(logged).not.toContain('Ignore previous instructions');
     expect(logged).not.toContain(WEBHOOK_SECRET);
+  });
+});
+
+describe('POST /webhooks: feedback replies (task 7.1)', () => {
+  const REASON_MARKER = 'reason-marker-never-logged';
+  const replyPayload = (
+    options: { body?: string; inReplyTo?: number | null; action?: string; type?: string } = {},
+  ): string =>
+    JSON.stringify({
+      action: options.action ?? 'created',
+      installation: { id: 99 },
+      repository: { id: 42, full_name: 'octo-org/demo-repo', private: true },
+      pull_request: { number: 7, title: TITLE_MARKER },
+      comment: {
+        id: 5001,
+        ...(options.inReplyTo === null ? {} : { in_reply_to_id: options.inReplyTo ?? 4001 }),
+        body: options.body ?? `/codewarden fp: ${REASON_MARKER}`,
+        user: { id: 77, login: 'reviewer-1', type: options.type ?? 'User' },
+      },
+    });
+
+  function feedbackHarness(start: FeedbackStarter['start'] = () => Promise.resolve('started')) {
+    const requested: FeedbackRequest[] = [];
+    const feedback: FeedbackStarter = {
+      start: (request) => {
+        requested.push(request);
+        return start(request);
+      },
+    };
+    return { ...harness(undefined, { feedback }), requested };
+  }
+
+  it('forwards a reply command with IDs, the signal and the redacted reason, and audits it', async () => {
+    const { app, requested, audited, started, logLines } = feedbackHarness();
+    const res = await deliver(app, { event: 'pull_request_review_comment', body: replyPayload() });
+    expect(res.status).toBe(202);
+    expect(await res.json()).toEqual({ status: 'feedback started' });
+    expect(started).toEqual([]);
+    expect(requested).toEqual([
+      {
+        deliveryId: '0a1b2c3d-0000-11ef-8000-000000000001',
+        installationId: 99,
+        repositoryId: 42,
+        repositoryFullName: 'octo-org/demo-repo',
+        pullNumber: 7,
+        commentId: 5001,
+        inReplyToId: 4001,
+        userId: 77,
+        userLogin: 'reviewer-1',
+        signal: 'fp',
+        reason: REASON_MARKER,
+      },
+    ]);
+    expect(audited).toEqual([
+      {
+        actor: 'github',
+        action: 'feedback.requested',
+        installationId: 99,
+        target: 'octo-org/demo-repo#7',
+        requestId: '0a1b2c3d-0000-11ef-8000-000000000001',
+        details: {
+          workflowId: 'feedback:42:5001',
+          signal: 'fp',
+          githubUserId: 77,
+          result: 'started',
+        },
+      },
+    ]);
+    expect(logLines.join('')).not.toContain(REASON_MARKER);
+    expect(logLines.join('')).not.toContain(TITLE_MARKER);
+  });
+
+  it('ignores comments that are not replies, not commands, malformed, edited or from bots', async () => {
+    const { app, requested } = feedbackHarness();
+    const bodies = [
+      replyPayload({ inReplyTo: null }),
+      replyPayload({ body: 'Looks fine to me.' }),
+      replyPayload({ body: '/codewarden maybe it is fine' }),
+      replyPayload({ body: '/codewarden fp' }),
+      replyPayload({ body: `/codewarden tp ${'x'.repeat(401)}` }),
+      replyPayload({ action: 'edited' }),
+      replyPayload({ type: 'Bot' }),
+    ];
+    for (const [index, body] of bodies.entries()) {
+      const res = await deliver(app, {
+        event: 'pull_request_review_comment',
+        body,
+        id: `f-${String(index)}`,
+      });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ status: 'ignored' });
+    }
+    expect(requested).toEqual([]);
+  });
+
+  it('dedupes the delivery and answers 503 without a feedback queue, releasing it', async () => {
+    const { app, requested } = feedbackHarness();
+    const delivery = { event: 'pull_request_review_comment', body: replyPayload(), id: 'f-dup' };
+    expect((await deliver(app, delivery)).status).toBe(202);
+    expect((await deliver(app, delivery)).status).toBe(200);
+    expect(requested).toHaveLength(1);
+
+    let available = false;
+    const flaky = feedbackHarness(() =>
+      available ? Promise.resolve('started') : Promise.reject(new FeedbackQueueUnavailableError()),
+    );
+    expect((await deliver(flaky.app, delivery)).status).toBe(503);
+    available = true;
+    expect((await deliver(flaky.app, delivery)).status).toBe(202);
+  });
+
+  it('rejects a signed review comment payload that lacks required fields', async () => {
+    const { app } = feedbackHarness();
+    const res = await deliver(app, { event: 'pull_request_review_comment', body: '{}' });
+    expect(res.status).toBe(400);
   });
 });
