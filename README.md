@@ -35,7 +35,7 @@ reviews are not live yet.
   effort levels and prompts. CI replays recorded responses, so it never makes paid calls.
 - **GitHub App** _(planned, M4)_: reviews every PR with inline comments and a check run, driven by
   a durable Temporal workflow.
-- **CLI** _(built, M1)_ and **MCP server** _(planned, M5)_: `codewarden scan <path|diff>` with
+- **CLI** _(built, M1)_ and **MCP server** _(built, M5; [setup](docs/MCP.md))_: `codewarden scan <path|diff>` with
   text, JSON and SARIF output; `scan_repo`, `scan_diff` and `explain_finding` tools for Claude
   Code and Cursor.
 - **Built to be pointed at hostile code** _(planned, M6)_: scanners run in a Docker sandbox with
@@ -86,7 +86,7 @@ Every choice, with alternatives and exact versions: [docs/DECISIONS.md](docs/DEC
 ```
 packages/core         config, logging; then finding model, SARIF, scanner adapters, redaction, triage
 packages/cli          `codewarden` command (commander)
-packages/mcp-server   MCP tool contract and scan-root allow-list; server in M5
+packages/mcp-server   stdio MCP server: scan_repo, scan_diff, explain_finding (docs/MCP.md)
 apps/github-app       Hono webhook receiver (deployed on Vercel); review pipeline in M4
 apps/worker           sandbox config guard; Temporal workflow in M4
 evals/                metrics; dataset, runner, recordings and results from M3

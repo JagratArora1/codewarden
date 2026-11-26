@@ -3,24 +3,56 @@ import { z } from 'zod';
 /** Largest unified diff accepted by scan_diff (1 MiB). Bigger inputs are refused, not truncated. */
 export const MAX_DIFF_BYTES = 1024 * 1024;
 
+/** Longest path accepted from a client. */
+export const MAX_PATH_LENGTH = 4096;
+
+const pathInput = z
+  .string()
+  .min(1)
+  .max(MAX_PATH_LENGTH)
+  .refine((value) => !value.includes('\0'), { message: 'must not contain NUL characters' });
+
 /**
- * The MCP tool surface, defined before the server exists so the contract can be reviewed.
- * Milestone M5 registers these with @modelcontextprotocol/sdk; verify then how the SDK
- * version in use expects input schemas (zod object vs raw shape vs JSON Schema).
- * Every tool is read-only: none of them writes files, posts comments or calls GitHub.
+ * MCP tool annotations (hints to the client). Every tool is read-only: none writes files, posts
+ * comments or calls GitHub, so clients may run them in parallel and repeat them safely. They are
+ * not closed-world: with triage on, redacted code excerpts go to the Anthropic API.
+ */
+export const READ_ONLY_TOOL = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+} as const;
+
+/**
+ * The MCP tool surface (ARCHITECTURE §8.2, PLAN M5). The server registers these zod object
+ * schemas as they are: @modelcontextprotocol/sdk 1.32 accepts a zod 4 object schema as
+ * `inputSchema`, validates arguments with it before a handler runs, and lists it to clients as
+ * JSON Schema (descriptions included).
  */
 export const TOOL_DEFINITIONS = [
   {
     name: 'scan_repo',
+    title: 'Scan a local repository',
     description:
-      'Run SAST, dependency and secret scanners on a local directory and return triaged findings.',
+      'Run SAST, dependency and secret scanners on a local directory and return triaged findings. ' +
+      'The directory must be inside CODEWARDEN_MCP_ALLOWED_ROOTS.',
     inputSchema: z.object({
-      path: z.string().min(1),
-      triage: z.boolean().default(true),
+      path: pathInput.describe(
+        'Directory to scan: absolute, or relative to the allowed roots. Must be inside an allowed root.',
+      ),
+      triage: z
+        .boolean()
+        .default(true)
+        .describe(
+          'Ask Claude to triage each finding (needs Anthropic credentials in the server environment).',
+        ),
     }),
+    annotations: READ_ONLY_TOOL,
   },
   {
     name: 'scan_diff',
+    title: 'Scan the lines a diff changes',
     description:
       'Scan only the lines changed by a unified diff and return triaged findings for those lines.',
     inputSchema: z.object({
@@ -29,18 +61,36 @@ export const TOOL_DEFINITIONS = [
         .min(1)
         .refine((value) => Buffer.byteLength(value, 'utf8') <= MAX_DIFF_BYTES, {
           message: `diff must be at most ${MAX_DIFF_BYTES} bytes`,
-        }),
-      repoPath: z.string().min(1).optional(),
-      triage: z.boolean().default(true),
+        })
+        .describe(
+          'A unified diff (for example `git diff` output) with paths relative to the repository root.',
+        ),
+      repoPath: pathInput
+        .optional()
+        .describe(
+          'The repository the diff applies to, inside an allowed root. Default: the only allowed root (required when several are allowed).',
+        ),
+      triage: z
+        .boolean()
+        .default(true)
+        .describe(
+          'Ask Claude to triage each finding (needs Anthropic credentials in the server environment).',
+        ),
     }),
+    annotations: READ_ONLY_TOOL,
   },
   {
     name: 'explain_finding',
+    title: 'Explain a finding',
     description:
       'Explain one finding from a previous scan: why it matters, how exploitable it is, and a minimal fix.',
     inputSchema: z.object({
-      findingId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
+      findingId: z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{1,128}$/)
+        .describe('The `id` of a finding returned by scan_repo or scan_diff in this session.'),
     }),
+    annotations: READ_ONLY_TOOL,
   },
 ] as const;
 
