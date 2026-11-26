@@ -103,6 +103,26 @@ live API, and there are no eval numbers yet (see "Not in this release").
   Claude Code and Cursor: allowed roots checked lexically and by realpath on every call, a
   per-session findings cache, scans run one at a time, a session triage budget, and results
   redacted again and marked untrusted. Setup in [docs/MCP.md](docs/MCP.md) (D66).
+- The Docker sandbox for MCP scans (`CODEWARDEN_SANDBOX=docker`), a `list_findings` tool that
+  pages past the first 100 findings, cancellation that stops the scanners, and progress
+  notifications (D69).
+
+**Reviewer feedback (M7)**
+
+- `/codewarden fp|tp <reason>` replies on codewarden's review comments, accepted only from people
+  with write access and stored in Postgres; 👍 and 👎 on its comments, polled hourly (GitHub
+  sends no reaction webhook); `npm run eval:import-feedback` turns replies into candidate cases a
+  person must confirm, which join the dev split only; feedback metrics per rule and per model in
+  the eval report (D70).
+
+**Detection and labelling**
+
+- codewarden's Semgrep pack grows from 4 to 27 JS/TS rules (NoSQL, code and regex injection, path
+  traversal, SSRF, open redirect, XSS, weak crypto, JWT misuse, insecure cookies, CORS, prototype
+  pollution, XXE, disabled TLS checks), each tested with `semgrep --test`; the eval captures were
+  re-made with them: 348 candidates (D71).
+- `npm run eval:label`: a terminal helper for people to label eval candidates, one key per
+  answer with the code on screen, resumable, refusing Claude as a labeller (D72).
 
 **Trial operations (M8)**
 
@@ -112,7 +132,11 @@ live API, and there are no eval numbers yet (see "Not in this release").
   [docs/GITHUB_APP.md](docs/GITHUB_APP.md).
 - `npm run app:rotate-webhook` renews the App's webhook secret and smee.io channel in one step
   and writes both to `.env`, printing neither (D65).
+- Abandoned checkout workspaces are swept when the worker starts (D68).
 - This security policy ([SECURITY.md](SECURITY.md)) and this changelog.
+- The trial from 2026-11-27 on two of Jagrat's repositories: Claude Code opens the PRs (genuine
+  fixes on both, planted-issue drafts only on the private one, closed after review), because no
+  other development was planned there (D73). The real PR counts and dates go here at release.
 
 ### Security
 
@@ -122,15 +146,14 @@ The security properties codewarden claims, and how to report a vulnerability pri
 
 ### Not in this release
 
-- **No eval numbers.** The harness is built and tested, but none of its 316 candidate findings is
+- **No eval numbers.** The harness is built and tested, but none of its 348 candidate findings is
   labelled yet (labelling is Jagrat's) and live runs need an Anthropic API key (D38). Until then
   `npm run eval` reports "nothing to score". No precision, recall, F1, fix acceptability, cost or
   latency figure has been measured, so none is published.
 - **No live triage.** Without an API key, the CLI and the App run scan-only: reviews post
   normalised, redacted scanner findings without verdicts (D38). The live run on the fixture
   project (task 2.9) and the model comparisons (3.9) wait for a key.
-- The feedback loop and the dashboard (M7) are deferred (D35).
+- The dashboard (M7, optional) is not built.
 - No hosted worker: reviews happen while Jagrat's PC runs the receiver, the relay and the worker
   (D37). The Vercel receiver serves only its health check until a hosted deployment (task 8.2a).
-- The MCP server scans with the local runner only; the Docker sandbox is not wired into it (D66).
 - The README results table and the blog post wait for measured numbers (D38).

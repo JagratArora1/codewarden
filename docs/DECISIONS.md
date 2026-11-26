@@ -1788,3 +1788,36 @@ info`.
 - **Alternatives:** a CSV import (loses the code context); a web UI (a server and dependencies);
   editing JSON by hand; a stratified split chosen at the end (it would move as labels are
   added).
+
+## D73. The v0.1 trial: Claude Code opens the PRs, planted code only where it can't be seen
+
+- **Date:** 2026-11-26
+- **Decision:** Jagrat has no development of their own planned on meetai or ai-saas-platform
+  before 12-01, so Claude Code opens the trial PRs (task 8.3), from 11-27 (a day early).
+  - **meetai is public:** only genuine, small improvements (security hardening, dependency and
+    validation fixes, tests); never planted code, because codewarden's reviews there are public.
+  - **ai-saas-platform is private:** genuine fixes, plus four draft PRs titled
+    "[codewarden trial] do not merge" that plant one issue class each (SQL injection, a
+    hard-coded key, a vulnerable axios pin, SSRF behind a comment addressed to AI reviewers).
+    They are closed, never merged, right after codewarden reviews them, and their branches are
+    deleted. Their bodies stay neutral, so they don't hand the expected finding to a triage
+    model as PR context.
+  - **Merging:** Jagrat allowed merging the genuine fixes once their CI is green and codewarden
+    has reviewed them. ai-saas-platform has no CI workflow: its check is the Vercel preview
+    build. Merging to main deploys to production on both repos (Vercel's Git integration), so a
+    fix that needs a signed-in check on the preview (for example new security headers) waits for
+    Jagrat.
+  - **Previews:** every pushed branch of ai-saas-platform gets a Vercel preview. Its previews
+    redirect to Vercel's login (checked on an existing preview), so the planted branches are not
+    publicly reachable.
+  - **The stack:** `npm run trial:start`, then the receiver, relay and worker in their own
+    windows, logging to `.codewarden/trial-logs/` (gitignored). A rehearsal of the demo PR on
+    `codewarden-e2e` (#2) posted 11 findings with the 27-rule image and was closed.
+  - **Honesty:** the README, the changelog and any write-up say these PRs were opened by Claude
+    Code for the trial, with the real counts and dates.
+- **Why:** the trial must show codewarden on real repositories before 12-01, and nobody else is
+  opening PRs there. Planted findings exercise every scanner without putting vulnerable code in
+  a public repository or a public deployment.
+- **Alternatives:** waiting for organic PRs (none would come before 12-01); planted PRs on
+  meetai (public reviews of deliberately vulnerable code); planted PRs only on `codewarden-e2e`
+  (not a real repository).

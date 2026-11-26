@@ -22,8 +22,7 @@ The trial from 11-27 (Claude adds meetai and ai-saas-platform to the App and ope
 
 - Eval numbers need labels (Jagrat, D38) and, for live runs, an API key: `npm run eval` reports "nothing to score" until then. 348 candidates wait (`npm run eval:validate` lists them; D71).
 - Sandboxed reviews take about 5 minutes on the PC; refresh the OSV database weekly (`npm run osv-db:refresh -- .codewarden/osv-db npm`; `trial:health` flags archives older than 7 days). Abandoned checkout workspaces older than a day are swept at worker start (D68).
-- Verify on a fork PR that the compare API's merge base resolves (D53). The model-written review summary waits for an API key.
-- Scan reports pass between activities through the workspace, so one review's activities must run on one worker (D52); fine for the single-PC trial.
+- Verify on a fork PR that the compare API's merge base resolves (D53). Scan reports pass between activities through the workspace, so one review runs on one worker (D52); fine for the single-PC trial.
 - MCP (D66, D69, verify): whether Claude Code passes `ANTHROPIC_API_KEY` to stdio servers and sends progress tokens; Cursor untried.
 - `minimatch` is overridden to 11.0.5 for GHSA-g3hv-75wg-m249 (D15). Remove it when eslint >= 10.15.0 and typescript-eslint >= 8.73.0 pass the 14-day rule.
 - 27 codewarden Semgrep rules (D71); watch their noise on the trial repos. When an API key exists (2.9): check fallback usage sums (D36).
@@ -31,7 +30,8 @@ The trial from 11-27 (Claude adds meetai and ai-saas-platform to the App and ope
 ## Jagrat must do (the deadline depends on these)
 
 - **Before 11-28, because of the infection:** revoke and renew the GitHub CLI token (Settings → Applications → Authorized OAuth Apps → GitHub CLI → Revoke, then `gh auth login`). Copy the final `.env` into a password manager. (Done on 11-26: the App private key was replaced and the old one deleted, verified against GitHub; the webhook secret and smee channel were renewed, D65.)
-- **11-27 to 12-01:** nothing for the trial itself: Claude adds meetai and ai-saas-platform to the App, runs the stack and opens the PRs (decided 11-26: genuine fixes on both, merged when CI is green; planted-vulnerability drafts only on the private ai-saas-platform, closed after review; public meetai never gets planted code). Keep the PC on with Docker running. Copy `.env` into a password manager.
+- **First thing on 11-27 (2 minutes):** App settings → Install App → the gear next to JagratArora1 (Configure) → Repository access → add **meetai** and **ai-saas-platform** → Save. (GitHub refused this through the CLI's token: it needs a classic token.) The 13 trial branches are pushed; Claude opens the PRs once the App can see them. Keep the PC on with Docker running; the receiver, relay and worker run in minimized windows. Copy `.env` into a password manager.
+- **ai-saas-platform (found by the trial prep, 11-26):** failed Replicate calls logged the error object, whose request headers hold `REPLICATE_API_TOKEN`; check the Vercel logs and rotate the token (the trial's fix PR stops the logging). Note: fnm.exe is gone, but its Node 22.22.1 remains in `AppData\Roaming\fnm` and another project (`ffwt-342`) uses it; it has no infection marker.
 - **12-01:** record the demo video. **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (after `npm run eval:fetch`; one key per answer, resumable; `evals/LABELLING.md`, D72).
 
 ## Last verified commands (2026-11-26, Windows 11, Node 24.22.1, npm 12.2.1)
