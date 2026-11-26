@@ -1313,6 +1313,7 @@ parse structured output: ...")` on output that doesn't match (read in `lib/beta-
     workflow completed at 08:13:30 with the check run concluded and no duplicate comments.
 - **Open:** a worker killed during the checkout leaves that attempt's workspace behind (the retry
   makes a new one). Sweep workspaces older than a day at worker start if it happens in practice.
+  (Done: D68.)
 
 ## D57. The sandbox image builds; the trial scans in it; CI proves the isolation
 
@@ -1603,3 +1604,19 @@ info`.
 - **Also (8.8):** `SECURITY.md` (GitHub private vulnerability reporting, with a fallback while
   the repo is private, scope, and the security properties with ARCHITECTURE §8 references) and
   `CHANGELOG.md` (0.1.0, unreleased; no eval numbers exist).
+
+## D68. The worker sweeps abandoned checkout workspaces at start
+
+- **Date:** 2026-11-26
+- **Decision:** closes D56's open item. At start, before it connects to Temporal, the worker
+  calls `sweepStaleWorkspaces` (`apps/worker/src/checkout.ts`). It removes entries directly under
+  the workspace root that are named `review-*`, are real directories (`lstat`, so links and
+  junctions are left alone) and were last modified more than a day ago, each through
+  `removeWorkspace`'s root guard. It logs only the count.
+- **Why:** a worker killed during the checkout leaves that attempt's workspace behind, and the
+  retry makes a new one; over an unattended trial these would pile up. A day is far longer than
+  any review's activity timeouts, so a workspace that old belongs to no running review, even
+  with a second worker on the same root.
+- **Alternatives:** a periodic sweep while the worker runs (more moving parts for a rare case);
+  deterministic workspace names reused by the retry (a half-written checkout would need
+  validating before reuse).

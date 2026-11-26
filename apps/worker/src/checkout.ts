@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { minimalEnv } from '@codewarden/core';
 import type { ReviewRequest } from '@codewarden/github-app';
@@ -236,7 +236,7 @@ export async function checkoutPullRequest(
   const workspace = await mkdtemp(
     join(
       deps.workspaceRoot,
-      `review-${String(request.repositoryId)}-${String(request.pullNumber)}-`,
+      `${WORKSPACE_PREFIX}${String(request.repositoryId)}-${String(request.pullNumber)}-`,
     ),
   );
   try {
@@ -294,6 +294,39 @@ export async function checkoutPullRequest(
     await rm(workspace, { recursive: true, force: true, maxRetries: 3 });
     throw error;
   }
+}
+
+/** Every checkout workspace's directory name starts with this. */
+export const WORKSPACE_PREFIX = 'review-';
+
+/** A day: far longer than any review's activity timeouts, so an older workspace is abandoned. */
+export const STALE_WORKSPACE_AGE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Deletes abandoned workspaces at worker start (D56, D68): a worker killed during the checkout
+ * leaves its attempt's workspace behind, and the retry makes a new one. Only real directories
+ * directly under the root, named like a workspace and last modified before `maxAgeMs` ago, are
+ * removed; links and files are left alone. Returns how many were removed.
+ */
+export async function sweepStaleWorkspaces(
+  workspaceRoot: string,
+  options: { readonly now?: number; readonly maxAgeMs?: number } = {},
+): Promise<number> {
+  const cutoff = (options.now ?? Date.now()) - (options.maxAgeMs ?? STALE_WORKSPACE_AGE_MS);
+  const names = await readdir(workspaceRoot).catch((error: unknown) => {
+    if ((error as { code?: unknown }).code === 'ENOENT') return [];
+    throw error;
+  });
+  let removed = 0;
+  for (const name of names) {
+    if (!name.startsWith(WORKSPACE_PREFIX)) continue;
+    const path = join(workspaceRoot, name);
+    const info = await lstat(path).catch(() => undefined);
+    if (info?.isDirectory() !== true || info.mtimeMs >= cutoff) continue;
+    await removeWorkspace(path, workspaceRoot);
+    removed += 1;
+  }
+  return removed;
 }
 
 /** Deletes a workspace; refuses anything that isn't strictly inside the workspace root. */

@@ -6,6 +6,8 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  symlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,6 +23,8 @@ import {
   gitSubcommand,
   parseTree,
   removeWorkspace,
+  STALE_WORKSPACE_AGE_MS,
+  sweepStaleWorkspaces,
   WorkspaceOutsideRootError,
   type CheckoutDeps,
   type GitRunner,
@@ -213,5 +217,45 @@ describe('removeWorkspace', () => {
       WorkspaceOutsideRootError,
     );
     await expect(removeWorkspace(tmpdir(), root)).rejects.toBeInstanceOf(WorkspaceOutsideRootError);
+  });
+});
+
+describe('sweepStaleWorkspaces', () => {
+  it('removes only workspace directories older than a day, never links, files or other names', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'codewarden-sweep-'));
+    const outside = mkdtempSync(join(tmpdir(), 'codewarden-sweep-outside-'));
+    const old = new Date(Date.now() - STALE_WORKSPACE_AGE_MS - 60_000);
+    const make = (name: string): string => {
+      const path = join(root, name);
+      mkdirSync(join(path, 'head'), { recursive: true });
+      return path;
+    };
+    const stale = make('review-1-2-abc');
+    utimesSync(stale, old, old);
+    const fresh = make('review-1-3-def');
+    const other = make('keep-me');
+    utimesSync(other, old, old);
+    const file = join(root, 'review-file');
+    writeFileSync(file, 'x');
+    utimesSync(file, old, old);
+    const link = join(root, 'review-link');
+    let linked = true;
+    try {
+      symlinkSync(outside, link, 'junction');
+    } catch {
+      linked = false;
+    }
+
+    expect(await sweepStaleWorkspaces(root)).toBe(1);
+    expect(existsSync(stale)).toBe(false);
+    expect(existsSync(fresh)).toBe(true);
+    expect(existsSync(other)).toBe(true);
+    expect(existsSync(file)).toBe(true);
+    expect(existsSync(outside)).toBe(true);
+    if (linked) expect(existsSync(link)).toBe(true);
+  });
+
+  it('treats a missing root as nothing to sweep', async () => {
+    expect(await sweepStaleWorkspaces(join(tmpdir(), 'codewarden-no-such-root-x9'))).toBe(0);
   });
 });

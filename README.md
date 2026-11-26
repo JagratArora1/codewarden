@@ -161,7 +161,7 @@ session with `CODEWARDEN_MCP_SESSION_BUDGET_USD`.
 
 ## Testing and measurement
 
-- **Tests:** about 670 Vitest tests in `npm run check`, plus strict typecheck, typed ESLint and
+- **Tests:** about 770 Vitest tests in `npm run check`, plus strict typecheck, typed ESLint and
   Prettier. CI adds two jobs: `services` runs the Postgres and Temporal integration tests, and
   `sandbox` builds the scanner image and proves its isolation against hostile repositories. The
   adapters are tested on real scanner output; end-to-end tests prove a planted secret reaches no
@@ -183,7 +183,11 @@ session with `CODEWARDEN_MCP_SESSION_BUDGET_USD`.
 | Scanner sandbox (Docker)                   | Docker Desktop, same machine  | Same host as the worker (needs a Docker daemon) |
 | Temporal and Postgres                      | docker-compose                | Temporal Cloud and Neon                         |
 
-GitHub Actions deploys the receiver to Vercel only after CI passes. Details:
+For the trial, `npm run trial:start` starts Postgres and Temporal, applies the migrations,
+checks Docker, the sandbox image, the OSV database and the App credentials, and prints the three
+commands to run; `npm run trial:health` checks the running stack, one line per part
+([docs/GITHUB_APP.md](docs/GITHUB_APP.md) step 8). GitHub Actions deploys the receiver to Vercel
+only after CI passes. Details:
 [ARCHITECTURE §13](docs/ARCHITECTURE.md#13-deployment) and [DECISIONS D21, D37](docs/DECISIONS.md).
 
 ## Roadmap
@@ -198,7 +202,7 @@ GitHub Actions deploys the receiver to Vercel only after CI passes. Details:
 | M5        | MCP server (built; triage from Claude Code needs a key)   |
 | M6 ✅     | Sandbox hardening and isolation tests                     |
 | M7        | Feedback loop; optional dashboard (after v0.1)            |
-| M8        | Trial on real repos, hosting, demo video, blog post       |
+| M8        | Trial on real repos (helpers built), hosting, demo, blog  |
 
 Details and acceptance criteria: [docs/PLAN.md](docs/PLAN.md).
 

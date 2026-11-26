@@ -16,6 +16,7 @@ import {
 } from '@codewarden/db';
 import { loadGitHubAppConfig } from '@codewarden/github-app';
 import { createReviewActivities } from './activities.js';
+import { sweepStaleWorkspaces } from './checkout.js';
 import { loadWorkerConfig } from './config.js';
 import { createGitHub } from './github.js';
 import { mergeBase } from './github-activities.js';
@@ -83,6 +84,9 @@ function scannerFor(dir: string): ScanTarget {
   });
   return { runner, root: SANDBOX_SCAN_ROOT };
 }
+
+const swept = await sweepStaleWorkspaces(config.checkout.workspaceRoot);
+if (swept > 0) log.info({ swept }, 'removed abandoned checkout workspaces');
 
 const connection = await NativeConnection.connect({ address: config.temporal.address });
 try {

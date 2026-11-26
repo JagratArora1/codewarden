@@ -20,7 +20,7 @@ M8 v0.1 items: README for M5 and the trial helpers, then the trial (11-28 to 12-
 ## Open issues and blockers
 
 - Eval numbers need labels (Jagrat, D38) and, for live runs, an API key: `npm run eval` reports "nothing to score" until then. 316 candidates wait (`npm run eval:validate` lists them).
-- Sandboxed reviews take about 5 minutes on the PC; refresh the OSV database weekly (`npm run osv-db:refresh -- .codewarden/osv-db npm`; `trial:health` flags archives older than 7 days). A worker killed during the checkout leaves that attempt's workspace behind (D56).
+- Sandboxed reviews take about 5 minutes on the PC; refresh the OSV database weekly (`npm run osv-db:refresh -- .codewarden/osv-db npm`; `trial:health` flags archives older than 7 days). Abandoned checkout workspaces older than a day are swept at worker start (D68).
 - Verify on a fork PR that the compare API's merge base resolves (D53). The model-written review summary waits for an API key.
 - Scan reports pass between activities through the workspace, so one review's activities must run on one worker (D52); fine for the single-PC trial.
 - MCP (D66, verify): whether Claude Code passes `ANTHROPIC_API_KEY` to stdio servers; Cursor untried; no Docker sandbox in the MCP server.
