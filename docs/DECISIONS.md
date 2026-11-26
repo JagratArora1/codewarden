@@ -1657,3 +1657,56 @@ info`.
 - **Open (verify):** whether Claude Code sends a progress token and whether progress resets its
   tool timeout; a client timeout now cancels the scan (the TypeScript SDK client's default is
   60 s, noted in docs/MCP.md); cancelled triage is tested with a fake model only.
+
+## D70. Reviewer feedback: reply commands, reaction polling, a marker-keyed table, confirmed candidates
+
+- **Date:** 2026-11-26
+- **Decision:** M7 tasks 7.1 to 7.4 (built ahead of the trial while M8 and M3 wait on the trial,
+  labels and an API key).
+  - **Reply commands:** the receiver forwards `/codewarden fp|tp <reason>` replies
+    (`pull_request_review_comment`, `created`, with `in_reply_to_id`), parsed strictly with zod;
+    the reason is 1 to 400 characters, control characters dropped, redacted. They start the
+    `recordFeedback` workflow (`feedback:<repo id>:<reply id>`, `ALLOW_DUPLICATE_FAILED_ONLY`),
+    get 202 and an audit row; bots, edits, non-replies and malformed commands get 200 `ignored`.
+  - **Checks in the worker** (it holds the installation token): the parent comment must be the
+    App bot's and carry exactly one finding marker (D53's rule); the user must have admin,
+    maintain or write access (`GET /repos/{owner}/{repo}/collaborators/{username}/permission`,
+    the returned user ID must match the webhook's; a 404 counts as not permitted). Rejections
+    are audited and never answered; recorded verdicts get a +1 reaction. Nothing from the
+    comment body is echoed, logged or audited.
+  - **Storage:** table `finding_feedback` (migration 0002), keyed on the marker's finding ID:
+    repo, PR, the comment's commit, the numeric user ID (never the login), the signal, the
+    redacted reason, the source, the reply or reaction ID (unique with the source), the tool,
+    rule and triage model, and `exported_at`. The 0001 `feedback` table stays unused: it
+    references `findings` rows the worker never writes.
+  - **Comment metadata:** new inline comments carry a percent-encoded
+    `<!-- codewarden:meta:<tool>:<rule>:<model> -->` marker, read only from the bot's comments.
+  - **Reaction polling (7.2):** GitHub has no reaction webhook (its webhook events reference
+    lists none, and `pull_request_review_comment` fires only on created, edited and deleted).
+    With `DATABASE_URL` set, the worker keeps an hourly Temporal cron workflow
+    `feedback-reactions` that reads 👍 and 👎 on the bot's finding comments in PRs reviewed in
+    the last 14 days (from `review.posted` audit rows), at most 50 PRs per poll, and stores
+    those from writers as `up` or `down`. It writes nothing to GitHub.
+  - **Candidates (7.3):** `npm run eval:import-feedback` exports unexported reply rows to
+    `evals/dataset/feedback/candidates.json` with `confirmation: null` and marks them exported.
+    Only a person's `confirmation` (who, when, label, capture) makes a case, always in the dev
+    split, tagged `reviewer-feedback`; `claude-draft` can't confirm (D38).
+  - **Metrics (7.4):** the report adds per-rule scores and a "Reviewer feedback" section per rule
+    and per model: fp and tp counts, reviewer precision tp / (fp + tp), confirmed count and
+    label agreement.
+- **Why:** the receiver stays verify, dedupe, start, 202 (no installation token on Vercel).
+  Only repository writers can label, and nobody can attach feedback to a forged codewarden
+  comment. No feedback reaches a metric without a person's confirmation, so the test split is
+  never touched.
+- **Alternatives:** checking in the receiver; reusing the 0001 table (needs persisted findings);
+  writing candidates straight into `cases/` (they fail the loader until a capture exists);
+  parsing the rule from the sanitised comment text; a Temporal Schedule instead of a cron
+  workflow.
+- **Open (verify):** a confirmed case needs a capture of the repo at the feedback commit, and
+  `eval:fetch` can't fetch private repos yet; the occurrence index in finding IDs could differ
+  between a PR review and a full capture; removed reactions are not deleted; no rate limit on
+  replies (non-writers cost two API calls each); comments posted before this change have no
+  meta marker. The App must be subscribed to "Pull request review comment" (the manifest
+  already lists it; check the settings page).
+- **Acceptance:** shown by tests (a reply produces a candidate; a confirmed candidate is scored
+  by `npm run eval`); a live reply on `codewarden-e2e` is still to do.

@@ -2,20 +2,21 @@
 
 **Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). M7 deferred, dogfooding shortened, eval dataset full size.
 
-**Current milestone:** M8 (v0.1 release). M0, M1, M4 and M6 are complete. M2 is done except the live run (2.9, waits for an API key, D38). M3 is built (3.1, 3.2, 3.3a, 3.5, 3.6, 3.7, 3.10; the gate is synthetic until a live run, D64); labelling is Jagrat's (D38). M5 is built (5.1 to 5.4, D66); its "triaged findings from Claude Code" acceptance waits for an API key. M8: 8.2 (v0.1 part, D67) and 8.8 done.
+**Current milestone:** M8 (v0.1 release). M0, M1, M4 and M6 are complete. M2 is done except the live run (2.9, waits for an API key, D38). M3 is built (3.1, 3.2, 3.3a, 3.5, 3.6, 3.7, 3.10; the gate is synthetic until a live run, D64); labelling is Jagrat's (D38). M5 is built (5.1 to 5.4, D66); its "triaged findings from Claude Code" acceptance waits for an API key. M8: 8.2 (v0.1 part, D67) and 8.8 done. M7 (feedback loop) is built (7.1 to 7.4, D70), ahead of plan while the rest waits on the trial, labels and a key.
 
 **Live:** the App `codewarden-review` reviews PRs on the private `JagratArora1/codewarden-e2e` while the receiver, relay and worker run on the PC (docs/GITHUB_APP.md step 8: `npm run trial:start`, then three commands; `npm run trial:health`). It scans in the Docker sandbox (D57). https://codewarden-theta.vercel.app serves only the health check.
 
 ## Last session (2026-11-26): M3 3.7 and 3.10, M5, M8 8.2 and 8.8, webhook rotation
 
 - M3: deterministic fix checks on untrusted patches (D63); the CI gate replays a synthetic harness dataset against `evals/baseline.json` (D64). README refreshed.
-- M5: the stdio MCP server (`npm run mcp`, docs/MCP.md) with a realpath allow-list, a per-session cache, one-at-a-time scans and a session budget (D66). Built in a worktree by an agent, merged and reviewed.
+- M5: the stdio MCP server (`npm run mcp`, docs/MCP.md) with a realpath allow-list, a per-session cache, one-at-a-time scans and a session budget (D66); then Docker sandbox mode, `list_findings` paging, cancellation and progress (D69). Built by agents in worktrees, merged and reviewed.
+- M7: `/codewarden fp|tp` replies, hourly reaction polling, `npm run eval:import-feedback`, feedback metrics (D70). Migration 0002 adds `finding_feedback` (applied by `trial:start` or `npm run db:migrate`).
 - M8: `npm run trial:start` and `npm run trial:health` (D67); SECURITY.md and CHANGELOG.md. A flaky orchestrator concurrency test was made deterministic.
 - The webhook secret and smee channel were renewed after the infection with the new `npm run app:rotate-webhook` (D65); GitHub's hook URL was checked against `.env` afterwards.
 
 ## Next task
 
-M8 v0.1 items: README for M5 and the trial helpers, then the trial (11-28 to 12-01) and the demo. With an API key: 2.9, M5's acceptance from Claude Code, live evals.
+Merge `track/rules` (27 Semgrep rules, eval captures re-made: 348 candidates; an agent built it, not merged yet), then `npm run sandbox:build` so the sandbox uses the new rules. Then the trial (11-28 to 12-01; install the App on meetai and ai-saas-platform via the API or the Configure page), the demo script and PR, and the portfolio card (deploy needs a go-ahead). With an API key: 2.9, M5's acceptance from Claude Code, live evals.
 
 ## Open issues and blockers
 
@@ -29,11 +30,11 @@ M8 v0.1 items: README for M5 and the trial helpers, then the trial (11-28 to 12-
 
 ## Jagrat must do (the deadline depends on these)
 
-- **Before 11-28, because of the infection:** rotate the App private key (App settings → Generate a private key, put it in `.env`, delete the old one). Revoke and renew the GitHub CLI token. (The webhook secret and smee channel were renewed on 11-26, D65.) Copy the final `.env` into a password manager.
+- **Before 11-28, because of the infection:** revoke and renew the GitHub CLI token (Settings → Applications → Authorized OAuth Apps → GitHub CLI → Revoke, then `gh auth login`). Copy the final `.env` into a password manager. (Done on 11-26: the App private key was replaced and the old one deleted, verified against GitHub; the webhook secret and smee channel were renewed, D65.)
 - **11-28 to 12-01:** install the App on meetai and ai-saas-platform (only those). Keep the PC on with Docker running: `npm run trial:start`, then the three commands it prints. Open real PRs.
 - **12-01:** record the demo video. **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates in `evals/dataset/cases/` (D38; `evals/dataset/diffs/README.md` says what each diff was written to contain).
 
 ## Last verified commands (2026-11-26, Windows 11, Node 24.22.1, npm 12.2.1)
 
-- `npm run check`: pass (774 tests, 32 skipped) after merging M5 and M8.
+- `npm run check`: pass (829 tests, 37 skipped) after merging M5, M8, the MCP follow-ups and M7.
 - `npm run app:rotate-webhook`: the App's hook URL matches `.env` afterwards (checked with `GET /app/hook/config`, compared without printing).

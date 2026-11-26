@@ -196,10 +196,10 @@ appeared in no output (`packages/cli/src/scan.test.ts` proves it for every forma
 
 **Goal:** reviewer feedback on PR comments becomes labelled eval data after human confirmation.
 
-- [ ] 7.1 Reply commands (`/codewarden fp|tp <reason>`) through `pull_request_review_comment`.
-- [ ] 7.2 Reaction polling workflow for codewarden comments (confirm no reaction webhook exists).
-- [ ] 7.3 `npm run eval:import-feedback`: candidate cases for human review; they join the dev split only, never test.
-- [ ] 7.4 Feedback metrics per rule and per model in the eval report.
+- [x] 7.1 Reply commands (`/codewarden fp|tp <reason>`) through `pull_request_review_comment`. (D70.)
+- [x] 7.2 Reaction polling workflow for codewarden comments (confirm no reaction webhook exists). (No reaction webhook exists; an hourly cron workflow polls, D70.)
+- [x] 7.3 `npm run eval:import-feedback`: candidate cases for human review; they join the dev split only, never test. (`evals/dataset/feedback/`, D70.)
+- [x] 7.4 Feedback metrics per rule and per model in the eval report. (D70.)
 - [ ] 7.5 (Optional) `apps/dashboard` in Next.js: reviews, cost per installation, eval history. Install `next` and `react` then. Optional integration: sign-in through latchkey.
 
 **Acceptance:** a thumbs-down or `/codewarden fp` reply produces a candidate case, and a confirmed case appears in the next eval run.

@@ -165,16 +165,17 @@ undismissable finding can't be lowered below the scanner's.
 
 ### 4.3 Postgres (Drizzle, M4)
 
-| Table                | Key columns                                                                                                                                                                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `installations`      | id, github_installation_id (unique), account_login, account_type, suspended_at, daily_budget_usd, reviews_per_hour, created_at                                                                                                                         |
-| `repositories`       | id, installation_id → installations, github_repo_id (unique), full_name, private, enabled                                                                                                                                                              |
-| `reviews`            | id, repository_id, pr_number, head_sha, base_sha, workflow_id (unique), status, check_run_id, triage_model, effort, prompt_version, tokens_in, tokens_out, cache_read_tokens, cache_write_tokens, cost_usd, latency_ms, error, started_at, finished_at |
-| `findings`           | id, review_id, fingerprint, tool, rule_id, path, start_line, end_line, scanner_severity, verdict, severity, exploitability, confidence, reasoning, fix_patch, comment_id, model, cost_usd                                                              |
-| `feedback`           | id, finding_id, github_user_id, signal (`up`/`down`/`fp`/`tp`), note, source (`reaction`/`reply`), created_at, exported_at                                                                                                                             |
-| `usage_ledger`       | id, installation_id, review_id, model, tokens…, cost_usd, created_at (drives budgets)                                                                                                                                                                  |
-| `webhook_deliveries` | delivery_id (`X-GitHub-Delivery`, primary key), received_at (dedupe, D47)                                                                                                                                                                              |
-| `audit_log`          | id, at, actor, installation_id, action, target, details (jsonb, no code or secrets), request_id                                                                                                                                                        |
+| Table                | Key columns                                                                                                                                                                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `installations`      | id, github_installation_id (unique), account_login, account_type, suspended_at, daily_budget_usd, reviews_per_hour, created_at                                                                                                                                                  |
+| `repositories`       | id, installation_id → installations, github_repo_id (unique), full_name, private, enabled                                                                                                                                                                                       |
+| `reviews`            | id, repository_id, pr_number, head_sha, base_sha, workflow_id (unique), status, check_run_id, triage_model, effort, prompt_version, tokens_in, tokens_out, cache_read_tokens, cache_write_tokens, cost_usd, latency_ms, error, started_at, finished_at                          |
+| `findings`           | id, review_id, fingerprint, tool, rule_id, path, start_line, end_line, scanner_severity, verdict, severity, exploitability, confidence, reasoning, fix_patch, comment_id, model, cost_usd                                                                                       |
+| `feedback`           | id, finding_id, github_user_id, signal (`up`/`down`/`fp`/`tp`), note, source (`reaction`/`reply`), created_at, exported_at                                                                                                                                                      |
+| `finding_feedback`   | finding_id (from the marker), repo id and name, PR, commit, github_user_id, signal (`up`/`down`/`fp`/`tp`), reason (redacted), source (`reaction`/`reply`), source id, tool, rule, model, created_at, exported_at. Used since M7 (D70); the `feedback` table above stays unused |
+| `usage_ledger`       | id, installation_id, review_id, model, tokens…, cost_usd, created_at (drives budgets)                                                                                                                                                                                           |
+| `webhook_deliveries` | delivery_id (`X-GitHub-Delivery`, primary key), received_at (dedupe, D47)                                                                                                                                                                                                       |
+| `audit_log`          | id, at, actor, installation_id, action, target, details (jsonb, no code or secrets), request_id                                                                                                                                                                                 |
 
 Source code is not stored. Findings keep the location and a short redacted snippet at most.
 The `audit_log` is append-only: the application's database role (`codewarden_app`) has `INSERT`
@@ -329,10 +330,12 @@ sequenceDiagram
   participant EV as evals
   Dev->>GH: reply "/codewarden fp: input is a constant"
   GH->>APP: pull_request_review_comment webhook
-  APP->>DB: feedback(signal=fp, source=reply)
-  Note over W,GH: Reactions do not trigger webhooks (verify); a scheduled workflow polls reactions on recent codewarden comments
+  APP->>W: start recordFeedback (verified, deduped, 202)
+  W->>GH: parent is the bot's finding comment? replier has write access?
+  W->>DB: finding_feedback(signal=fp, source=reply)
+  Note over W,GH: GitHub sends no reaction webhook (checked, D70); an hourly cron workflow polls reactions on recent codewarden comments
   W->>GH: list reactions on codewarden comments
-  W->>DB: feedback(signal=up/down, source=reaction)
+  W->>DB: finding_feedback(signal=up/down, source=reaction)
   EV->>DB: npm run eval:import-feedback (candidates only)
   EV-->>Dev: candidate cases for human labelling before they join the dev split
 ```
