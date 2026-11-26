@@ -27,7 +27,7 @@ export interface LoadedDataset {
   readonly sources: readonly PinnedSource[];
   readonly captures: readonly Capture[];
   readonly cases: readonly EvalCase[];
-  /** Captured findings that have no case yet (labelling is done by people, from candidates/). */
+  /** Captured findings that have no case yet (people label them with `npm run eval:label`). */
   readonly unlabelled: readonly { readonly capture: string; readonly finding: Finding }[];
   /**
    * Candidates from reviewer feedback (`feedback/*.json`, task 7.3), confirmed or not. Confirmed
