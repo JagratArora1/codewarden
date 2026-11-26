@@ -32,7 +32,7 @@ The trial from 11-27 (Claude adds meetai and ai-saas-platform to the App and ope
 
 - **Before 11-28, because of the infection:** revoke and renew the GitHub CLI token (Settings → Applications → Authorized OAuth Apps → GitHub CLI → Revoke, then `gh auth login`). Copy the final `.env` into a password manager. (Done on 11-26: the App private key was replaced and the old one deleted, verified against GitHub; the webhook secret and smee channel were renewed, D65.)
 - **11-27 to 12-01:** nothing for the trial itself: Claude adds meetai and ai-saas-platform to the App, runs the stack and opens the PRs (decided 11-26: genuine fixes on both, merged when CI is green; planted-vulnerability drafts only on the private ai-saas-platform, closed after review; public meetai never gets planted code). Keep the PC on with Docker running. Copy `.env` into a password manager.
-- **12-01:** record the demo video. **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates in `evals/dataset/cases/` (D38; `evals/dataset/diffs/README.md` says what each diff was written to contain).
+- **12-01:** record the demo video. **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (after `npm run eval:fetch`; one key per answer, resumable; `evals/LABELLING.md`, D72).
 
 ## Last verified commands (2026-11-26, Windows 11, Node 24.22.1, npm 12.2.1)
 

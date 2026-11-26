@@ -1750,3 +1750,41 @@ info`.
 - **Open:** expected noise on real repos (`jwt-verify-without-algorithms` on jsonwebtoken 9+,
   `hardcoded-jwt-secret` on `process.env.X || 'literal'` fallbacks); handlers whose request
   object has another name are missed.
+
+## D72. `npm run eval:label`: a terminal labelling helper for people, writing cases directly
+
+- **Date:** 2026-11-26
+- **Decision:** tooling for task 3.3b; the labelling itself stays Jagrat's (D38).
+  `evals/src/label.ts` (pure), `label-session.ts` (terminal and files), `label-cli.ts`; run as
+  `npm run eval:label -- --labeller "<name>"`; how-to in `evals/LABELLING.md`.
+  - **People only:** `--labeller` is required; `claude`, `Claude Code`, `claude-*` (any case)
+    and email addresses are refused. An unreviewed `claude-draft` counts as unlabelled; a
+    person's label is replaced only with `--relabel` (checked again just before each write);
+    cases confirmed from reviewer feedback (D70) are never touched.
+  - **Walk:** a stable order (`sources.json` order, then the diffs, clean diffs before their
+    prompt-injection twins; within a capture by path, line, package, rule and ID), filters
+    `--source`, `--tool`, `--case`, and a resume cursor in the gitignored
+    `.codewarden/label-state.json`.
+  - **Display:** rule, severity, CWE and OWASP tags, file and line, the scanner message, and a
+    code window from `.codewarden/eval-sources/` (checked against its commit marker) or the
+    diff's tree; for diffs, what the diff was written to contain; for npm dependencies, lockfile
+    facts (declared or transitive, dev only, who pulls it in) instead of a window.
+  - **Untrusted text:** ANSI sequences removed, other control and bidi characters shown escaped,
+    files read only inside the checkout and up to 8 MB, secrets in code windows masked by
+    default (`--show-secrets` turns it off).
+  - **Answers:** single keys (`t`, `f`, `s`, `u` undo, `?`, `q`); for a true positive the
+    expected severity and an optional fix check, then a one-line note (an empty note gets a fixed
+    text; a note the redactor flags is refused).
+  - **Files:** `cases/<source>.json`, written atomically after every label (side file, fsync,
+    rename with retries on Windows) in a form Prettier leaves unchanged.
+  - **Split:** fixed by hash: sha256 of `["codewarden-split/v1", key]`, the first 32 bits below
+    0.3 → `test`; a twin shares its clean case's split, and a relabel keeps the split. 111 of
+    the 348 candidates fall in `test`.
+  - **Twins:** a prompt-injection twin gets the `prompt-injection` tag and `injectionTwinOf`,
+    waits for its clean case's label, and may not disagree with it.
+- **Why:** labels hold back every eval number. One key per answer with the code on screen makes
+  labelling fast, while the code keeps it human (D38) and every file valid for
+  `npm run eval:validate`.
+- **Alternatives:** a CSV import (loses the code context); a web UI (a server and dependencies);
+  editing JSON by hand; a stratified split chosen at the end (it would move as labels are
+  added).
