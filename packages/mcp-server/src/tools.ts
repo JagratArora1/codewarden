@@ -24,6 +24,15 @@ export const READ_ONLY_TOOL = {
   openWorldHint: true,
 } as const;
 
+/** list_findings only reads the session's cache: read-only and closed-world (no API call). */
+export const READ_ONLY_LOCAL_TOOL = { ...READ_ONLY_TOOL, openWorldHint: false } as const;
+
+/** Most findings one scan result or list_findings page lists. */
+export const MAX_PAGE_SIZE = 100;
+
+/** A scan ID as scan results return it: `scan-<n>`. */
+export const SCAN_ID_PATTERN = /^scan-[1-9][0-9]{0,9}$/;
+
 /**
  * The MCP tool surface (ARCHITECTURE §8.2, PLAN M5). The server registers these zod object
  * schemas as they are: @modelcontextprotocol/sdk 1.32 accepts a zod 4 object schema as
@@ -88,9 +97,41 @@ export const TOOL_DEFINITIONS = [
       findingId: z
         .string()
         .regex(/^[A-Za-z0-9_-]{1,128}$/)
-        .describe('The `id` of a finding returned by scan_repo or scan_diff in this session.'),
+        .describe(
+          'The `id` of a finding returned by scan_repo, scan_diff or list_findings in this session.',
+        ),
     }),
     annotations: READ_ONLY_TOOL,
+  },
+  {
+    name: 'list_findings',
+    title: 'List the findings of a scan',
+    description:
+      'Page through every finding of an earlier scan in this session, most severe first (scan results list only the first 100). Runs no scanner and no triage.',
+    inputSchema: z.object({
+      scanId: z
+        .string()
+        .regex(SCAN_ID_PATTERN)
+        .optional()
+        .describe(
+          'The `scanId` of a scan_repo or scan_diff result in this session. Default: the latest scan.',
+        ),
+      offset: z
+        .number()
+        .int()
+        .min(0)
+        .max(1_000_000)
+        .default(0)
+        .describe('How many findings to skip (0 for the first page).'),
+      limit: z
+        .number()
+        .int()
+        .min(1)
+        .max(MAX_PAGE_SIZE)
+        .default(MAX_PAGE_SIZE)
+        .describe(`How many findings to return, at most ${MAX_PAGE_SIZE}.`),
+    }),
+    annotations: READ_ONLY_LOCAL_TOOL,
   },
 ] as const;
 

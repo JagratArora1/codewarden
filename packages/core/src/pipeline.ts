@@ -26,6 +26,31 @@ export interface ScanOptions {
   readonly diff?: ParsedDiff;
   /** `ignore` (default) or `honour` in-repo suppressions (D26 to D28). */
   readonly suppressions?: 'ignore' | 'honour';
+  /**
+   * Cancels the scan: the runner kills every scanner still running (the Docker runner removes
+   * its containers), and `scanDirectory` rejects with `ScanCancelledError` once all have stopped.
+   */
+  readonly signal?: AbortSignal | undefined;
+  /** Called as each scanner starts and finishes (for progress reports). Must not block. */
+  readonly onProgress?: ((event: ScanProgressEvent) => void) | undefined;
+}
+
+export type ScanProgressEvent =
+  | { readonly tool: ScannerTool; readonly phase: 'started' }
+  | {
+      readonly tool: ScannerTool;
+      readonly phase: 'finished';
+      readonly status: 'ok' | 'failed';
+      /** Findings the scanner produced, before any diff filtering. */
+      readonly findings: number;
+    };
+
+/** The scan's signal was aborted; every scanner it started has been stopped. */
+export class ScanCancelledError extends Error {
+  constructor() {
+    super('the scan was cancelled');
+    this.name = 'ScanCancelledError';
+  }
 }
 
 export interface ScannerSummary {
@@ -116,12 +141,37 @@ const isExpectedFailure = (error: unknown): error is Error =>
   error instanceof SarifError ||
   error instanceof ScannerOutputError;
 
+/** Report progress; a failing listener never fails the scan. */
+function report(options: ScanOptions, event: ScanProgressEvent): void {
+  try {
+    options.onProgress?.(event);
+  } catch {
+    // Progress is best effort.
+  }
+}
+
 async function runTool(tool: ScannerTool, options: ScanOptions): Promise<ToolRun> {
+  report(options, { tool, phase: 'started' });
+  const run = await runToolOnce(tool, options);
+  report(options, {
+    tool,
+    phase: 'finished',
+    status: run.summary.status,
+    findings: run.summary.findings,
+  });
+  return run;
+}
+
+async function runToolOnce(tool: ScannerTool, options: ScanOptions): Promise<ToolRun> {
+  const { signal } = options;
   let version: string | undefined;
   try {
-    version = await options.runner.version(tool);
+    version = await options.runner.version(tool, { signal });
+    // A version lookup that finished just as the scan was cancelled: start nothing more.
+    if (signal?.aborted === true) throw new ScannerRunError(tool, 'cancelled');
     const result = await options.runner.run(commandFor(tool, options.suppressions ?? 'ignore'), {
       cwd: options.root,
+      signal,
     });
     const { output, secrets } = parseFor(tool, result.stdout, options.root, version);
     return {
@@ -184,7 +234,13 @@ export function compareFindings(a: Finding, b: Finding): number {
 /** Run the scanners on `root` and return redacted, sorted findings (only the diff's, if given). */
 export async function scanDirectory(options: ScanOptions): Promise<ScanReport> {
   const tools = options.tools ?? SCANNER_TOOLS;
+  const throwIfCancelled = (): void => {
+    if (options.signal?.aborted === true) throw new ScanCancelledError();
+  };
+  throwIfCancelled();
+  // Every run settles (a cancelled one once its scanner is stopped) before this returns.
   const runs = await Promise.all(tools.map((tool) => runTool(tool, options)));
+  throwIfCancelled();
   const known = runs.flatMap((run) => run.secrets);
 
   let findings = runs

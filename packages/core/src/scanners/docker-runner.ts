@@ -12,6 +12,7 @@ import {
   type ScannerRunner,
   type ScannerRunOptions,
   type ScannerRunResult,
+  type ScannerVersionOptions,
 } from './runner.js';
 import { ScannerConfigError, type ScannerCommand } from './types.js';
 import { isAbsolutePath } from './util.js';
@@ -346,7 +347,8 @@ type Outcome =
   | { readonly kind: 'exit'; readonly exitCode: number | null; readonly stdout: string }
   | { readonly kind: 'timeout' }
   | { readonly kind: 'output-too-large' }
-  | { readonly kind: 'spawn-failed' };
+  | { readonly kind: 'spawn-failed' }
+  | { readonly kind: 'cancelled' };
 
 interface Captured {
   readonly outcome: Outcome;
@@ -369,7 +371,19 @@ function dockerClient(options: {
   readonly env: Record<string, string>;
   readonly stderrTailBytes: number;
 }) {
-  function invoke(args: readonly string[], limits: ProcessLimits): Promise<Captured> {
+  /**
+   * Run the Docker CLI. `signal` (only for `start`) kills the client like the timeout does; the
+   * caller then removes the container. Housekeeping calls (`create`, `rm`) are never cancelled,
+   * so a cancelled scan still cleans up.
+   */
+  function invoke(
+    args: readonly string[],
+    limits: ProcessLimits,
+    signal?: AbortSignal,
+  ): Promise<Captured> {
+    if (signal?.aborted === true) {
+      return Promise.resolve({ outcome: { kind: 'cancelled' }, stderrTail: '' });
+    }
     return new Promise((resolve) => {
       let settled = false;
       const stdoutChunks: Buffer[] = [];
@@ -379,7 +393,12 @@ function dockerClient(options: {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        signal?.removeEventListener('abort', onAbort);
         resolve({ outcome, stderrTail: stderrTail.toString('utf8') });
+      };
+      const onAbort = (): void => {
+        child.kill('SIGKILL');
+        finish({ kind: 'cancelled' });
       };
 
       const child = spawn(options.docker.command, [...(options.docker.prefixArgs ?? []), ...args], {
@@ -392,6 +411,7 @@ function dockerClient(options: {
         child.kill('SIGKILL');
         finish({ kind: 'timeout' });
       }, limits.timeoutMs);
+      signal?.addEventListener('abort', onAbort, { once: true });
 
       child.stdout.on('data', (chunk: Buffer) => {
         if (settled) return;
@@ -445,8 +465,8 @@ function dockerClient(options: {
   }
 
   /** `docker start --attach`: the container's stdout, stderr tail and exit code. */
-  function start(id: string, limits: ProcessLimits): Promise<Captured> {
-    return invoke(['start', '--attach', id], limits);
+  function start(id: string, limits: ProcessLimits, signal?: AbortSignal): Promise<Captured> {
+    return invoke(['start', '--attach', id], limits, signal);
   }
 
   return { create, start, remove };
@@ -509,7 +529,9 @@ export function createDockerRunner(options: DockerRunnerOptions): ScannerRunner 
     workdir: string,
     env: Readonly<Record<string, string>>,
     mounts: readonly SandboxMount[],
+    signal: AbortSignal | undefined,
   ): Promise<{ readonly exitCode: number | null; readonly stdout: string; stderrTail: string }> {
+    if (signal?.aborted === true) throw new ScannerRunError(tool, 'cancelled');
     const spec: SandboxSpec = {
       image: options.image,
       name: `${namePrefix}-${tool}-${randomUUID()}`,
@@ -526,13 +548,15 @@ export function createDockerRunner(options: DockerRunnerOptions): ScannerRunner 
       throw new ScannerRunError(tool, 'spawn-failed', { stderrTail: created.stderrTail });
     }
     const remaining = Math.max(1, timeoutMs - (now() - started));
-    const { outcome, stderrTail } = await docker.start(created.id, {
-      timeoutMs: remaining,
-      maxOutputBytes,
-      stderrTailBytes,
-    });
+    // Cancelled while `create` ran: `start` returns at once, and the created container is removed.
+    const { outcome, stderrTail } = await docker.start(
+      created.id,
+      { timeoutMs: remaining, maxOutputBytes, stderrTailBytes },
+      signal,
+    );
     if (outcome.kind !== 'exit') {
-      // The client is gone, but the container may still be running: remove it before reporting.
+      // The client is gone (timed out, over the cap or cancelled), but the container may still be
+      // running, or created and never started: remove it before reporting.
       await docker.remove(created.id);
       throw new ScannerRunError(tool, outcome.kind, { stderrTail });
     }
@@ -565,6 +589,7 @@ export function createDockerRunner(options: DockerRunnerOptions): ScannerRunner 
         workdir,
         command.env,
         mounts,
+        runOptions.signal,
       );
       if (captured.exitCode === null || !command.okExitCodes.includes(captured.exitCode)) {
         throw new ScannerRunError(command.tool, 'exit-code', {
@@ -581,8 +606,9 @@ export function createDockerRunner(options: DockerRunnerOptions): ScannerRunner 
       };
     },
 
-    version(tool: ScannerTool): Promise<string> {
-      // The image is fixed for the runner's lifetime, so each version is asked for once.
+    version(tool: ScannerTool, versionOptions?: ScannerVersionOptions): Promise<string> {
+      // The image is fixed for the runner's lifetime, so each version is asked for once. A
+      // cancelled lookup fails like any other and is not cached; whoever shares it fails too.
       const cached = versions.get(tool);
       if (cached !== undefined) return cached;
       const pending = (async () => {
@@ -596,6 +622,7 @@ export function createDockerRunner(options: DockerRunnerOptions): ScannerRunner 
           SANDBOX_SCAN_ROOT,
           {},
           [],
+          versionOptions?.signal,
         );
         const version = captured.exitCode === 0 ? parseVersion(captured.stdout) : undefined;
         if (version === undefined) {

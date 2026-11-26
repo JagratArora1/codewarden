@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 // Fake scanner for the local runner's tests (never a real scan). Behaviour is chosen by
 // --fake-<name>=<value> arguments; every other argument is echoed back.
@@ -10,6 +10,8 @@ for (const arg of process.argv.slice(2)) {
   else args.push(arg);
 }
 const exit = Number(flags.get('exit') ?? '0');
+// --fake-pidfile=<path>: record this process's ID, so a test can check it was killed.
+if (flags.has('pidfile')) writeFileSync(flags.get('pidfile'), String(process.pid));
 
 // Answer version commands (`--version`, `version`) when a version was given.
 if (flags.has('version') && (args.includes('--version') || args.includes('version'))) {

@@ -5,14 +5,16 @@ stdio. It runs the same pipeline as the CLI (`scanDirectory` in `packages/core`:
 OSV-Scanner and gitleaks, normalised, redacted) and, when the server has Anthropic credentials,
 triages each finding with Claude.
 
-| Tool              | Input                                                                              | What it returns                                                                                                                                           |
-| ----------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scan_diff`       | `diff` (unified diff, at most 1 MiB), optional `repoPath`, `triage` (default true) | Findings on the lines the diff adds or changes, each with its triage verdict (or why triage did not run)                                                  |
-| `scan_repo`       | `path`, `triage` (default true)                                                    | Findings for the whole directory (the 100 most severe are listed; the rest are counted)                                                                   |
-| `explain_finding` | `findingId` (an `id` from a scan in this session)                                  | The whole finding plus the full verdict: reasoning, attack scenario, suggested fix (a patch), policy notes. Triages the finding first if the scan did not |
+| Tool              | Input                                                                                               | What it returns                                                                                                                                           |
+| ----------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scan_diff`       | `diff` (unified diff, at most 1 MiB), optional `repoPath`, `triage` (default true)                  | Findings on the lines the diff adds or changes, each with its triage verdict (or why triage did not run)                                                  |
+| `scan_repo`       | `path`, `triage` (default true)                                                                     | Findings for the whole directory (the 100 most severe are listed; `list_findings` pages through the rest)                                                 |
+| `explain_finding` | `findingId` (an `id` from a scan in this session)                                                   | The whole finding plus the full verdict: reasoning, attack scenario, suggested fix (a patch), policy notes. Triages the finding first if the scan did not |
+| `list_findings`   | optional `scanId` (default: the latest scan), `offset` (default 0), `limit` (1 to 100, default 100) | One page of a scan's findings, most severe first, in the same form as a scan result, with `total` and `nextOffset`. Runs no scanner and no triage         |
 
-All three tools are read-only (they write no files, post nothing and never call GitHub) and say
-so in their MCP annotations. `scan_diff` with no `repoPath` scans the only allowed root; with
+All four tools are read-only (they write no files, post nothing and never call GitHub) and say
+so in their MCP annotations; `list_findings` is also closed-world (it reads the session's cache and
+calls no API). `scan_diff` with no `repoPath` scans the only allowed root; with
 several allowed roots, `repoPath` is required.
 
 ## Before you start
@@ -35,8 +37,12 @@ entry. `.env.example` documents each one.
 | Variable                                                                          | Default                              | Meaning                                                                                     |
 | --------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------- |
 | `CODEWARDEN_MCP_ALLOWED_ROOTS`                                                    | empty: every scan is refused         | Absolute directories the tools may scan, separated by `;` on Windows and `:` elsewhere      |
-| `CODEWARDEN_SEMGREP_BIN`, `CODEWARDEN_GITLEAKS_BIN`, `CODEWARDEN_OSV_SCANNER_BIN` | `semgrep`, `gitleaks`, `osv-scanner` | Scanner executables                                                                         |
-| `CODEWARDEN_SCAN_TIMEOUT_SECONDS`                                                 | 300                                  | Wall-clock limit for each scanner run                                                       |
+| `CODEWARDEN_SANDBOX`                                                              | `local`                              | `local`: scanners run on your machine. `docker`: in the scanner sandbox (see below)         |
+| `CODEWARDEN_SEMGREP_BIN`, `CODEWARDEN_GITLEAKS_BIN`, `CODEWARDEN_OSV_SCANNER_BIN` | `semgrep`, `gitleaks`, `osv-scanner` | Scanner executables (local mode)                                                            |
+| `CODEWARDEN_SANDBOX_IMAGE`                                                        | `codewarden-scanners:local`          | The scanner image (docker mode)                                                             |
+| `CODEWARDEN_OSV_DB_DIR`                                                           | none                                 | Absolute path of the OSV offline database (docker mode; without it OSV-Scanner fails)       |
+| `CODEWARDEN_SANDBOX_MEMORY_MB`, `CODEWARDEN_SANDBOX_CPUS`                         | 1024, 1                              | Memory and CPU limits for each scanner container (docker mode)                              |
+| `CODEWARDEN_SCAN_TIMEOUT_SECONDS`                                                 | 300                                  | Wall-clock limit for each scanner run (both modes)                                          |
 | `ANTHROPIC_API_KEY`                                                               | none                                 | Turns triage on                                                                             |
 | `CODEWARDEN_TRIAGE_MODEL`, `CODEWARDEN_TRIAGE_EFFORT`                             | `claude-opus-5-5`, `high`            | Triage model and effort                                                                     |
 | `CODEWARDEN_MAX_FINDINGS_PER_PR`, `CODEWARDEN_MAX_COST_USD_PER_PR`                | 50, 1                                | Per-scan caps: findings sent to the model, and estimated USD                                |
@@ -109,6 +115,9 @@ project-scope server.
 have no per-request timer, a tool call that sends nothing for 30 minutes is aborted
 (`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`), and a call still running after 2 minutes moves to a
 background task (`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`). Prefer `scan_diff` for day-to-day use.
+An aborted call cancels the scan (see "Cancellation and progress"). Whether Claude Code sends a
+progress token, and whether progress notifications count as activity for its idle timeout, is not
+stated in the docs read for this guide (verify).
 
 ## Cursor
 
@@ -150,9 +159,69 @@ Ask the agent in plain words, for example "review my staged changes with codewar
   summary (verdict, triaged severity, exploitability, confidence, a reasoning preview, the fix
   summary, and whether the policy collapsed it as a likely false positive).
 
-Pass a finding's `id` to `explain_finding` for the full verdict and patch. Its cache lives in the
-server process: it holds the latest result for each finding ID (up to 5,000), one session per
-client connection, and is lost when the client restarts the server.
+Each scan result also has a `scanId` (`scan-1`, `scan-2`, ... per session). A result lists at most
+100 findings; when there are more, `summary.unlisted` says so, and `list_findings` with that
+`scanId` and `offset: 100` returns the next page (`nextOffset` is null on the last page). With no
+`scanId`, `list_findings` reads the latest finished scan.
+
+Pass a finding's `id` to `explain_finding` for the full verdict and patch. The cache lives in the
+server process: it holds the latest result for each finding ID (up to 5,000; a scan's most severe
+findings are evicted last) and the 20 most recent scans, one session per client connection, and is
+lost when the client restarts the server. A page whose findings were evicted says how many are
+missing (`forgotten`).
+
+### Cancellation and progress
+
+- **Cancellation.** When the client cancels a tool call (MCP `notifications/cancelled`) or
+  disconnects, the server aborts it: local scanner processes are killed with their children, and
+  sandbox containers are removed (`docker rm --force`, as on a timeout). Triage requests in flight
+  are aborted and no new ones start; the spend of finished requests still counts against the
+  session budget. A call cancelled while it waits behind another never starts. The cancelled scan
+  is not cached, and the next call runs as soon as the scanners have stopped.
+- **Client timeouts cancel too.** A client that gives up on a request cancels it. The TypeScript
+  SDK's client, for example, times requests out after 60 seconds unless given a `timeout`, which
+  is shorter than most repository scans.
+- **Progress.** When the call carries a progress token (`_meta.progressToken`), the server sends
+  `notifications/progress` as each scanner starts and finishes (`semgrep started`,
+  `gitleaks finished: 3 findings`, ...) and once the scanners are done (7 steps in all). The
+  messages hold scanner names and counts only. Triage sends no progress yet.
+
+## The Docker sandbox (recommended for untrusted repositories)
+
+By default (`CODEWARDEN_SANDBOX=local`) the scanners run as local processes, as the CLI runs
+them. With `CODEWARDEN_SANDBOX=docker` the MCP server scans in the worker's sandbox (DECISIONS
+D43, D57): each scanner runs in a fresh container of the scanner image with no network, a
+read-only root, the scanned directory mounted read-only at `/src`, no capabilities, a non-root
+user and memory, CPU, PID, time and output limits. Use it for any repository you did not write
+(a dependency, a pull request from a stranger, a downloaded sample): a crafted repository then
+meets a scanner with no network and nothing writable to attack.
+
+1. Install Docker (Docker Desktop on Windows and macOS) and build the image once from the
+   codewarden checkout: `npm run sandbox:build` (tag `codewarden-scanners:local`).
+2. Download the OSV offline database (OSV-Scanner has no network in the sandbox):
+   `npm run osv-db:refresh -- <absolute dir> npm` (add `PyPI`, `Go` and so on for other
+   ecosystems), and refresh it weekly.
+3. Add to the server's environment: `CODEWARDEN_SANDBOX=docker` and
+   `CODEWARDEN_OSV_DB_DIR=<absolute dir>`; optionally `CODEWARDEN_SANDBOX_IMAGE`,
+   `CODEWARDEN_SANDBOX_MEMORY_MB`, `CODEWARDEN_SANDBOX_CPUS` and a longer
+   `CODEWARDEN_SCAN_TIMEOUT_SECONDS`.
+
+For example, with Claude Code on Windows:
+
+```bash
+claude mcp add --scope user --env "CODEWARDEN_MCP_ALLOWED_ROOTS=C:\code\meetai" --env CODEWARDEN_SANDBOX=docker --env "CODEWARDEN_OSV_DB_DIR=C:\codewarden-osv-db" --transport stdio codewarden -- node "C:\code\codewarden\packages\mcp-server\dist\bin.js"
+```
+
+- The server checks the requested path against the allowed roots and realpath first, then mounts
+  exactly that real directory. Findings carry the same repo-relative paths and IDs as a local
+  scan; triage reads its code excerpts from the host directory.
+- Docker can't mount a path with a comma, a double quote or a control character safely, so such a
+  directory is refused with a tool error.
+- Without `CODEWARDEN_OSV_DB_DIR` the server warns at start-up, and every scan is
+  `complete: false` because OSV-Scanner fails.
+- It is slower: containers start for every scanner, and Docker Desktop's bind mounts slow Semgrep
+  down (D57 measured about 5 minutes for a sandboxed review on Jagrat's PC, against 1 minute with
+  local scanners). Prefer `scan_diff`.
 
 ## Running it by hand
 
@@ -181,6 +250,9 @@ Both speak MCP on stdin and stdout, so they wait for a client; logs go to stderr
   session: `CODEWARDEN_MCP_SESSION_BUDGET_USD`. Scans and triage run one at a time per session,
   even when the client calls tools in parallel, so parallel calls can't multiply scanner
   processes or overrun the budget.
-- **Local execution.** Like the CLI, the server runs the scanners directly on your machine with
-  your permissions; they parse code and never execute it. The Docker sandbox the worker uses is
-  not wired into the MCP server yet.
+- **Where scanners run.** In local mode (the default), like the CLI, the scanners run directly on
+  your machine with your permissions and a minimal environment; they parse code and never execute
+  it, and OSV-Scanner sends package names and versions to the OSV API. In docker mode they run in
+  the worker's sandbox, offline, with the scanned directory mounted read-only (see above).
+- **Cancellation.** A cancelled or disconnected call stops its scanners and containers, so an
+  abandoned scan doesn't keep running or hold the session's queue.

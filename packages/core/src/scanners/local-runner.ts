@@ -7,6 +7,7 @@ import {
   type ScannerRunner,
   type ScannerRunOptions,
   type ScannerRunResult,
+  type ScannerVersionOptions,
 } from './runner.js';
 import type { ScannerCommand } from './types.js';
 
@@ -112,15 +113,27 @@ export function createLocalRunner(options: LocalRunnerOptions): ScannerRunner {
     args: readonly string[],
     cwd: string | undefined,
     extraEnv: Readonly<Record<string, string>>,
+    signal: AbortSignal | undefined,
   ): Promise<Captured> {
     const binary = options.binaries[tool];
+    if (signal?.aborted === true) {
+      return Promise.reject(new ScannerRunError(tool, 'cancelled'));
+    }
     return new Promise((resolve, reject) => {
       let settled = false;
       const settle = (outcome: () => void): void => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        signal?.removeEventListener('abort', onAbort);
         outcome();
+      };
+      // Cancelled by the caller: kill the scanner and its children, as on the timeout path.
+      const onAbort = (): void => {
+        killTree(child);
+        settle(() => {
+          reject(new ScannerRunError(tool, 'cancelled', { stderrTail: tail() }));
+        });
       };
 
       const child = spawn(binary.command, [...(binary.prefixArgs ?? []), ...args], {
@@ -143,6 +156,7 @@ export function createLocalRunner(options: LocalRunnerOptions): ScannerRunner {
           reject(new ScannerRunError(tool, 'timeout', { stderrTail: tail() }));
         });
       }, timeoutMs);
+      signal?.addEventListener('abort', onAbort, { once: true });
 
       child.stdout.on('data', (chunk: Buffer) => {
         if (settled) return;
@@ -180,7 +194,13 @@ export function createLocalRunner(options: LocalRunnerOptions): ScannerRunner {
   return {
     async run(command: ScannerCommand, runOptions: ScannerRunOptions): Promise<ScannerRunResult> {
       const started = now();
-      const captured = await execute(command.tool, command.args, runOptions.cwd, command.env);
+      const captured = await execute(
+        command.tool,
+        command.args,
+        runOptions.cwd,
+        command.env,
+        runOptions.signal,
+      );
       if (captured.exitCode === null || !command.okExitCodes.includes(captured.exitCode)) {
         throw new ScannerRunError(command.tool, 'exit-code', {
           exitCode: captured.exitCode,
@@ -196,8 +216,14 @@ export function createLocalRunner(options: LocalRunnerOptions): ScannerRunner {
       };
     },
 
-    async version(tool: ScannerTool): Promise<string> {
-      const captured = await execute(tool, VERSION_ARGS[tool], undefined, {});
+    async version(tool: ScannerTool, versionOptions?: ScannerVersionOptions): Promise<string> {
+      const captured = await execute(
+        tool,
+        VERSION_ARGS[tool],
+        undefined,
+        {},
+        versionOptions?.signal,
+      );
       const version = captured.exitCode === 0 ? parseVersion(captured.stdout) : undefined;
       if (version === undefined) {
         throw new ScannerRunError(tool, 'exit-code', {

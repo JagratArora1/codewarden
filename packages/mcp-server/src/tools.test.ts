@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { MAX_DIFF_BYTES, TOOL_DEFINITIONS } from './tools.js';
+import { MAX_DIFF_BYTES, MAX_PAGE_SIZE, TOOL_DEFINITIONS } from './tools.js';
 import { PathNotAllowedError, resolveScanPath } from './paths.js';
 
 const tool = (name: string) => {
@@ -10,10 +10,31 @@ const tool = (name: string) => {
 };
 
 describe('MCP tool definitions', () => {
-  it('exposes exactly the three planned tools with unique snake_case names', () => {
+  it('exposes exactly the planned tools with unique snake_case names', () => {
     const names = TOOL_DEFINITIONS.map((definition) => definition.name);
-    expect(names).toEqual(['scan_repo', 'scan_diff', 'explain_finding']);
+    expect(names).toEqual(['scan_repo', 'scan_diff', 'explain_finding', 'list_findings']);
     for (const name of names) expect(name).toMatch(/^[a-z]+(_[a-z]+)*$/);
+  });
+
+  it('pages list_findings by scan ID, offset and a limit of at most 100', () => {
+    const schema = tool('list_findings').inputSchema;
+    expect(schema.parse({})).toEqual({ offset: 0, limit: MAX_PAGE_SIZE });
+    expect(schema.parse({ scanId: 'scan-12', offset: 100, limit: 5 })).toEqual({
+      scanId: 'scan-12',
+      offset: 100,
+      limit: 5,
+    });
+    for (const bad of [
+      { scanId: 'scan-0' },
+      { scanId: 'scan-1/../x' },
+      { scanId: 'SCAN-1' },
+      { offset: -1 },
+      { offset: 2.5 },
+      { limit: 0 },
+      { limit: MAX_PAGE_SIZE + 1 },
+    ]) {
+      expect(schema.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
+    }
   });
 
   it('defaults triage on and rejects an empty path', () => {

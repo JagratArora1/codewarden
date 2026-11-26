@@ -96,7 +96,7 @@ packages/core         finding model, SARIF, scanner adapters and runners (local,
                       redaction, the scan pipeline, Claude triage, pricing
 packages/db           Postgres schema, migrations, delivery dedupe, audit log, budgets, rate limits
 packages/cli          `codewarden` command
-packages/mcp-server   stdio MCP server: scan_repo, scan_diff, explain_finding
+packages/mcp-server   stdio MCP server: scan_repo, scan_diff, explain_finding, list_findings
 apps/github-app       Hono webhook receiver, smee.io relay for the trial, App registration helper
 apps/worker           Temporal workflow and activities: checkout, scan, triage, check run, review
 evals/                dataset (pinned sources, captures, hand-made diffs), runner, metrics, CI gate
@@ -155,9 +155,12 @@ database instead.
 
 `npm run build`, then register `packages/mcp-server/dist/bin.js` with Claude Code or Cursor
 (`claude mcp add ...`; exact commands in [docs/MCP.md](docs/MCP.md)). It offers `scan_repo`,
-`scan_diff` and `explain_finding`, scans only inside `CODEWARDEN_MCP_ALLOWED_ROOTS` (checked by
-realpath on every call), redacts every result and marks it untrusted, and caps triage spend per
-session with `CODEWARDEN_MCP_SESSION_BUDGET_USD`.
+`scan_diff`, `explain_finding` and `list_findings` (pages through every finding of a scan), scans
+only inside `CODEWARDEN_MCP_ALLOWED_ROOTS` (checked by realpath on every call), redacts every result
+and marks it untrusted, and caps triage spend per session with `CODEWARDEN_MCP_SESSION_BUDGET_USD`.
+With `CODEWARDEN_SANDBOX=docker` (recommended for untrusted repositories) it scans in the same
+Docker sandbox as the worker. A cancelled tool call stops its scanners, and clients that send a
+progress token get a notification as each scanner starts and finishes.
 
 ## Testing and measurement
 

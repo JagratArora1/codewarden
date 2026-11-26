@@ -4,6 +4,7 @@ import {
   loadCoreConfig,
   parseUnifiedDiff,
   redactText,
+  SCANNER_TOOLS,
   scanDirectory,
   toSingleLine,
   triageFindings,
@@ -15,15 +16,17 @@ import {
   type KnownSecret,
   type ParsedDiff,
   type ReviewContext,
-  type ScannerRunner,
+  type ScanProgressEvent,
   type ScanReport,
+  type ScanTarget,
   type Severity,
   type TriagedFinding,
   type TriageRun,
 } from '@codewarden/core';
 import type { McpConfig } from './config.js';
 import { NoAllowedRootsError, resolveAllowedDirectory } from './paths.js';
-import { ScanContext, type CachedFinding, type Session } from './session.js';
+import { RequestCancelledError, ScanContext, type CachedFinding, type Session } from './session.js';
+import { MAX_PAGE_SIZE } from './tools.js';
 
 /**
  * The tool implementations behind the MCP server (PLAN tasks 5.1 and 5.2), free of MCP types so
@@ -33,8 +36,8 @@ import { ScanContext, type CachedFinding, type Session } from './session.js';
 
 export type Logger = ReturnType<typeof createLogger>;
 
-/** Findings listed in one scan result; the rest are counted. Keeps results within an agent's context. */
-export const MAX_LISTED_FINDINGS = 100;
+/** Findings listed in one scan result; list_findings pages through the rest. */
+export const MAX_LISTED_FINDINGS = MAX_PAGE_SIZE;
 /** Characters of scanner message and triage reasoning shown per finding in a scan result. */
 export const PREVIEW_LENGTH = 300;
 
@@ -56,11 +59,30 @@ export class ToolInputError extends Error {
 export interface ToolHandlerDeps {
   readonly config: McpConfig;
   readonly env: Env;
-  readonly runner: ScannerRunner;
+  /**
+   * The runner for one allowed real directory, and that directory as its scanners see it: the
+   * directory itself for local scanners, `/src` in the Docker sandbox (`createScanTarget`).
+   */
+  readonly scannerFor: (dir: string) => ScanTarget;
   readonly session: Session;
   readonly logger: Logger;
   /** Sends triage requests. Default: the Anthropic SDK client (credentials from the environment), made on first use. */
   readonly createMessage?: CreateMessage;
+}
+
+/** A progress report for the client (MCP `notifications/progress`): value-free text only. */
+export interface ProgressUpdate {
+  readonly progress: number;
+  readonly total: number;
+  readonly message: string;
+}
+
+/** What the transport gives one tool call. */
+export interface ToolCallContext {
+  /** Aborted when the client cancels the request or disconnects: scanners stop, triage stops. */
+  readonly signal?: AbortSignal | undefined;
+  /** Set when the client asked for progress (sent a progress token). Must not block. */
+  readonly progress?: ((update: ProgressUpdate) => void) | undefined;
 }
 
 export interface ScanRepoInput {
@@ -78,10 +100,17 @@ export interface ExplainFindingInput {
   readonly findingId: string;
 }
 
+export interface ListFindingsInput {
+  readonly scanId?: string | undefined;
+  readonly offset: number;
+  readonly limit: number;
+}
+
 export interface ToolHandlers {
-  scanRepo(input: ScanRepoInput): Promise<unknown>;
-  scanDiff(input: ScanDiffInput): Promise<unknown>;
-  explainFinding(input: ExplainFindingInput): Promise<unknown>;
+  scanRepo(input: ScanRepoInput, call?: ToolCallContext): Promise<unknown>;
+  scanDiff(input: ScanDiffInput, call?: ToolCallContext): Promise<unknown>;
+  explainFinding(input: ExplainFindingInput, call?: ToolCallContext): Promise<unknown>;
+  listFindings(input: ListFindingsInput): Promise<unknown>;
 }
 
 type TriageState =
@@ -201,12 +230,39 @@ function triageDetail(cached: CachedFinding) {
   };
 }
 
+/** Progress messages name scanners and counts only, never scanned content. */
+function progressMessage(event: ScanProgressEvent): string {
+  if (event.phase === 'started') return `${event.tool} started`;
+  return event.status === 'ok'
+    ? `${event.tool} finished: ${String(event.findings)} findings`
+    : `${event.tool} failed`;
+}
+
+/** Throw when the client has cancelled the call. */
+function throwIfCancelled(signal: AbortSignal | undefined): void {
+  if (signal?.aborted === true) throw new RequestCancelledError();
+}
+
 export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
-  const { config, env, runner, session, logger } = deps;
+  const { config, env, scannerFor, session, logger } = deps;
   // Loaded once: a bad value fails at start-up, not on the first tool call.
   const core = loadCoreConfig(env);
   let create = deps.createMessage;
   const createMessage = (): CreateMessage => (create ??= createMessageFromEnvironment());
+
+  /**
+   * The model client for one call: requests carry the call's signal, so a cancelled call aborts
+   * the request in flight and the rest fail fast (each becomes needs-human, and the spend of
+   * every finished request is still counted).
+   */
+  function createFor(signal: AbortSignal | undefined): CreateMessage {
+    const base = createMessage();
+    if (signal === undefined) return base;
+    return (params, options) =>
+      base(params, {
+        signal: options?.signal === undefined ? signal : AbortSignal.any([options.signal, signal]),
+      });
+  }
 
   function triageSummary(state: TriageState) {
     if (state.status !== 'run') return { status: state.status, reason: state.reason };
@@ -231,6 +287,7 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
     findings: readonly Finding[],
     context: ScanContext,
     requested: boolean,
+    signal: AbortSignal | undefined,
   ): Promise<TriageState> {
     if (!requested)
       return { status: 'not-requested', reason: 'Triage was turned off for this call.' };
@@ -243,30 +300,71 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
       };
     }
     const { model, effort } = core.triage;
-    const run = await triageFindings(findings, {
-      create: createMessage(),
-      model,
-      effort,
-      root: context.root,
-      reviewContext: context.reviewContext,
-      knownSecrets: context.knownSecrets,
-      maxFindings: core.limits.maxFindingsPerPr,
-      budgetUsd: Math.min(core.limits.maxCostUsdPerPr, session.remainingUsd),
-      logger,
-    });
+    let run: TriageRun;
+    try {
+      run = await triageFindings(findings, {
+        create: createFor(signal),
+        model,
+        effort,
+        root: context.root,
+        reviewContext: context.reviewContext,
+        knownSecrets: context.knownSecrets,
+        maxFindings: core.limits.maxFindingsPerPr,
+        budgetUsd: Math.min(core.limits.maxCostUsdPerPr, session.remainingUsd),
+        logger,
+      });
+    } catch (error) {
+      // The SDK's abort error becomes a needs-human result; anything else thrown after a
+      // cancellation is reported as the cancellation.
+      throwIfCancelled(signal);
+      throw error;
+    }
+    // Recorded before a cancellation is reported: the session pays for every finished request.
     session.record(run.costUsd);
+    throwIfCancelled(signal);
     return { status: 'run', run, model, effort };
   }
 
-  async function scan(root: string, diff: ParsedDiff | undefined, triageRequested: boolean) {
-    const report: ScanReport = await scanDirectory({ root, runner, diff });
+  async function scan(
+    root: string,
+    diff: ParsedDiff | undefined,
+    triageRequested: boolean,
+    call: ToolCallContext,
+  ) {
+    const { signal } = call;
+    const mode = diff === undefined ? 'repository' : 'diff';
+    // `root` is the allowed real directory on the host. The scanners see it as `target.root`
+    // (`/src` in the sandbox), and findings come back relative to that, so paths are
+    // repo-relative either way; triage reads code windows from the host directory.
+    const target = scannerFor(root);
+    const total = SCANNER_TOOLS.length * 2 + 1;
+    let step = 0;
+    const report: ScanReport = await scanDirectory({
+      root: target.root,
+      runner: target.runner,
+      diff,
+      signal,
+      onProgress:
+        call.progress === undefined
+          ? undefined
+          : (event) => {
+              step += 1;
+              call.progress?.({ progress: step, total, message: progressMessage(event) });
+            },
+    });
+    call.progress?.({
+      progress: total,
+      total,
+      message: `scanners finished: ${String(report.findings.length)} findings`,
+    });
     const context = new ScanContext(root, reviewContextFor(diff), report.knownSecrets);
-    const state = await triage(report.findings, context, triageRequested);
+    const state = await triage(report.findings, context, triageRequested, signal);
     const byId = new Map(
       state.status === 'run' ? state.run.results.map((r) => [r.finding.id, r] as const) : [],
     );
+    // Least severe first, so the most severe are the newest entries and the last to be evicted.
     session.cache.remember(
-      report.findings.map((finding) => {
+      report.findings.toReversed().map((finding) => {
         const triaged = byId.get(finding.id);
         return {
           finding,
@@ -276,10 +374,18 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
         };
       }),
     );
+    const record = session.scans.add({
+      mode,
+      complete: report.complete,
+      findingIds: report.findings.map((finding) => finding.id),
+      context,
+    });
     logger.info(
       {
         event: 'mcp.scan',
-        mode: diff === undefined ? 'repository' : 'diff',
+        scanId: record.scanId,
+        mode,
+        sandbox: config.sandbox.mode,
         findings: report.findings.length,
         complete: report.complete,
         triage: state.status,
@@ -294,7 +400,8 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
     const listed = report.findings.slice(0, MAX_LISTED_FINDINGS);
     const result = {
       notice: UNTRUSTED_NOTICE,
-      mode: diff === undefined ? 'repository' : 'diff',
+      scanId: record.scanId,
+      mode,
       complete: report.complete,
       ...(report.complete
         ? {}
@@ -308,7 +415,7 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
         bySeverity: countBySeverity(report.findings),
         ...(listed.length < report.findings.length
           ? {
-              unlisted: `${report.findings.length - listed.length} lower-severity findings are not listed; scan a subdirectory or a diff to see them.`,
+              unlisted: `${String(report.findings.length - listed.length)} lower-severity findings are not listed: call list_findings with scanId "${record.scanId}" and offset ${String(listed.length)} to page through them.`,
             }
           : {}),
       },
@@ -345,14 +452,70 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
     return resolveAllowedDirectory(only, config.allowedRoots);
   }
 
+  function listFindings(input: ListFindingsInput): unknown {
+    const record =
+      input.scanId === undefined ? session.scans.latest() : session.scans.get(input.scanId);
+    if (record === undefined) {
+      throw new ToolInputError(
+        input.scanId === undefined
+          ? 'No scan has finished in this session yet: run scan_repo or scan_diff first.'
+          : `No scan ${input.scanId} in this session (it keeps the ${String(session.scans.limit)} most recent scans): run scan_repo or scan_diff again.`,
+      );
+    }
+    const total = record.findingIds.length;
+    const ids = record.findingIds.slice(input.offset, input.offset + input.limit);
+    const entries = ids.flatMap((id) => {
+      const entry = session.cache.get(id);
+      return entry === undefined ? [] : [entry];
+    });
+    const end = input.offset + ids.length;
+    const forgotten = ids.length - entries.length;
+    logger.info(
+      {
+        event: 'mcp.list',
+        scanId: record.scanId,
+        offset: input.offset,
+        returned: entries.length,
+        total,
+      },
+      'findings listed',
+    );
+    // The latest result for each ID may come from a later scan: redact with both scans' secrets.
+    const known = [
+      ...record.context.knownSecrets,
+      ...entries.flatMap((entry) =>
+        entry.context === record.context ? [] : entry.context.knownSecrets,
+      ),
+    ];
+    return redactDeep(
+      {
+        notice: UNTRUSTED_NOTICE,
+        scanId: record.scanId,
+        mode: record.mode,
+        complete: record.complete,
+        total,
+        offset: input.offset,
+        returned: entries.length,
+        nextOffset: end < total ? end : null,
+        ...(forgotten > 0
+          ? {
+              forgotten: `${String(forgotten)} findings on this page are no longer cached (a session keeps its latest ${String(session.cache.limit)} findings); run the scan again to see them.`,
+            }
+          : {}),
+        findings: entries.map((entry) => findingSummary(entry.finding, entry.triage)),
+      },
+      known,
+    );
+  }
+
   return {
-    scanRepo: (input) =>
+    scanRepo: (input, call = {}) =>
       session.exclusive(async () => {
         const root = await resolveAllowedDirectory(input.path, config.allowedRoots);
-        return scan(root, undefined, input.triage);
-      }),
+        return scan(root, undefined, input.triage, call);
+      }, call.signal),
 
-    scanDiff: (input) =>
+    scanDiff: (input, call = {}) =>
       session.exclusive(async () => {
         const root = await diffRoot(input.repoPath);
         const diff = parseUnifiedDiff(input.diff);
@@ -361,10 +524,10 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
             'The diff has no file changes: pass unified diff text, such as `git diff` output.',
           );
         }
-        return scan(root, diff, input.triage);
-      }),
+        return scan(root, diff, input.triage, call);
+      }, call.signal),
 
-    explainFinding: (input) =>
+    explainFinding: (input, call = {}) =>
       session.exclusive(async () => {
         const cached = session.cache.get(input.findingId);
         if (cached === undefined) {
@@ -376,7 +539,7 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
         let unavailable: string | undefined;
         if (cached.triage?.outcome === undefined) {
           // Not triaged yet (triage was off, unavailable, or over a limit): triage it now.
-          const state = await triage([cached.finding], cached.context, true);
+          const state = await triage([cached.finding], cached.context, true, call.signal);
           const [result] = state.status === 'run' ? state.run.results : [];
           if (result !== undefined) {
             entry = { ...cached, triage: result, triagedBy: 'explain' };
@@ -402,6 +565,12 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
           },
           entry.context.knownSecrets,
         );
+      }, call.signal),
+
+    // Reads the session's cache only, so it does not wait behind a running scan.
+    listFindings: (input) =>
+      new Promise((resolve) => {
+        resolve(listFindings(input));
       }),
   };
 }
