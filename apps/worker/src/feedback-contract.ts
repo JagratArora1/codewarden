@@ -22,3 +22,14 @@ export type FeedbackOutcome = (typeof FEEDBACK_OUTCOMES)[number];
 export interface FeedbackActivities {
   recordFeedback(request: FeedbackRequest): Promise<FeedbackOutcome>;
 }
+
+/** What one reaction poll did (task 7.2): counts only. */
+export interface ReactionPollSummary {
+  readonly pullRequests: number;
+  readonly comments: number;
+  readonly recorded: number;
+}
+
+export interface ReactionActivities {
+  pollFeedbackReactions(): Promise<ReactionPollSummary>;
+}

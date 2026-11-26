@@ -2,7 +2,8 @@
 -- rows of `findings`, which the worker doesn't write; this table keys feedback on the finding ID
 -- in the comment's hidden marker instead, with the repository, PR and commit it was posted on.
 -- Only IDs and fixed labels are stored, plus the reason after secret redaction: never the
--- comment body or the replying user's login.
+-- comment body or the replying user's login. `github_comment_id` is the reply's comment ID for
+-- source `reply`, and the reaction's ID for source `reaction` (task 7.2).
 CREATE TABLE finding_feedback (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   finding_key text NOT NULL CHECK (finding_key ~ '^[0-9a-f]{32}$'),

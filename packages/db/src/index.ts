@@ -16,6 +16,7 @@ export {
 } from './migrate.js';
 export {
   createPgFeedbackStore,
+  recentReviewTargets,
   type FeedbackEntry,
   type FeedbackStore,
   type StoredFeedback,

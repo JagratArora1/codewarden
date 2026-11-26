@@ -330,6 +330,13 @@ parent comment is the App's own, checks the user's role through
 replies get no answer. `npm run eval:import-feedback` then turns the stored verdicts into
 unconfirmed candidates in `evals/dataset/feedback/` for a person to confirm.
 
+GitHub sends no webhook for reactions (the webhook events reference has no reaction event, and
+`pull_request_review_comment` fires only on `created`, `edited` and `deleted`). With
+`DATABASE_URL` set, the worker therefore starts an hourly Temporal cron workflow
+(`feedback-reactions`, task 7.2) that reads 👍 and 👎 on codewarden's inline comments in PRs
+it reviewed in the last 14 days and stores those from people with write access as `up` or
+`down`. It writes nothing to GitHub. Only `fp`/`tp` replies become eval candidates for now.
+
 ## If something leaks
 
 - **Private key:** generate a new key, put it in `.env` (and anywhere else it is used), delete

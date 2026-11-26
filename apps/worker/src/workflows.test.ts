@@ -13,8 +13,9 @@ import {
   type ReviewRequest,
 } from '@codewarden/github-app';
 import { NotImplementedError } from './activities.js';
-import type { FeedbackActivities } from './feedback-contract.js';
+import type { FeedbackActivities, ReactionActivities } from './feedback-contract.js';
 import type { ReviewActivities, ReviewOutcome } from './review-contract.js';
+import { REACTION_POLL_WORKFLOW_TYPE } from './reaction-schedule.js';
 import * as workflows from './workflows.js';
 
 /**
@@ -51,7 +52,9 @@ function request(pullNumber: number): ReviewRequest {
 }
 
 /** Fake activities that record their calls per PR number. */
-function recordingActivities(calls: Map<number, string[]>): ReviewActivities & FeedbackActivities {
+function recordingActivities(
+  calls: Map<number, string[]>,
+): ReviewActivities & FeedbackActivities & ReactionActivities {
   const note = (input: { pullNumber: number }, call: string): void => {
     calls.set(input.pullNumber, [...(calls.get(input.pullNumber) ?? []), call]);
   };
@@ -101,6 +104,7 @@ function recordingActivities(calls: Map<number, string[]>): ReviewActivities & F
       note(req, `recordFeedback:${req.signal}`);
       return Promise.resolve('recorded');
     },
+    pollFeedbackReactions: () => Promise.resolve({ pullRequests: 0, comments: 0, recorded: 0 }),
   };
 }
 
@@ -108,6 +112,7 @@ describe('workflow types', () => {
   it('exports a workflow function for each type the receiver starts', () => {
     expect(typeof workflows[REVIEW_WORKFLOW_TYPE]).toBe('function');
     expect(typeof workflows[FEEDBACK_WORKFLOW_TYPE]).toBe('function');
+    expect(typeof workflows[REACTION_POLL_WORKFLOW_TYPE]).toBe('function');
   });
 });
 

@@ -1,6 +1,11 @@
 import { CancellationScope, log, proxyActivities } from '@temporalio/workflow';
 import type { FeedbackRequest, ReviewRequest } from '@codewarden/github-app';
-import type { FeedbackActivities, FeedbackOutcome } from './feedback-contract.js';
+import type {
+  FeedbackActivities,
+  FeedbackOutcome,
+  ReactionActivities,
+  ReactionPollSummary,
+} from './feedback-contract.js';
 import {
   NON_RETRYABLE_ERRORS,
   type ReviewActivities,
@@ -122,4 +127,24 @@ const feedbackRecording = proxyActivities<FeedbackActivities>({
  */
 export async function recordFeedback(request: FeedbackRequest): Promise<FeedbackOutcome> {
   return feedbackRecording.recordFeedback(request);
+}
+
+/** One poll visits up to 50 PRs, a few calls each. */
+const reactionPolling = proxyActivities<ReactionActivities>({
+  startToCloseTimeout: '15 minutes',
+  retry: {
+    initialInterval: '1 minute',
+    backoffCoefficient: 2,
+    maximumAttempts: 3,
+    nonRetryableErrorTypes,
+  },
+});
+
+/**
+ * Reads 👍 and 👎 reactions on codewarden's comments (task 7.2). GitHub sends no webhook for
+ * reactions, so this runs as a Temporal cron workflow (`feedback-reactions`, hourly) that the
+ * worker starts once; reactions are stored keyed on their own ID, so polling again is harmless.
+ */
+export async function pollFeedbackReactions(): Promise<ReactionPollSummary> {
+  return reactionPolling.pollFeedbackReactions();
 }

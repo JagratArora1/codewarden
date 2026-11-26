@@ -1,6 +1,11 @@
-import { and, asc, inArray, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { Db } from './client.js';
-import { findingFeedback, type FEEDBACK_SIGNALS, type FEEDBACK_SOURCES } from './schema.js';
+import {
+  auditLog,
+  findingFeedback,
+  type FEEDBACK_SIGNALS,
+  type FEEDBACK_SOURCES,
+} from './schema.js';
 
 /** One reviewer verdict on a codewarden comment, as the worker records it (task 7.1). */
 export interface FeedbackEntry {
@@ -65,3 +70,30 @@ export function createPgFeedbackStore(db: Db) {
 }
 
 export type FeedbackStore = ReturnType<typeof createPgFeedbackStore>;
+
+/**
+ * PRs that got a codewarden review since `since`, most recent first, as the audit log's
+ * installation and `owner/repo#N` target of `review.posted` rows (task 7.2, reaction polling).
+ */
+export async function recentReviewTargets(
+  db: Db,
+  since: Date,
+): Promise<{ readonly installationId: number; readonly target: string }[]> {
+  const latest = sql`max(${auditLog.at})`;
+  const rows = await db
+    .select({ installationId: auditLog.installationId, target: auditLog.target })
+    .from(auditLog)
+    .where(
+      and(
+        eq(auditLog.action, 'review.posted'),
+        gte(auditLog.at, since),
+        isNotNull(auditLog.installationId),
+        isNotNull(auditLog.target),
+      ),
+    )
+    .groupBy(auditLog.installationId, auditLog.target)
+    .orderBy(desc(latest));
+  return rows.flatMap(({ installationId, target }) =>
+    installationId === null || target === null ? [] : [{ installationId, target }],
+  );
+}

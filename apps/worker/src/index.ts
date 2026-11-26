@@ -40,4 +40,19 @@ export {
   FEEDBACK_OUTCOMES,
   type FeedbackActivities,
   type FeedbackOutcome,
+  type ReactionActivities,
+  type ReactionPollSummary,
 } from './feedback-contract.js';
+export {
+  ensureReactionPolling,
+  REACTION_POLL_CRON,
+  REACTION_POLL_WINDOW_MS,
+  REACTION_POLL_WORKFLOW_ID,
+  REACTION_POLL_WORKFLOW_TYPE,
+} from './reaction-schedule.js';
+export {
+  createReactionActivities,
+  parseReviewTarget,
+  type ReactionPollDeps,
+  type ReviewedPullRequest,
+} from './reactions.js';

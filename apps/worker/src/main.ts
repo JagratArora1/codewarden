@@ -1,5 +1,6 @@
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Client, Connection } from '@temporalio/client';
 import { NativeConnection, Worker } from '@temporalio/worker';
 import {
   createDockerRunner,
@@ -14,6 +15,7 @@ import {
   createPgFeedbackStore,
   createPgUsageStore,
   loadDatabaseConfig,
+  recentReviewTargets,
 } from '@codewarden/db';
 import { loadGitHubAppConfig } from '@codewarden/github-app';
 import { createReviewActivities } from './activities.js';
@@ -21,6 +23,8 @@ import { loadWorkerConfig } from './config.js';
 import { createFeedbackActivities } from './feedback.js';
 import { createGitHub } from './github.js';
 import { mergeBase } from './github-activities.js';
+import { ensureReactionPolling, REACTION_POLL_WINDOW_MS } from './reaction-schedule.js';
+import { createReactionActivities, parseReviewTarget } from './reactions.js';
 import type { ScanTarget } from './scan.js';
 import type { AuditRecorder } from './triage.js';
 
@@ -86,6 +90,26 @@ function scannerFor(dir: string): ScanTarget {
   return { runner, root: SANDBOX_SCAN_ROOT };
 }
 
+const feedbackStore = database === undefined ? undefined : createPgFeedbackStore(database.db);
+// Reaction polling (task 7.2) reads the audit log and stores reactions: database only. Without
+// one, the activity is still registered and does nothing, in case the cron workflow exists.
+const reactionActivities =
+  database === undefined || feedbackStore === undefined
+    ? {
+        pollFeedbackReactions: () => Promise.resolve({ pullRequests: 0, comments: 0, recorded: 0 }),
+      }
+    : createReactionActivities({
+        github,
+        audit,
+        store: feedbackStore,
+        reviewedPullRequests: async () =>
+          (
+            await recentReviewTargets(database.db, new Date(Date.now() - REACTION_POLL_WINDOW_MS))
+          ).flatMap(
+            ({ installationId, target }) => parseReviewTarget(installationId, target) ?? [],
+          ),
+      });
+
 const connection = await NativeConnection.connect({ address: config.temporal.address });
 try {
   const worker = await Worker.create({
@@ -98,8 +122,9 @@ try {
       ...createFeedbackActivities({
         github,
         audit,
-        ...(database === undefined ? {} : { store: createPgFeedbackStore(database.db) }),
+        ...(feedbackStore === undefined ? {} : { store: feedbackStore }),
       }),
+      ...reactionActivities,
       ...createReviewActivities({
         checkout: {
           workspaceRoot: config.checkout.workspaceRoot,
@@ -118,6 +143,20 @@ try {
       }),
     },
   });
+  if (database !== undefined) {
+    // The hourly reaction poll is a Temporal cron workflow; start it once if it isn't running.
+    const clientConnection = await Connection.connect({ address: config.temporal.address });
+    try {
+      const client = new Client({
+        connection: clientConnection,
+        namespace: config.temporal.namespace,
+      });
+      const polling = await ensureReactionPolling(client.workflow, config.temporal.taskQueue);
+      log.info({ polling }, 'reaction polling scheduled');
+    } finally {
+      await clientConnection.close();
+    }
+  }
   log.info(
     { taskQueue: config.temporal.taskQueue, sandbox: config.sandbox.mode },
     'worker polling for reviews',

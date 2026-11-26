@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { FeedbackEntry } from '@codewarden/db';
 import type { FeedbackRequest } from '@codewarden/github-app';
 import type { FeedbackActivities, FeedbackOutcome } from './feedback-contract.js';
-import { ownerAndRepo, type GitHub } from './github.js';
+import { ownerAndRepo, type GitHub, type GitHubApi } from './github.js';
 import { markedFindings, parseFindingMeta } from './review-render.js';
 import type { AuditRecorder } from './triage.js';
 
@@ -55,6 +55,36 @@ export interface FeedbackDeps {
 const isStatus = (error: unknown, status: number): boolean =>
   typeof error === 'object' && error !== null && 'status' in error && error.status === status;
 
+/**
+ * Whether `login` has write, maintain or admin access to the repository, and is still the user
+ * `userId` (a login can be renamed and reused). A 404 (not a collaborator) means no.
+ */
+export async function hasWriteAccess(
+  api: GitHubApi,
+  repository: { readonly owner: string; readonly repo: string },
+  login: string,
+  userId: number,
+): Promise<boolean> {
+  let access: z.infer<typeof PermissionSchema>;
+  try {
+    access = PermissionSchema.parse(
+      (
+        await api.request('GET /repos/{owner}/{repo}/collaborators/{username}/permission', {
+          ...repository,
+          username: login,
+        })
+      ).data,
+    );
+  } catch (error) {
+    if (isStatus(error, 404)) return false;
+    throw error;
+  }
+  const canWrite =
+    WRITE_ROLES.has(access.permission) ||
+    (access.role_name !== undefined && WRITE_ROLES.has(access.role_name));
+  return access.user?.id === userId && canWrite;
+}
+
 export function createFeedbackActivities(deps: FeedbackDeps): FeedbackActivities {
   return {
     async recordFeedback(request: FeedbackRequest): Promise<FeedbackOutcome> {
@@ -103,25 +133,7 @@ export function createFeedbackActivities(deps: FeedbackDeps): FeedbackActivities
       }
 
       // 2. Only people who can write to the repository may label findings.
-      let access: z.infer<typeof PermissionSchema>;
-      try {
-        access = PermissionSchema.parse(
-          (
-            await api.request('GET /repos/{owner}/{repo}/collaborators/{username}/permission', {
-              owner,
-              repo,
-              username: request.userLogin,
-            })
-          ).data,
-        );
-      } catch (error) {
-        if (isStatus(error, 404)) return reject('not-permitted');
-        throw error;
-      }
-      const canWrite =
-        WRITE_ROLES.has(access.permission) ||
-        (access.role_name !== undefined && WRITE_ROLES.has(access.role_name));
-      if (access.user?.id !== request.userId || !canWrite) {
+      if (!(await hasWriteAccess(api, { owner, repo }, request.userLogin, request.userId))) {
         return reject('not-permitted');
       }
 

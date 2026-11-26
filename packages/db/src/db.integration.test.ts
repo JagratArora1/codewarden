@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDatabase, type Database } from './client.js';
 import { migrate, readMigrations } from './migrate.js';
 import { TABLES, auditLog } from './schema.js';
-import { createPgFeedbackStore } from './feedback.js';
+import { createPgFeedbackStore, recentReviewTargets } from './feedback.js';
 import { createPgAuditSink, createPgDeliveryStore, pruneDeliveries } from './stores.js';
 import { createPgReviewLimiter, createPgUsageStore } from './usage.js';
 
@@ -216,5 +216,29 @@ describe.skipIf(adminUrl === '')('Postgres (integration)', { timeout: 30_000 }, 
       new Date(),
     );
     expect(await store.listUnexported()).toEqual([]);
+  });
+
+  it('lists recently reviewed PRs from the audit log, newest first', async () => {
+    const sink = createPgAuditSink(database.db);
+    const since = new Date(Date.now() - 60_000);
+    for (const target of ['octo/app#1', 'octo/app#2', 'octo/app#1']) {
+      await sink.record({
+        actor: 'codewarden',
+        action: 'review.posted',
+        installationId: 5,
+        target,
+        details: {},
+      });
+    }
+    await sink.record({
+      actor: 'github',
+      action: 'review.requested',
+      target: 'octo/app#3',
+      details: {},
+    });
+    expect(await recentReviewTargets(database.db, since)).toEqual([
+      { installationId: 5, target: 'octo/app#1' },
+      { installationId: 5, target: 'octo/app#2' },
+    ]);
   });
 });
