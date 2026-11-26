@@ -80,6 +80,7 @@ Run everything from the repo root.
 | Temporal worker (reads `.env`; needs Temporal) | `npm run dev:worker`                                                                                             |
 | Relay App webhooks from smee.io (reads `.env`) | `npm run dev:webhooks` (setup: [docs/GITHUB_APP.md](docs/GITHUB_APP.md))                                         |
 | Register the GitHub App in one click (`.env`)  | `npm run setup:app` (manifest flow; prints no secret)                                                            |
+| Renew the webhook secret and smee channel      | `npm run app:rotate-webhook` (reads and rewrites `.env`; D65)                                                    |
 | Local services (needs Docker)                  | `docker compose up -d postgres temporal`                                                                         |
 | Apply database migrations (reads `.env`)       | `npm run db:migrate` (`DATABASE_URL`; DB tests also run when it is set)                                          |
 | Temporal without Docker                        | `temporal server start-dev` (Temporal CLI)                                                                       |

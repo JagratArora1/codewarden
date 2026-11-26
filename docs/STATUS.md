@@ -28,7 +28,7 @@ M5 (an agent is building it in `../codewarden-tracks/m5`) and M8 8.2 and 8.8 (an
 
 ## Jagrat must do (the deadline depends on these)
 
-- **Before 11-28, because of the infection:** rotate the App private key (App settings → Generate a private key, put it in `.env`, delete the old one). Revoke and renew the GitHub CLI token. Renew the webhook secret and smee channel (docs/GITHUB_APP.md "If something leaks"). Copy the final `.env` into a password manager.
+- **Before 11-28, because of the infection:** rotate the App private key (App settings → Generate a private key, put it in `.env`, delete the old one). Revoke and renew the GitHub CLI token. (The webhook secret and smee channel were renewed on 11-26 with `npm run app:rotate-webhook`, D65.) Copy the final `.env` into a password manager.
 - **11-28 to 12-01:** install the App on meetai and ai-saas-platform (only those). Keep the PC on with Docker running and the three commands from step 8 running. Open real PRs.
 - **12-01:** record the demo video. **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates in `evals/dataset/cases/` (D38; `evals/dataset/diffs/README.md` says what each diff was written to contain).
 

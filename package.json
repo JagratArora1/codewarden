@@ -36,6 +36,7 @@
     "db:migrate": "tsx --conditions=codewarden-source --env-file=.env packages/db/src/migrate-cli.ts",
     "sandbox:build": "docker build -f docker/scanners.Dockerfile -t codewarden-scanners:local .",
     "osv-db:refresh": "tsx --conditions=codewarden-source packages/core/src/test-support/refresh-osv-database.ts",
+    "app:rotate-webhook": "tsx --conditions=codewarden-source apps/github-app/src/rotate-webhook-cli.ts",
     "setup:app": "tsx --conditions=codewarden-source apps/github-app/src/setup-app.ts",
     "fixtures:plant": "tsx packages/core/src/test-support/plant-fixture-secret.ts",
     "fixtures:capture": "tsx packages/core/src/test-support/capture-scanner-output.ts",

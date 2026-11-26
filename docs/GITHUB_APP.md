@@ -282,10 +282,13 @@ findings are posted as unreviewed scanner output.
 - **Private key:** generate a new key, put it in `.env` (and anywhere else it is used), delete
   the old key on the App settings page. Installation tokens made with the old key expire within
   an hour.
-- **Webhook secret:** generate a new one and set it in the App's settings (**Webhook secret**)
-  and in `.env` at the same time; deliveries in between fail with 401 and can be redelivered.
-- **smee.io channel URL:** create a new channel, then update the App's **Webhook URL** and
-  `CODEWARDEN_WEBHOOK_PROXY_URL`.
+- **Webhook secret and smee.io channel URL:** run `npm run app:rotate-webhook` from the repo
+  root (D65). It creates a new smee.io channel and a new random secret, points the App at both
+  through `PATCH /app/hook/config` (signed with the App's own key, so the key in `.env` must be
+  valid), then writes both into `.env`. It prints no value. If GitHub refuses, `.env` is left as
+  it was and the old pair keeps working; GitHub sometimes answers 500, so run it again. Then
+  restart `npm run dev:receiver` and `npm run dev:webhooks`, and update the password manager.
+  Deliveries sent between the switch and the restart fail and can be redelivered.
 
 ## Later: a hosted deployment
 

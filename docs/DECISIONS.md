@@ -1519,3 +1519,25 @@ info`.
 - **Why:** M3 asks for an offline gate in CI that runs in seconds. This one exercises the whole
   replay path (prompt building, request hashing, policy, metrics, fix checks) without inventing
   a model score.
+
+## D65. Rotating the webhook secret and smee channel with the App's own key
+
+- **Date:** 2026-11-26
+- **Decision:** `npm run app:rotate-webhook` (`apps/github-app/src/rotate-webhook.ts`) renews
+  both in one step after the PC's infection (STATUS) or any later leak:
+  - **What it does:** a new smee.io channel (`SmeeClient.createChannel`, checked against
+    `https://smee.io/<id>`) and a new 32-byte random secret, sent with
+    `PATCH /app/hook/config` authenticated by the App's JWT (`@octokit/auth-app` and
+    `@octokit/core`, the versions the worker already uses, now also in `apps/github-app`).
+  - **Order:** the new `.env` is written to `.env.rotating` first, GitHub is updated, then the
+    file replaces `.env`. If GitHub refuses, the side file is deleted and the old pair stays valid.
+  - **The body goes in `data`:** Octokit reads a top-level `url` parameter as the request URL. The
+    first version passed `url` at the top level, which aimed the request at the new channel;
+    `@octokit/auth-app` refused it before anything was sent. A test pins the shape.
+  - **Output:** fixed lines only. Errors show GitHub's status and message, or an error's name and
+    message, never the request (Octokit errors carry it, secret included).
+- **Why:** before this, rotating meant pasting a new secret into the App's settings page and
+  `.env` by hand. That desyncs easily, and the value passes through the clipboard. The App's
+  own credentials can change its webhook, so no extra permission or token is needed.
+- **Not covered:** the private key can only be generated in the App's settings page, and the
+  GitHub CLI token is renewed with `gh auth`.
