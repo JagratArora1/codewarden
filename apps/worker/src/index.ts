@@ -35,3 +35,9 @@ export {
   type ReviewActivities,
   type ReviewOutcome,
 } from './review-contract.js';
+export { createFeedbackActivities, type FeedbackDeps, type FeedbackRecorder } from './feedback.js';
+export {
+  FEEDBACK_OUTCOMES,
+  type FeedbackActivities,
+  type FeedbackOutcome,
+} from './feedback-contract.js';

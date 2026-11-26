@@ -75,6 +75,7 @@ const TriageFileSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('skipped'), reason: z.string() }),
   z.object({
     status: z.literal('run'),
+    model: z.string().max(64).optional(),
     costUsd: z.number(),
     results: z.array(
       z.object({
@@ -295,7 +296,11 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
               path: item.finding.location.path,
               line,
               side: 'RIGHT',
-              body: renderFindingComment(item, mode),
+              body: renderFindingComment(
+                item,
+                mode,
+                triage.status === 'run' ? triage.model : undefined,
+              ),
             })),
           });
         let inBodyOnly = false;

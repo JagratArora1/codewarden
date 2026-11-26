@@ -5,12 +5,17 @@ import { TestWorkflowEnvironment } from '@temporalio/testing';
 import { DefaultLogger, Runtime, Worker } from '@temporalio/worker';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+  createTemporalFeedbackStarter,
   createTemporalReviewStarter,
+  FEEDBACK_WORKFLOW_TYPE,
   REVIEW_WORKFLOW_TYPE,
+  type FeedbackRequest,
   type ReviewRequest,
 } from '@codewarden/github-app';
 import { NotImplementedError } from './activities.js';
+import type { FeedbackActivities } from './feedback-contract.js';
 import type { ReviewActivities, ReviewOutcome } from './review-contract.js';
+import * as workflows from './workflows.js';
 
 /**
  * Runs only with TEMPORAL_ADDRESS set, against an existing server (for example the
@@ -46,7 +51,7 @@ function request(pullNumber: number): ReviewRequest {
 }
 
 /** Fake activities that record their calls per PR number. */
-function recordingActivities(calls: Map<number, string[]>): ReviewActivities {
+function recordingActivities(calls: Map<number, string[]>): ReviewActivities & FeedbackActivities {
   const note = (input: { pullNumber: number }, call: string): void => {
     calls.set(input.pullNumber, [...(calls.get(input.pullNumber) ?? []), call]);
   };
@@ -92,8 +97,19 @@ function recordingActivities(calls: Map<number, string[]>): ReviewActivities {
       return Promise.resolve();
     },
     cleanup: () => Promise.resolve(),
+    recordFeedback: (req) => {
+      note(req, `recordFeedback:${req.signal}`);
+      return Promise.resolve('recorded');
+    },
   };
 }
+
+describe('workflow types', () => {
+  it('exports a workflow function for each type the receiver starts', () => {
+    expect(typeof workflows[REVIEW_WORKFLOW_TYPE]).toBe('function');
+    expect(typeof workflows[FEEDBACK_WORKFLOW_TYPE]).toBe('function');
+  });
+});
 
 describe.skipIf(address === '')('reviewPullRequest (Temporal)', { timeout: 60_000 }, () => {
   const taskQueue = `codewarden-test-${randomUUID()}`;
@@ -164,5 +180,27 @@ describe.skipIf(address === '')('reviewPullRequest (Temporal)', { timeout: 60_00
       env.client.workflow.getHandle(`review:42:5:${failing.headSha}`).result(),
     ).rejects.toBeInstanceOf(WorkflowFailedError);
     expect(await starter.start(failing)).toBe('started');
+  });
+
+  it('records a feedback reply once per reply comment', async () => {
+    const feedback: FeedbackRequest = {
+      deliveryId: randomUUID(),
+      installationId: 99,
+      repositoryId: 42,
+      repositoryFullName: 'octo-org/demo-repo',
+      pullNumber: 60 + Math.floor(Math.random() * 1000),
+      commentId: Math.floor(Math.random() * 1_000_000_000) + 1,
+      inReplyToId: 4001,
+      userId: 77,
+      userLogin: 'reviewer-1',
+      signal: 'fp',
+      reason: 'the input is a constant',
+    };
+    const starter = createTemporalFeedbackStarter(env.client.workflow, taskQueue);
+    expect(await starter.start(feedback)).toBe('started');
+    expect(await starter.start({ ...feedback, deliveryId: randomUUID() })).toBe('already-started');
+    const id = `feedback:42:${String(feedback.commentId)}`;
+    await expect(env.client.workflow.getHandle(id).result()).resolves.toBe('recorded');
+    expect(calls.get(feedback.pullNumber)).toEqual(['recordFeedback:fp']);
   });
 });

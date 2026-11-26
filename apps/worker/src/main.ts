@@ -11,12 +11,14 @@ import {
 import {
   createDatabase,
   createPgAuditSink,
+  createPgFeedbackStore,
   createPgUsageStore,
   loadDatabaseConfig,
 } from '@codewarden/db';
 import { loadGitHubAppConfig } from '@codewarden/github-app';
 import { createReviewActivities } from './activities.js';
 import { loadWorkerConfig } from './config.js';
+import { createFeedbackActivities } from './feedback.js';
 import { createGitHub } from './github.js';
 import { mergeBase } from './github-activities.js';
 import type { ScanTarget } from './scan.js';
@@ -91,22 +93,30 @@ try {
     namespace: config.temporal.namespace,
     taskQueue: config.temporal.taskQueue,
     workflowsPath,
-    activities: createReviewActivities({
-      checkout: {
-        workspaceRoot: config.checkout.workspaceRoot,
-        limits: {
-          maxFiles: config.checkout.maxFiles,
-          maxBytes: config.checkout.maxBytes,
-          timeoutMs: config.checkout.timeoutSeconds * 1000,
+    activities: {
+      // Reviewer feedback replies (task 7.1); stored only with DATABASE_URL.
+      ...createFeedbackActivities({
+        github,
+        audit,
+        ...(database === undefined ? {} : { store: createPgFeedbackStore(database.db) }),
+      }),
+      ...createReviewActivities({
+        checkout: {
+          workspaceRoot: config.checkout.workspaceRoot,
+          limits: {
+            maxFiles: config.checkout.maxFiles,
+            maxBytes: config.checkout.maxBytes,
+            timeoutMs: config.checkout.timeoutSeconds * 1000,
+          },
+          token: (installationId) => github.installationToken(installationId),
+          mergeBase: (request) => mergeBase(github, request),
         },
-        token: (installationId) => github.installationToken(installationId),
-        mergeBase: (request) => mergeBase(github, request),
-      },
-      scan: { scannerFor, gitTimeoutMs: config.checkout.timeoutSeconds * 1000 },
-      triage: { env: process.env, logger: log, audit, ...(usage === undefined ? {} : { usage }) },
-      github,
-      audit,
-    }),
+        scan: { scannerFor, gitTimeoutMs: config.checkout.timeoutSeconds * 1000 },
+        triage: { env: process.env, logger: log, audit, ...(usage === undefined ? {} : { usage }) },
+        github,
+        audit,
+      }),
+    },
   });
   log.info(
     { taskQueue: config.temporal.taskQueue, sandbox: config.sandbox.mode },

@@ -7,6 +7,14 @@ import { createMemoryDeliveryStore, type DeliveryStore } from './deliveries.js';
 import { createMemoryReviewLimiter, type ReviewLimiter } from './limiter.js';
 import { PullRequestEventSchema, shouldReview, summarisePullRequestEvent } from './events.js';
 import {
+  FeedbackQueueUnavailableError,
+  feedbackRequestFrom,
+  feedbackWorkflowId,
+  PullRequestReviewCommentEventSchema,
+  unavailableFeedbackStarter,
+  type FeedbackStarter,
+} from './feedback-request.js';
+import {
   ReviewQueueUnavailableError,
   reviewRequestFrom,
   reviewWorkflowId,
@@ -33,6 +41,8 @@ export interface ReceiverDeps {
   readonly deliveries?: DeliveryStore;
   /** Default: none wired in, so review requests get 503 until the Temporal starter (task 4.4). */
   readonly reviews?: ReviewStarter;
+  /** Default: none wired in, so feedback commands get 503 (task 7.1). */
+  readonly feedback?: FeedbackStarter;
   /** Default: audit entries go to the log until the Postgres sink (task 4.3). */
   readonly audit?: AuditSink;
   /** Default: in memory, with the core config's default reviews per hour. */
@@ -62,12 +72,16 @@ const errorName = (error: unknown): string => (error instanceof Error ? error.na
  *   ID (a redelivery gets 200), and handed to the review starter: 202 once the workflow is
  *   started or already exists, 503 if no review queue is available (the delivery is released so
  *   a redelivery is handled). Past the installation's hourly review limit, the delivery gets 200
- *   and an audit entry instead. Every other event is acknowledged with 200 and ignored.
+ *   and an audit entry instead. A `pull_request_review_comment` that replies with a
+ *   `/codewarden fp|tp <reason>` command is deduped the same way and handed to the feedback
+ *   starter (202); other review comments get 200 `ignored`. Every other event is acknowledged
+ *   with 200 and ignored.
  */
 export function createReceiver(config: ReceiverConfig, deps: ReceiverDeps = {}): Hono {
   const log = deps.log ?? createLogger({ name: 'codewarden-receiver' });
   const deliveries = deps.deliveries ?? createMemoryDeliveryStore();
   const reviews = deps.reviews ?? unavailableReviewStarter;
+  const feedback = deps.feedback ?? unavailableFeedbackStarter;
   const audit = deps.audit ?? createLogAuditSink(log);
   const limiter =
     deps.limiter ?? createMemoryReviewLimiter(loadCoreConfig({}).limits.reviewsPerHour);
@@ -116,7 +130,7 @@ export function createReceiver(config: ReceiverConfig, deps: ReceiverDeps = {}):
         return c.json({ error: 'missing or malformed delivery headers' }, 400);
       }
       if (event === 'ping') return c.json({ status: 'pong' }, 200);
-      if (event !== 'pull_request') {
+      if (event !== 'pull_request' && event !== 'pull_request_review_comment') {
         log.info({ deliveryId, event }, 'webhook ignored');
         return c.json({ status: 'ignored' }, 200);
       }
@@ -127,6 +141,7 @@ export function createReceiver(config: ReceiverConfig, deps: ReceiverDeps = {}):
       } catch {
         return c.json({ error: 'malformed payload' }, 400);
       }
+      if (event === 'pull_request_review_comment') return handleFeedback(c, deliveryId, json);
       const parsed = PullRequestEventSchema.safeParse(json);
       if (!parsed.success) {
         log.warn({ deliveryId, event }, 'webhook rejected: unexpected pull_request payload');
@@ -191,6 +206,65 @@ export function createReceiver(config: ReceiverConfig, deps: ReceiverDeps = {}):
       }
     },
   );
+
+  /**
+   * A review comment: only a reply carrying a well-formed command is forwarded. Nothing from the
+   * body is logged or audited; whether the parent comment is the App's and whether the user may
+   * write to the repository are checked by the worker, which holds the installation token.
+   */
+  async function handleFeedback(c: Context, deliveryId: string, json: unknown) {
+    const parsed = PullRequestReviewCommentEventSchema.safeParse(json);
+    if (!parsed.success) {
+      log.warn({ deliveryId }, 'webhook rejected: unexpected pull_request_review_comment payload');
+      return c.json({ error: 'malformed payload' }, 400);
+    }
+    const outcome = feedbackRequestFrom(parsed.data, deliveryId);
+    if (outcome.kind === 'ignored') {
+      log.info({ deliveryId, reason: outcome.reason }, 'review comment ignored');
+      return c.json({ status: 'ignored' }, 200);
+    }
+    const { request } = outcome;
+    const ids = {
+      deliveryId,
+      installationId: request.installationId,
+      repositoryId: request.repositoryId,
+      pullNumber: request.pullNumber,
+      commentId: request.commentId,
+    };
+    if (!(await deliveries.claim(deliveryId))) {
+      log.info(ids, 'webhook redelivery ignored');
+      return c.json({ status: 'duplicate delivery' }, 200);
+    }
+    try {
+      const result = await feedback.start(request);
+      await audit.record({
+        actor: 'github',
+        action: 'feedback.requested',
+        installationId: request.installationId,
+        target: `${request.repositoryFullName}#${String(request.pullNumber)}`,
+        requestId: deliveryId,
+        details: {
+          workflowId: feedbackWorkflowId(request),
+          signal: request.signal,
+          githubUserId: request.userId,
+          result,
+        },
+      });
+      log.info({ ...ids, signal: request.signal, result }, 'feedback requested');
+      return c.json(
+        { status: result === 'started' ? 'feedback started' : 'feedback already started' },
+        202,
+      );
+    } catch (error) {
+      await deliveries.release(deliveryId);
+      if (error instanceof FeedbackQueueUnavailableError) {
+        log.warn(ids, 'feedback queue unavailable');
+        return c.json({ error: 'feedback queue unavailable' }, 503);
+      }
+      log.error({ ...ids, error: errorName(error) }, 'webhook handling failed');
+      return c.json({ error: 'internal error' }, 500);
+    }
+  }
 
   return app;
 }

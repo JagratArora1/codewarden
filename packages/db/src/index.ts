@@ -15,8 +15,17 @@ export {
   type MigrationResult,
 } from './migrate.js';
 export {
+  createPgFeedbackStore,
+  type FeedbackEntry,
+  type FeedbackStore,
+  type StoredFeedback,
+} from './feedback.js';
+export {
   auditLog,
+  FEEDBACK_SIGNALS,
+  FEEDBACK_SOURCES,
   feedback,
+  findingFeedback,
   findings,
   installations,
   repositories,

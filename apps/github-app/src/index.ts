@@ -20,6 +20,22 @@ export {
   type PullRequestEvent,
   type PullRequestEventSummary,
 } from './events.js';
+export {
+  FEEDBACK_SIGNALS,
+  FeedbackQueueUnavailableError,
+  FeedbackRequestSchema,
+  feedbackRequestFrom,
+  feedbackWorkflowId,
+  MAX_FEEDBACK_REASON,
+  parseFeedbackCommand,
+  PullRequestReviewCommentEventSchema,
+  unavailableFeedbackStarter,
+  type FeedbackCommand,
+  type FeedbackRequest,
+  type FeedbackSignal,
+  type FeedbackStarter,
+  type StartFeedbackResult,
+} from './feedback-request.js';
 export { createMemoryReviewLimiter, type ReviewLimiter } from './limiter.js';
 export { createReceiver, MAX_WEBHOOK_BODY_BYTES, type ReceiverDeps } from './receiver.js';
 export {
@@ -34,7 +50,9 @@ export {
 } from './review-request.js';
 export { verifyWebhookSignature } from './signature.js';
 export {
+  createTemporalFeedbackStarter,
   createTemporalReviewStarter,
+  FEEDBACK_WORKFLOW_TYPE,
   REVIEW_WORKFLOW_TYPE,
   type WorkflowStarter,
 } from './temporal-starter.js';

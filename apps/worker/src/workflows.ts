@@ -1,5 +1,6 @@
 import { CancellationScope, log, proxyActivities } from '@temporalio/workflow';
-import type { ReviewRequest } from '@codewarden/github-app';
+import type { FeedbackRequest, ReviewRequest } from '@codewarden/github-app';
+import type { FeedbackActivities, FeedbackOutcome } from './feedback-contract.js';
 import {
   NON_RETRYABLE_ERRORS,
   type ReviewActivities,
@@ -100,4 +101,25 @@ export async function reviewPullRequest(request: ReviewRequest): Promise<ReviewO
       await CancellationScope.nonCancellable(() => workspaces.cleanup({ workspace: toDelete }));
     }
   }
+}
+
+/** The feedback activity makes three or four GitHub calls and one insert. */
+const feedbackRecording = proxyActivities<FeedbackActivities>({
+  startToCloseTimeout: '2 minutes',
+  retry: {
+    initialInterval: '5 seconds',
+    backoffCoefficient: 2,
+    maximumInterval: '2 minutes',
+    maximumAttempts: 6,
+    nonRetryableErrorTypes,
+  },
+});
+
+/**
+ * Records one `/codewarden fp|tp` reply (workflow ID `feedback:<repo>:<reply comment>`, task 7.1).
+ * The checks and the insert live in the activity; the insert is keyed on the reply, so a retry
+ * can't store it twice.
+ */
+export async function recordFeedback(request: FeedbackRequest): Promise<FeedbackOutcome> {
+  return feedbackRecording.recordFeedback(request);
 }

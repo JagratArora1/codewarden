@@ -113,6 +113,36 @@ export const feedback = pgTable('feedback', {
   exportedAt: at('exported_at'),
 });
 
+export const FEEDBACK_SIGNALS = ['fp', 'tp', 'up', 'down'] as const;
+export const FEEDBACK_SOURCES = ['reply', 'reaction'] as const;
+
+/**
+ * Reviewer feedback on a codewarden PR comment (task 7.1, migration 0002), keyed on the finding ID
+ * from the comment's marker. The user is stored by numeric GitHub ID, never by login.
+ */
+export const findingFeedback = pgTable(
+  'finding_feedback',
+  {
+    id: id(),
+    findingKey: text('finding_key').notNull(),
+    githubRepoId: githubId('github_repo_id').notNull(),
+    repoFullName: text('repo_full_name').notNull(),
+    prNumber: integer('pr_number').notNull(),
+    commitSha: text('commit_sha').notNull(),
+    githubUserId: githubId('github_user_id').notNull(),
+    signal: text('signal', { enum: FEEDBACK_SIGNALS }).notNull(),
+    reason: text('reason'),
+    source: text('source', { enum: FEEDBACK_SOURCES }).notNull(),
+    githubCommentId: githubId('github_comment_id').notNull(),
+    tool: text('tool'),
+    ruleId: text('rule_id'),
+    triageModel: text('triage_model'),
+    createdAt: at('created_at').notNull().defaultNow(),
+    exportedAt: at('exported_at'),
+  },
+  (table) => [unique().on(table.source, table.githubCommentId)],
+);
+
 export const usageLedger = pgTable('usage_ledger', {
   id: id(),
   installationId: bigint('installation_id', { mode: 'number' })
@@ -154,6 +184,7 @@ export const TABLES = {
   reviews,
   findings,
   feedback,
+  findingFeedback,
   usageLedger,
   webhookDeliveries,
   auditLog,

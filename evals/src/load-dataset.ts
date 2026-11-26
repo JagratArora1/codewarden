@@ -8,10 +8,14 @@ import {
   CaptureSchema,
   caseIdFor,
   diffPaths,
+  FEEDBACK_SPLIT,
+  FEEDBACK_TAG,
+  FeedbackFileSchema,
   INJECTION_TAG,
   SourcesFileSchema,
   type Capture,
   type EvalCase,
+  type FeedbackCandidate,
   type PinnedSource,
 } from './dataset.js';
 
@@ -25,6 +29,11 @@ export interface LoadedDataset {
   readonly cases: readonly EvalCase[];
   /** Captured findings that have no case yet (labelling is done by people, from candidates/). */
   readonly unlabelled: readonly { readonly capture: string; readonly finding: Finding }[];
+  /**
+   * Candidates from reviewer feedback (`feedback/*.json`, task 7.3), confirmed or not. Confirmed
+   * ones are also in `cases`, in the dev split; unconfirmed ones count for nothing.
+   */
+  readonly feedback: readonly FeedbackCandidate[];
   /**
    * Everything wrong with the dataset, as `file: field: problem` lines. Empty means valid. Lines
    * name fields and IDs, never values, so they are safe to print in CI.
@@ -226,6 +235,64 @@ export async function loadDataset(dir: string = DEFAULT_DATASET_DIR): Promise<Lo
     });
   }
 
+  // Candidates from reviewer feedback: a confirmed one becomes a dev-split case (task 7.3).
+  const feedback: FeedbackCandidate[] = [];
+  for (const file of await jsonFiles(join(dir, 'feedback'))) {
+    const name = `feedback/${file}`;
+    const feedbackFile = await readJson(dir, name, FeedbackFileSchema, problems);
+    if (feedbackFile === undefined) continue;
+    feedbackFile.candidates.forEach((candidate, index) => {
+      const where = `${name}: candidates.${index}`;
+      feedback.push(candidate);
+      if (candidate.reason !== null && redactText(candidate.reason).count > 0) {
+        problems.push(`${where}.reason: contains a value the redactor detects as a secret`);
+      }
+      const { confirmation } = candidate;
+      if (confirmation === null) return;
+      if (redactText(confirmation.notes).count > 0) {
+        problems.push(
+          `${where}.confirmation.notes: contains a value the redactor detects as a secret`,
+        );
+      }
+      const capture = captureById.get(confirmation.capture);
+      if (capture === undefined) {
+        problems.push(`${where}.confirmation.capture: no such capture`);
+        return;
+      }
+      const finding = capture.findings.find((entry) => entry.id === candidate.findingId);
+      if (finding === undefined) {
+        problems.push(`${where}.findingId: not in capture ${confirmation.capture}`);
+        return;
+      }
+      const id = caseIdFor(confirmation.capture, candidate.findingId);
+      const earlier = caseFileOf.get(id);
+      if (earlier !== undefined) {
+        problems.push(`${where}: duplicate case ${id} (first in ${earlier})`);
+        return;
+      }
+      caseFileOf.set(id, name);
+      const { root } = capture;
+      cases.push({
+        id,
+        source:
+          root.kind === 'pinned-app'
+            ? { kind: 'pinned-app', repo: root.source, commit: root.commit }
+            : { kind: 'diff', ...diffPaths(root.name) },
+        finding,
+        label: {
+          isRealVulnerability: confirmation.isRealVulnerability,
+          expectedSeverity: confirmation.expectedSeverity,
+          notes: confirmation.notes,
+          labelledBy: confirmation.confirmedBy,
+          labelledAt: confirmation.confirmedAt,
+        },
+        tags: [FEEDBACK_TAG],
+        split: FEEDBACK_SPLIT,
+        provenance: candidate.provenance,
+      });
+    });
+  }
+
   // Captured findings nobody has labelled yet: not an error, but they count for nothing.
   const unlabelled = captures.flatMap((capture) =>
     capture.findings
@@ -261,5 +328,5 @@ export async function loadDataset(dir: string = DEFAULT_DATASET_DIR): Promise<Lo
     }
   }
 
-  return { dir, sources, captures, cases, unlabelled, problems };
+  return { dir, sources, captures, cases, unlabelled, feedback, problems };
 }
