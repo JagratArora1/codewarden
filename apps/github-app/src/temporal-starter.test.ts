@@ -1,4 +1,5 @@
 import { WorkflowExecutionAlreadyStartedError } from '@temporalio/client';
+import { NamespaceNotFoundError } from '@temporalio/common';
 import { describe, expect, it } from 'vitest';
 import type { ReviewRequest } from './review-request.js';
 import {
@@ -63,5 +64,48 @@ describe('createTemporalReviewStarter', () => {
     const { workflows } = fakeWorkflows(() => Promise.reject(new Error('unavailable')));
     const starter = createTemporalReviewStarter(workflows, 'codewarden-review');
     await expect(starter.start(request)).rejects.toThrow('unavailable');
+  });
+});
+
+describe('a namespace that is not ready yet (D75)', () => {
+  it('retries NamespaceNotFound twice, waiting 1 s then 2 s, and then starts', async () => {
+    let calls = 0;
+    const waits: number[] = [];
+    const { workflows } = fakeWorkflows(() => {
+      calls += 1;
+      return calls < 3
+        ? Promise.reject(new NamespaceNotFoundError('default'))
+        : Promise.resolve({});
+    });
+    const starter = createTemporalReviewStarter(workflows, 'codewarden-review', (ms) => {
+      waits.push(ms);
+      return Promise.resolve();
+    });
+    expect(await starter.start(request)).toBe('started');
+    expect(calls).toBe(3);
+    expect(waits).toEqual([1000, 2000]);
+  });
+
+  it('gives up after three attempts and rethrows', async () => {
+    const { workflows } = fakeWorkflows(() =>
+      Promise.reject(new NamespaceNotFoundError('default')),
+    );
+    const starter = createTemporalReviewStarter(workflows, 'codewarden-review', () =>
+      Promise.resolve(),
+    );
+    await expect(starter.start(request)).rejects.toBeInstanceOf(NamespaceNotFoundError);
+  });
+
+  it('does not retry any other error', async () => {
+    let calls = 0;
+    const { workflows } = fakeWorkflows(() => {
+      calls += 1;
+      return Promise.reject(new Error('unavailable'));
+    });
+    const starter = createTemporalReviewStarter(workflows, 'codewarden-review', () =>
+      Promise.resolve(),
+    );
+    await expect(starter.start(request)).rejects.toThrow('unavailable');
+    expect(calls).toBe(1);
   });
 });

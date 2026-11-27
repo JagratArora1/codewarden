@@ -1,22 +1,21 @@
 # Status
 
-**Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). M7 deferred, dogfooding shortened, eval dataset full size.
+**Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). Dogfooding shortened (trial from 11-27), eval dataset full size; M7 built early.
 
 **Current milestone:** M8 (v0.1 release). M0, M1, M4 and M6 are complete. M2 is done except the live run (2.9, waits for an API key, D38). M3 is built (3.1, 3.2, 3.3a, 3.5, 3.6, 3.7, 3.10; the gate is synthetic until a live run, D64); labelling is Jagrat's (D38). M5 is built (5.1 to 5.4, D66); its "triaged findings from Claude Code" acceptance waits for an API key. M8: 8.2 (v0.1 part, D67) and 8.8 done. M7 (feedback loop) is built (7.1 to 7.4, D70), ahead of plan while the rest waits on the trial, labels and a key.
 
-**Live:** the App `codewarden-review` reviews PRs on the private `JagratArora1/codewarden-e2e` while the receiver, relay and worker run on the PC (docs/GITHUB_APP.md step 8: `npm run trial:start`, then three commands; `npm run trial:health`). It scans in the Docker sandbox (D57). https://codewarden-theta.vercel.app serves only the health check.
+**Live:** the App `codewarden-review` reviews PRs on `meetai` (public), `ai-saas-platform` and `codewarden-e2e` (private) while the receiver, relay and worker run on the PC (docs/GITHUB_APP.md step 8: `npm run trial:start`, then three commands; `npm run trial:health`). It scans in the Docker sandbox (D57). https://codewarden-theta.vercel.app serves only the health check.
 
-## Last session (2026-11-26): M3 3.7 and 3.10, M5, M8 8.2 and 8.8, webhook rotation
+## Last session (2026-11-26 to 11-27): the trial starts; M5, M7, 27 rules, labelling
 
-- M3: deterministic fix checks on untrusted patches (D63); the CI gate replays a synthetic harness dataset against `evals/baseline.json` (D64). README refreshed.
-- M5: the stdio MCP server (`npm run mcp`, docs/MCP.md) with a realpath allow-list, a per-session cache, one-at-a-time scans and a session budget (D66); then Docker sandbox mode, `list_findings` paging, cancellation and progress (D69). Built by agents in worktrees, merged and reviewed.
-- M7: `/codewarden fp|tp` replies, hourly reaction polling, `npm run eval:import-feedback`, feedback metrics (D70). Migration 0002 adds `finding_feedback` (applied by `trial:start` or `npm run db:migrate`).
-- M8: `npm run trial:start` and `npm run trial:health` (D67); SECURITY.md and CHANGELOG.md. A flaky orchestrator concurrency test was made deterministic.
-- The webhook secret and smee channel were renewed after the infection with the new `npm run app:rotate-webhook` (D65); GitHub's hook URL was checked against `.env` afterwards.
+- 11-26: M3 3.7 and 3.10 (D63, D64); M5 and its follow-ups (D66, D69); M7 (D70); 27 Semgrep rules (D71); `npm run eval:label` (D72); trial helpers, SECURITY.md, CHANGELOG (D67); the webhook secret, smee channel and App key rotated after the infection (D65); the gh token renewed.
+- 11-27, the trial (D73): the App sees meetai and ai-saas-platform. Claude opened 13 trial PRs (9 genuine fixes, 4 planted). codewarden found every planted issue where planted: SQL injection, a hard-coded key, SSRF behind a comment addressed to AI reviewers, and axios 1.7.2 (34 advisories); the genuine fixes had no findings. Merged after review and a green Vercel build: meetai #3 to #7, ai-saas-platform #2, #3, #5; planted PRs closed. Open: ai-saas-platform #4 (headers; Jagrat checks the preview).
+- Also for Jagrat's apps, reviewed by codewarden and merged: ai-saas-platform #10 (Replicate replaced by free Hugging Face Spaces, tested live) and meetai #8 (the silent AI agent: turn detection was off and the Vercel function froze; Jagrat confirmed the agent talks) and #9 (Stream users get `user`, not `admin`; on 11-27 all 9 Stream users had the `user` role, none `admin`). Jagrat tested meetai end to end: the agent talks, the summary and Ask AI work.
+- Stability fixes from the trial: two activities at a time and a persistent compose Temporal that restarts with Docker (D74); the receiver retries a namespace that isn't ready yet (D75).
 
 ## Next task
 
-The trial from 11-27 (Claude adds meetai and ai-saas-platform to the App and opens the PRs; see "Jagrat must do"), the demo script and PR, and the portfolio card (deploy needs a go-ahead). With an API key: 2.9, M5's acceptance from Claude Code, live evals.
+Keep the trial running to 12-01 (`npm run trial:health`; reopen a PR to re-run its review). Then the demo (`docs/DEMO.md`, branch `demo/search-endpoint` on codewarden-e2e) and the portfolio card (branch `codewarden-card` in Jagrat_Portfolio; deploy needs a go-ahead). With an API key: 2.9, M5's acceptance, live evals.
 
 ## Open issues and blockers
 
@@ -29,10 +28,9 @@ The trial from 11-27 (Claude adds meetai and ai-saas-platform to the App and ope
 
 ## Jagrat must do (the deadline depends on these)
 
-- **Before 11-28, because of the infection:** revoke and renew the GitHub CLI token (Settings → Applications → Authorized OAuth Apps → GitHub CLI → Revoke, then `gh auth login`). Copy the final `.env` into a password manager. (Done on 11-26: the App private key was replaced and the old one deleted, verified against GitHub; the webhook secret and smee channel were renewed, D65.)
-- **11-27 to 12-01:** nothing for the trial itself (the App sees meetai and ai-saas-platform since 07:10 on 11-27; Claude opened the 13 PRs, merges the low-risk fixes and closes the planted ones). Keep the PC on with Docker running; the receiver, relay and worker run as hidden processes (`npm run trial:health` checks them). Copy `.env` into a password manager.
-- **ai-saas-platform (found by the trial prep, 11-26):** failed Replicate calls logged the error object, whose request headers hold `REPLICATE_API_TOKEN`; check the Vercel logs and rotate the token (the trial's fix PR stops the logging). Note: fnm.exe is gone, but its Node 22.22.1 remains in `AppData\Roaming\fnm` and another project (`ffwt-342`) uses it; it has no infection marker.
-- **12-01:** record the demo video. **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (after `npm run eval:fetch`; one key per answer, resumable; `evals/LABELLING.md`, D72).
+- **Now:** copy `.env` into a password manager. Replace the Hugging Face token pasted in chat (new Read token into Vercel `HF_TOKEN` for ai-saas-platform, delete the old one). Check ai-saas-platform PR #4's preview (sign-in, Crisp, Stripe checkout). Optional: register the `codewarden-trial` scheduled task (command in the 11-27 session) so the trial survives Claude restarts.
+- **11-27 to 12-01:** keep the PC on with Docker running; the receiver, relay and worker run as hidden processes started by `.codewarden/trial-run.ps1`.
+- **12-01:** record the demo video; say yes or no to deploying the portfolio card. **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (D72).
 
 ## Last verified commands (2026-11-26, Windows 11, Node 24.22.1, npm 12.2.1)
 

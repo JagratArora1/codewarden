@@ -1850,3 +1850,20 @@ info`.
 - **Alternatives:** a per-activity-type limit (scan only) through a worker tuner (more code for
   the same effect at this volume); Temporal Cloud now (deferred to a hosted deployment, D37);
   restarting reviews by pushing empty commits (noise in the PR history).
+
+## D75. The receiver retries a namespace that isn't ready yet
+
+- **Date:** 2026-11-27
+- **Decision:** both Temporal starters (`apps/github-app/src/temporal-starter.ts`) retry a
+  `NamespaceNotFoundError` twice, after 1 s and then 2 s, and rethrow on the third failure. Any
+  other error is not retried. The error class comes from `@temporalio/common` 1.25.0 (the
+  client's own version, already in the lockfile; published 2026-10-27), because
+  `@temporalio/client` doesn't re-export it and CLAUDE.md asks for typed errors, not strings.
+- **Why:** right after the compose Temporal was recreated with its persistent database (D74),
+  two of fourteen reopened trial PRs (ai-saas-platform #4 and #5) failed with
+  `NamespaceNotFoundError`, while the twelve around them started. GitHub doesn't redeliver a
+  failed webhook by itself, so those reviews were silently lost until the PRs were reopened.
+  Three seconds at most keeps the receiver's path to 202 short.
+- **Alternatives:** answering 503 and relying on manual redelivery (lost reviews in an unattended
+  trial); waiting for the namespace at receiver start-up (doesn't cover a Temporal restart while
+  the receiver runs).
