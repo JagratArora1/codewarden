@@ -133,10 +133,15 @@ live API, and there are no eval numbers yet (see "Not in this release").
 - `npm run app:rotate-webhook` renews the App's webhook secret and smee.io channel in one step
   and writes both to `.env`, printing neither (D65).
 - Abandoned checkout workspaces are swept when the worker starts (D68).
+- At most two activities at a time, a compose Temporal that keeps its state and restarts with
+  Docker (D74), the receiver retrying a namespace that isn't ready yet (D75), and
+  `npm run trial:run` to start the trial's processes hidden (D76).
 - This security policy ([SECURITY.md](SECURITY.md)) and this changelog.
 - The trial from 2026-11-27 on two of Jagrat's repositories: Claude Code opens the PRs (genuine
   fixes on both, planted-issue drafts only on the private one, closed after review), because no
-  other development was planned there (D73). The real PR counts and dates go here at release.
+  other development was planned there (D73). On 2026-11-27: 16 PRs reviewed; the 12 genuine
+  changes had no findings, and each of the 4 planted issues was found where planted (37 findings
+  in all). Final counts at release.
 
 ### Security
 

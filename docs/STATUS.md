@@ -15,7 +15,7 @@
 
 ## Next task
 
-Keep the trial running to 12-01 (`npm run trial:health`; reopen a PR to re-run its review). Then the demo (`docs/DEMO.md`, branch `demo/search-endpoint` on codewarden-e2e) and the portfolio card (branch `codewarden-card` in Jagrat_Portfolio; deploy needs a go-ahead). With an API key: 2.9, M5's acceptance, live evals.
+Keep the trial running to 12-01 (`npm run trial:health`, `npm run trial:run` after a restart; reopen a PR to re-run its review). Then the demo (`docs/DEMO.md`, branch `demo/search-endpoint` on codewarden-e2e) and the portfolio card (branch `codewarden-card` in Jagrat_Portfolio; deploy needs a go-ahead). With an API key: 2.9, M5's acceptance, live evals.
 
 ## Open issues and blockers
 
@@ -23,13 +23,13 @@ Keep the trial running to 12-01 (`npm run trial:health`; reopen a PR to re-run i
 - Sandboxed reviews take about 5 minutes on the PC; refresh the OSV database weekly (`npm run osv-db:refresh -- .codewarden/osv-db npm`; `trial:health` flags archives older than 7 days). Abandoned checkout workspaces older than a day are swept at worker start (D68).
 - Verify on a fork PR that the compare API's merge base resolves (D53). Scan reports pass between activities through the workspace, so one review runs on one worker (D52); fine for the single-PC trial.
 - MCP (D66, D69, verify): whether Claude Code passes `ANTHROPIC_API_KEY` to stdio servers and sends progress tokens; Cursor untried.
-- `minimatch` is overridden to 11.0.5 for GHSA-g3hv-75wg-m249 (D15). Remove it when eslint >= 10.15.0 and typescript-eslint >= 8.73.0 pass the 14-day rule.
+- `minimatch` is overridden to 11.0.5 for GHSA-g3hv-75wg-m249 (D15). Remove it when eslint >= 10.15.0 (allowed from 11-28) and typescript-eslint >= 8.73.0 (from 11-30) pass the 14-day rule.
 - 27 codewarden Semgrep rules (D71); watch their noise on the trial repos. When an API key exists (2.9): check fallback usage sums (D36).
 
 ## Jagrat must do (the deadline depends on these)
 
-- **Now:** copy `.env` into a password manager. Replace the Hugging Face token pasted in chat (new Read token into Vercel `HF_TOKEN` for ai-saas-platform, delete the old one). Check ai-saas-platform PR #4's preview (sign-in, Crisp, Stripe checkout). Optional: register the `codewarden-trial` scheduled task (command in the 11-27 session) so the trial survives Claude restarts.
-- **11-27 to 12-01:** keep the PC on with Docker running; the receiver, relay and worker run as hidden processes started by `.codewarden/trial-run.ps1`.
+- **Now:** check ai-saas-platform PR #4's preview (sign-in, Crisp, Stripe checkout), then say "merge #4". Optional: register the `codewarden-trial` scheduled task (docs/GITHUB_APP.md step 8). (Done 11-27: `.env` is in a password manager; Jagrat keeps the current Hugging Face token.)
+- **11-27 to 12-01:** keep the PC on with Docker running; the receiver, relay and worker run as hidden processes: `npm run trial:start`, then `npm run trial:run` (D76).
 - **12-01:** record the demo video; say yes or no to deploying the portfolio card. **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (D72).
 
 ## Last verified commands (2026-11-26, Windows 11, Node 24.22.1, npm 12.2.1)

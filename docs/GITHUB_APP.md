@@ -268,6 +268,24 @@ npm run dev:worker       # terminal 3: checkout, scan, review
 npm run trial:health     # any time: is every part up?
 ```
 
+For an unattended trial on Windows, `npm run trial:run` starts the receiver, relay and worker
+as hidden background processes instead of three terminals (D76). It skips any that already run,
+and each appends to `.codewarden/trial-logs/<name>.log` (gitignored). Processes started from a
+Claude Code session stop when that session ends, so after a restart run `npm run trial:run`
+again, or register it once to start at every logon (PowerShell, not as administrator; remove it
+after the trial with `Unregister-ScheduledTask -TaskName codewarden-trial -Confirm:$false`):
+
+```powershell
+Register-ScheduledTask -TaskName codewarden-trial -Force `
+  -Action (New-ScheduledTaskAction -Execute powershell.exe -WorkingDirectory (Get-Location) `
+    -Argument '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File scripts/trial-run.ps1') `
+  -Trigger (New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME") `
+  -Settings (New-ScheduledTaskSettingsSet -ExecutionTimeLimit 0 -StartWhenAvailable)
+```
+
+To stop them, end the `node.exe` processes running `local.ts`, `forward-webhooks.ts` and
+`apps/worker/src/main.ts` (Task Manager, or `Stop-Process`).
+
 `npm run trial:start` does what these two did by hand, and you can still run them yourself:
 
 ```bash

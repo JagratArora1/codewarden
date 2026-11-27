@@ -37,6 +37,7 @@
     "dev:webhooks": "tsx --conditions=codewarden-source --env-file=.env apps/github-app/src/forward-webhooks.ts",
     "db:migrate": "tsx --conditions=codewarden-source --env-file=.env packages/db/src/migrate-cli.ts",
     "trial:start": "tsx --conditions=codewarden-source --env-file=.env apps/worker/src/trial/start-cli.ts",
+    "trial:run": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/trial-run.ps1",
     "trial:health": "tsx --conditions=codewarden-source --env-file=.env apps/worker/src/trial/health-cli.ts",
     "sandbox:build": "docker build -f docker/scanners.Dockerfile -t codewarden-scanners:local .",
     "osv-db:refresh": "tsx --conditions=codewarden-source packages/core/src/test-support/refresh-osv-database.ts",

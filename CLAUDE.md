@@ -86,6 +86,7 @@ Run everything from the repo root.
 | Apply database migrations (reads `.env`)       | `npm run db:migrate` (`DATABASE_URL`; DB tests also run when it is set)                                          |
 | Trial stack: services, migrations, preflight   | `npm run trial:start` (reads `.env`; prints the three process commands; docs/GITHUB_APP.md step 8)               |
 | Trial stack health, one line per part          | `npm run trial:health` (reads `.env`; exit 0 only when all OK; prints no secret)                                 |
+| Trial processes hidden, unattended (Windows)   | `npm run trial:run` (after `trial:start`; logs in `.codewarden/trial-logs/`; D76)                                |
 | Temporal without Docker                        | `temporal server start-dev` (Temporal CLI)                                                                       |
 | Build the scanner image (needs Docker)         | `npm run sandbox:build` (or `docker compose --profile build build scanners`)                                     |
 | OSV offline database for the sandbox           | `npm run osv-db:refresh -- .codewarden/osv-db npm` (set `CODEWARDEN_OSV_DB_DIR`)                                 |

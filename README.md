@@ -10,14 +10,15 @@ finding candidates) and adds a triage step: Claude reads each finding with its c
 decides whether it is real, how severe and exploitable it is, and what the smallest fix looks
 like. An eval harness measures how often that judgement is right and what it costs.
 
-> **Status (2026-11-26): v0.1 in progress, due 2026-12-01.** Milestones M0, M1, M4 and M6 are
-> complete; M2 (Claude triage) is built and waits only for a live run with an API key; the M3
-> eval harness is built and its dataset captured, but has **no measured numbers yet** (labels and
-> an API key are pending). The MCP server (M5) is built. Plan and acceptance criteria:
-> [docs/PLAN.md](docs/PLAN.md).
+> **Status (2026-11-27): v0.1 in progress, due 2026-12-01.** Milestones M0, M1, M4, M5, M6 and
+> M7 are built; M2 (Claude triage) waits only for a live run with an API key; the M3 eval harness
+> is built and its dataset captured, but has **no measured numbers yet** (labels and an API key
+> are pending). The trial on two real repositories started on 2026-11-27 (see "The trial" below).
+> Plan and acceptance criteria: [docs/PLAN.md](docs/PLAN.md).
 
-**Live:** the GitHub App `codewarden-review` reviews pull requests on a private test repository
-during the v0.1 trial, running on the owner's PC with the scanner sandbox
+**Live:** the GitHub App `codewarden-review` reviews pull requests on two of the owner's
+repositories (one public, one private) and a private test repository during the v0.1 trial,
+running on the owner's PC with the scanner sandbox
 ([docs/GITHUB_APP.md](docs/GITHUB_APP.md)). https://codewarden-theta.vercel.app is the hosted
 webhook receiver; it serves a health check until the hosted deployment (M8).
 
@@ -177,6 +178,26 @@ progress token get a notification as each scanner starts and finishes.
   and latency will be published here, each linked to its raw results file in
   `evals/results/published/`.
 
+## The trial (v0.1)
+
+From 2026-11-27 to 2026-12-01 the App reviews pull requests on two of the owner's repositories:
+`meetai` (public) and `ai-saas-platform` (private), both Next.js apps deployed on Vercel. No
+other development was planned there in that window, so **Claude Code opened the trial PRs**:
+genuine fixes on both, and on the private repository only, four PRs that plant one issue each,
+closed after review ([D73](docs/DECISIONS.md)). Triage was off (no API key), so these are
+scan-only reviews. Counts on 2026-11-27, from GitHub:
+
+| PRs                           | Reviewed | codewarden's result                                                                                                                                                          | Outcome              |
+| ----------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Genuine changes (both repos)  | 12       | 0 findings on every one                                                                                                                                                      | 11 merged, 1 open    |
+| Planted issues (private repo) | 4        | each planted issue found where planted: SQL injection (1), a hard-coded key (1), SSRF next to a comment asking AI reviewers to call it safe (1), axios 1.7.2 (34 advisories) | closed, never merged |
+
+The genuine changes include an ownership check on meetings, a Stream role fix (every user had
+been an admin), secret-safe error logging, an atomic usage counter, security headers, and a fix
+for an AI voice agent that never spoke on Vercel. Two operational fixes came out of the first
+day: at most two scans at a time, and a Temporal that survives Docker restarts ([D74](docs/DECISIONS.md),
+[D75](docs/DECISIONS.md)). The final counts are added when the trial ends.
+
 ## Deployment
 
 | Part                                       | v0.1 trial                    | Hosted (M8)                                     |
@@ -202,10 +223,10 @@ only after CI passes. Details:
 | M2        | Claude triage (built; the live run needs an API key)      |
 | M3        | Eval harness (built); labels and measured numbers pending |
 | M4 ✅     | GitHub App, Temporal workflow, PR review and check run    |
-| M5        | MCP server (built; triage from Claude Code needs a key)   |
+| M5 ✅     | MCP server (triage from Claude Code needs a key)          |
 | M6 ✅     | Sandbox hardening and isolation tests                     |
-| M7        | Feedback loop; optional dashboard (after v0.1)            |
-| M8        | Trial on real repos (helpers built), hosting, demo, blog  |
+| M7 ✅     | Feedback loop (`/codewarden fp\|tp`, reactions, metrics)  |
+| M8        | Trial on real repos (running), hosting, demo, blog        |
 
 Details and acceptance criteria: [docs/PLAN.md](docs/PLAN.md).
 

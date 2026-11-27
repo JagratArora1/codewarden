@@ -1867,3 +1867,20 @@ info`.
 - **Alternatives:** answering 503 and relying on manual redelivery (lost reviews in an unattended
   trial); waiting for the namespace at receiver start-up (doesn't cover a Temporal restart while
   the receiver runs).
+
+## D76. `npm run trial:run` starts the trial's processes hidden
+
+- **Date:** 2026-11-27
+- **Decision:** `scripts/trial-run.ps1`, run as `npm run trial:run`, starts the receiver, relay
+  and worker as hidden background processes (`cmd /c npm run … >> .codewarden/trial-logs/<name>.log`),
+  skips any that already run, and waits up to 10 minutes for Temporal first. It replaces the
+  three terminals of D67 for an unattended trial; the terminals still work for development.
+  docs/GITHUB_APP.md step 8 also gives an optional `Register-ScheduledTask` command that runs it
+  at every logon, for Jagrat to run (it is a persistence change, so Claude doesn't register it).
+- **Why:** on the trial's first day the three visible windows were closed twice, and processes
+  started from a Claude Code session ended with it; each time reviews stopped until someone
+  noticed. A script in the repo (path-independent through `$PSScriptRoot`) makes the restart
+  one command.
+- **Alternatives:** a Windows service (needs administrator rights and a wrapper); Docker
+  containers for the three processes (the worker starts sandbox containers, so it would need the
+  Docker socket inside a container); keeping the terminals (D67).
