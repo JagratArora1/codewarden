@@ -107,8 +107,13 @@ docs/                 PLAN, ARCHITECTURE, DECISIONS, STATUS, GITHUB_APP, SETUP
 
 ## Getting started
 
-[docs/SETUP.md](docs/SETUP.md) lists every tool, login and secret. In short: Node.js 24 (`.nvmrc`),
-and for real scans Semgrep, gitleaks and OSV-Scanner (or Docker for the sandbox image).
+**To use codewarden** (the CLI, the MCP server in Claude Code or Cursor, or the GitHub App on
+your own repositories), follow **[docs/INSTALL.md](docs/INSTALL.md)**: prerequisites with exact
+versions, configuration, each way of running it, and troubleshooting.
+
+**To work on codewarden itself**, [docs/SETUP.md](docs/SETUP.md) lists every tool, login and
+secret for a development machine. In short: Node.js 24 (`.nvmrc`), and for real scans Semgrep,
+gitleaks and OSV-Scanner (or Docker for the sandbox image).
 
 ```bash
 git clone https://github.com/JagratArora1/codewarden.git

@@ -220,7 +220,7 @@ The webhook receiver went live on Vercel early (2026-11-23, D21). M8 adds the pa
 - [ ] 8.3 Install the App on Jagrat's repos (meetai, ai-saas-platform) and collect reviews and feedback until 2026-12-01 (shortened from a week, D35; the README and blog state the real length and PR count). Scan-only reviews without an API key (D38).
 - [ ] 8.4 Final eval on the test split (k = 3) and README results refresh. Deferred past v0.1 (D38).
 - [ ] 8.5 Blog post in `C:\Users\hp\Downloads\Jagrat_Portfolio\content\blog\<slug>.md` with front matter `title`, `description`, `date`, `topic`, using the real eval numbers. Deferred past v0.1: it needs the eval numbers (D38).
-- [ ] 8.6 Portfolio card: add codewarden to the `projects` array in `Jagrat_Portfolio/src/constants/index.js` with `type: "personal"`; deploy that repo with `npx vercel@latest deploy --prod --yes` (pushing does not deploy).
+- [x] 8.6 Portfolio card: add codewarden to the `projects` array in `Jagrat_Portfolio/src/constants/index.js` with `type: "personal"`; deploy that repo with `npx vercel@latest deploy --prod --yes` (pushing does not deploy). (Live on 2026-11-27 at https://www.jagratarora.com, with Jagrat's go-ahead.)
 - [ ] 8.7 Record the demo video (script below) and link it in the README.
 - [x] 8.8 `SECURITY.md` (private vulnerability reporting through GitHub) and a v0.1.0 changelog. (D67.)
 
