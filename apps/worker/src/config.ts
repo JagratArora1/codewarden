@@ -23,6 +23,9 @@ const workerEnvSchema = z
     TEMPORAL_ADDRESS: z.string().min(1).default('localhost:7233'),
     TEMPORAL_NAMESPACE: z.string().min(1).default('default'),
     TEMPORAL_TASK_QUEUE: z.string().min(1).default('codewarden-review'),
+    // Activities this worker runs at once. Each scan starts a sandbox container, and Temporal's
+    // default of 100 let a burst of 13 PRs overload Docker Desktop on the trial PC (D74).
+    CODEWARDEN_WORKER_MAX_ACTIVITIES: z.coerce.number().int().min(1).max(32).default(2),
     // CODEWARDEN_SANDBOX (default docker), the image, limits, OSV database and scanner binaries.
     ...scannerEnvFields('docker'),
     CODEWARDEN_WORKSPACE_DIR: z.string().min(1).optional(),
@@ -40,6 +43,8 @@ export interface WorkerConfig {
     readonly address: string;
     readonly namespace: string;
     readonly taskQueue: string;
+    /** At most this many activities (checkouts, scans, triage, GitHub calls) at once. */
+    readonly maxConcurrentActivities: number;
   };
   readonly sandbox: SandboxSettings;
   /** Scanner executables for the local-exec mode (development only). */
@@ -61,6 +66,7 @@ export function loadWorkerConfig(env: Env = process.env): WorkerConfig {
       address: parsed.TEMPORAL_ADDRESS,
       namespace: parsed.TEMPORAL_NAMESPACE,
       taskQueue: parsed.TEMPORAL_TASK_QUEUE,
+      maxConcurrentActivities: parsed.CODEWARDEN_WORKER_MAX_ACTIVITIES,
     },
     sandbox: scanners.sandbox,
     binaries: scanners.binaries,

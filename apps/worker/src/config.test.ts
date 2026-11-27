@@ -23,6 +23,15 @@ describe('loadWorkerConfig', () => {
     expect(config.checkout.workspaceRoot).toMatch(/codewarden-reviews$/u);
   });
 
+  it('runs two activities at once by default, bounded from 1 to 32', () => {
+    expect(loadWorkerConfig({}).temporal.maxConcurrentActivities).toBe(2);
+    expect(
+      loadWorkerConfig({ CODEWARDEN_WORKER_MAX_ACTIVITIES: '4' }).temporal.maxConcurrentActivities,
+    ).toBe(4);
+    expect(() => loadWorkerConfig({ CODEWARDEN_WORKER_MAX_ACTIVITIES: '0' })).toThrow();
+    expect(() => loadWorkerConfig({ CODEWARDEN_WORKER_MAX_ACTIVITIES: '100' })).toThrow();
+  });
+
   it('bounds the checkout limits', () => {
     expect(() => loadWorkerConfig({ CODEWARDEN_CHECKOUT_MAX_FILES: '0' })).toThrow(ConfigError);
     expect(() => loadWorkerConfig({ CODEWARDEN_CHECKOUT_MAX_MB: '-1' })).toThrow(ConfigError);

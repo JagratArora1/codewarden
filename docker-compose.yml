@@ -7,6 +7,8 @@ name: codewarden
 services:
   postgres:
     image: postgres:17.11-alpine
+    # Comes back with Docker Desktop after a restart or an update (D74).
+    restart: unless-stopped
     environment:
       POSTGRES_USER: codewarden
       # Local-only throwaway password; production uses Neon via DATABASE_URL.
@@ -25,7 +27,23 @@ services:
   temporal:
     # Temporal CLI image running the single-binary dev server (verify the command in M4).
     image: temporalio/temporal:1.10.0
-    command: ['server', 'start-dev', '--ip', '0.0.0.0', '--namespace', 'default']
+    # The dev server keeps workflows in a SQLite file on a volume, so reviews in flight survive
+    # a Docker restart (D74). The image runs as uid 1000 `temporal`; a volume mounted at its home
+    # keeps that ownership, while one at a new path would be root-owned and unwritable.
+    command:
+      [
+        'server',
+        'start-dev',
+        '--ip',
+        '0.0.0.0',
+        '--namespace',
+        'default',
+        '--db-filename',
+        '/home/temporal/temporal.db',
+      ]
+    restart: unless-stopped
+    volumes:
+      - temporaldata:/home/temporal
     # An init process reaps the dev server's child processes; without it a zombie child blocked
     # `docker compose stop` (2026-11-25).
     init: true
@@ -43,3 +61,4 @@ services:
 
 volumes:
   pgdata:
+  temporaldata:

@@ -1796,12 +1796,13 @@ info`.
   before 12-01, so Claude Code opens the trial PRs (task 8.3), from 11-27 (a day early).
   - **meetai is public:** only genuine, small improvements (security hardening, dependency and
     validation fixes, tests); never planted code, because codewarden's reviews there are public.
-  - **ai-saas-platform is private:** genuine fixes, plus four draft PRs titled
+  - **ai-saas-platform is private:** genuine fixes, plus four PRs titled
     "[codewarden trial] do not merge" that plant one issue class each (SQL injection, a
     hard-coded key, a vulnerable axios pin, SSRF behind a comment addressed to AI reviewers).
     They are closed, never merged, right after codewarden reviews them, and their branches are
-    deleted. Their bodies stay neutral, so they don't hand the expected finding to a triage
-    model as PR context.
+    deleted. They are not drafts: codewarden skips draft PRs (the event filter in
+    `apps/github-app/src/events.ts`). Their bodies stay neutral, so they don't hand the expected
+    finding to a triage model as PR context.
   - **Merging:** Jagrat allowed merging the genuine fixes once their CI is green and codewarden
     has reviewed them. ai-saas-platform has no CI workflow: its check is the Vercel preview
     build. Merging to main deploys to production on both repos (Vercel's Git integration), so a
@@ -1810,8 +1811,9 @@ info`.
   - **Previews:** every pushed branch of ai-saas-platform gets a Vercel preview. Its previews
     redirect to Vercel's login (checked on an existing preview), so the planted branches are not
     publicly reachable.
-  - **The stack:** `npm run trial:start`, then the receiver, relay and worker in their own
-    windows, logging to `.codewarden/trial-logs/` (gitignored). A rehearsal of the demo PR on
+  - **The stack:** `npm run trial:start`, then the receiver, relay and worker as hidden
+    processes (their visible windows were closed twice overnight), logging to
+    `.codewarden/trial-logs/` (gitignored). A rehearsal of the demo PR on
     `codewarden-e2e` (#2) posted 11 findings with the 27-rule image and was closed.
   - **Honesty:** the README, the changelog and any write-up say these PRs were opened by Claude
     Code for the trial, with the real counts and dates.
@@ -1821,3 +1823,30 @@ info`.
 - **Alternatives:** waiting for organic PRs (none would come before 12-01); planted PRs on
   meetai (public reviews of deliberately vulnerable code); planted PRs only on `codewarden-e2e`
   (not a real repository).
+
+## D74. Two activities at a time, and a Temporal that survives Docker restarts
+
+- **Date:** 2026-11-27
+- **Decision:** two changes after the trial's first burst of PRs stalled.
+  - **What happened:** 13 trial PRs opened at once. Temporal's default allows 100 concurrent
+    activities, so the worker started 13 sandboxed scans together; Docker Desktop's engine
+    failed under the load (its API answered 500), the worker lost Temporal, and the compose
+    dev server kept its state in memory, so all 13 review workflows were lost when Docker
+    restarted. Their check runs stayed "in progress" until each PR was closed and reopened.
+  - **Concurrency:** `CODEWARDEN_WORKER_MAX_ACTIVITIES` (1 to 32, default 2) sets the worker's
+    `maxConcurrentActivityTaskExecutions`, so a burst of PRs queues in Temporal instead of
+    starting a container each.
+  - **Persistence:** the compose Temporal dev server runs with
+    `--db-filename /home/temporal/temporal.db` on the named volume `temporaldata`, and both it
+    and Postgres have `restart: unless-stopped`, so they come back with Docker Desktop and
+    reviews in flight resume. The volume is mounted at the image user's home (uid 1000) so it
+    keeps that ownership; a volume at a new path is root-owned and the server can't open its
+    database (checked).
+  - **Re-triggering lost reviews:** close and reopen the PR. `reopened` starts a review, and the
+    workflow ID (repo, PR, head SHA) is unchanged, so the stuck check run is reused and
+    completed.
+- **Why:** the trial runs unattended on a desktop where Docker Desktop restarts for updates.
+  Two scans at a time keep a review at about 5 minutes without starving the PC.
+- **Alternatives:** a per-activity-type limit (scan only) through a worker tuner (more code for
+  the same effect at this volume); Temporal Cloud now (deferred to a hosted deployment, D37);
+  restarting reviews by pushing empty commits (noise in the PR history).

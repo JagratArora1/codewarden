@@ -93,6 +93,7 @@ try {
     connection,
     namespace: config.temporal.namespace,
     taskQueue: config.temporal.taskQueue,
+    maxConcurrentActivityTaskExecutions: config.temporal.maxConcurrentActivities,
     workflowsPath,
     activities: {
       // Reviewer feedback replies (task 7.1); stored only with DATABASE_URL.
