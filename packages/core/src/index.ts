@@ -275,13 +275,17 @@ export {
 export {
   computeTotals,
   createFileSpendLedger,
+  readSpendLedgerEntries,
   SPEND_SOURCES,
+  SpendLedgerEntrySchema,
   SpendLedgerError,
+  type FileSpendLedger,
   type FileSpendLedgerOptions,
   type ReserveRequest,
   type ReserveResult,
   type SettleRecord,
   type SpendLedger,
+  type SpendLedgerEntry,
   type SpendSource,
   type SpendTotals,
 } from './spend-ledger.js';

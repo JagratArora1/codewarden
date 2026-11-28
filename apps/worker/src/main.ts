@@ -2,7 +2,7 @@ import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client, Connection } from '@temporalio/client';
 import { NativeConnection, Worker } from '@temporalio/worker';
-import { createLogger, createScanTarget, loadCoreConfig } from '@codewarden/core';
+import { createLogger, loadCoreConfig } from '@codewarden/core';
 import {
   createDatabase,
   createPgAuditSink,
@@ -17,10 +17,9 @@ import { sweepStaleWorkspaces } from './checkout.js';
 import { loadWorkerConfig } from './config.js';
 import { createFeedbackActivities } from './feedback.js';
 import { createGitHub } from './github.js';
-import { mergeBase } from './github-activities.js';
 import { ensureReactionPolling, REACTION_POLL_WINDOW_MS } from './reaction-schedule.js';
 import { createReactionActivities, parseReviewTarget } from './reactions.js';
-import type { ScanTarget } from './scan.js';
+import { logAuditRecorder, reviewActivityDeps } from './runtime.js';
 import type { AuditRecorder } from './triage.js';
 
 /**
@@ -48,21 +47,7 @@ const usage =
     ? undefined
     : createPgUsageStore(database.db, { dailyBudgetUsd: loadCoreConfig().limits.dailyBudgetUsd });
 const audit: AuditRecorder =
-  database === undefined
-    ? {
-        record: (entry) => {
-          log.info({ audit: entry }, 'audit');
-          return Promise.resolve();
-        },
-      }
-    : createPgAuditSink(database.db);
-/**
- * The Docker sandbox in production, which scans `dir` mounted at `/src`; local scanner processes
- * in development only (D29), which scan `dir` itself. Shared with the MCP server (D69).
- */
-function scannerFor(dir: string): ScanTarget {
-  return createScanTarget(config, dir);
-}
+  database === undefined ? logAuditRecorder(log) : createPgAuditSink(database.db);
 
 const feedbackStore = database === undefined ? undefined : createPgFeedbackStore(database.db);
 // Reaction polling (task 7.2) reads the audit log and stores reactions: database only. Without
@@ -103,22 +88,11 @@ try {
         ...(feedbackStore === undefined ? {} : { store: feedbackStore }),
       }),
       ...reactionActivities,
-      ...createReviewActivities({
-        checkout: {
-          workspaceRoot: config.checkout.workspaceRoot,
-          limits: {
-            maxFiles: config.checkout.maxFiles,
-            maxBytes: config.checkout.maxBytes,
-            timeoutMs: config.checkout.timeoutSeconds * 1000,
-          },
-          token: (installationId) => github.installationToken(installationId),
-          mergeBase: (request) => mergeBase(github, request),
-        },
-        scan: { scannerFor, gitTimeoutMs: config.checkout.timeoutSeconds * 1000 },
-        triage: { env: process.env, logger: log, audit, ...(usage === undefined ? {} : { usage }) },
-        github,
-        audit,
-      }),
+      // The lifetime cap keeps the file ledger here (D77): this worker's DATABASE_URL is the PC's
+      // compose Postgres, not the hosted mode's seeded ledger (D80).
+      ...createReviewActivities(
+        reviewActivityDeps({ config, github, audit, env: process.env, log, usage }),
+      ),
     },
   });
   if (database !== undefined) {

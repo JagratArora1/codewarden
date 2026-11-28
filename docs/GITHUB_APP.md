@@ -368,27 +368,112 @@ it reviewed in the last 14 days and stores those from people with write access a
   restart `npm run dev:receiver` and `npm run dev:webhooks`, and update the password manager.
   Deliveries sent between the switch and the restart fail and can be redelivered.
 
-## Later: a hosted deployment
+## Hosted mode: Vercel and GitHub Actions (D80)
 
-Not part of v0.1 (D37). When the receiver moves to Vercel and the worker to a container host,
-the App's **Webhook URL** becomes `https://codewarden-theta.vercel.app/webhooks`, and the values
-go to:
+Reviews without the PC: the Vercel receiver verifies each webhook, dedupes it, applies the hourly
+limit and writes the audit row in Neon, then dispatches `.github/workflows/review.yml` in the
+codewarden repository. That workflow runs `npm run review:once` on a GitHub-hosted runner: the
+same check run, checkout, Docker sandbox scan, triage and review as the Temporal worker, then the
+runner is discarded. Free services only: Vercel Hobby, GitHub Actions minutes of the private
+repository, Neon's free Postgres. The App keeps its three permissions; the dispatch uses a
+separate fine-grained token.
 
-| Value                    | Vercel production, project `codewarden` | Worker host |
-| ------------------------ | --------------------------------------- | ----------- |
-| `GITHUB_APP_ID`          | Yes, type Secret                        | Yes         |
-| `GITHUB_APP_PRIVATE_KEY` | Yes, type Secret                        | Yes         |
-| `GITHUB_WEBHOOK_SECRET`  | Yes, type Secret                        | No          |
+Values below come from the password manager. Copy each to the clipboard and pipe it, so it never
+appears in argv, the terminal or shell history (Git Bash: `/dev/clipboard`).
 
-They go to Vercel together with `DATABASE_URL` and the `TEMPORAL_*` variables, with each value
-piped in so it never appears in argv or the terminal (in Git Bash, copy it from the password
-manager first):
+### 1. Prerequisites
+
+- This change is merged to `main`, and CI's **Publish the scanner image to GHCR** job has pushed
+  `ghcr.io/<owner, lower case>/codewarden-scanners:main`. The package stays private; on its page
+  (**Package settings → Manage Actions access**) the `codewarden` repository must be listed
+  with read access (it is linked through the image's source label; **verify** on first use).
+- Neon has every migration (`0003_triage_spend.sql` adds the spend ledger). From the repo root,
+  with the Neon URL only in this process's environment (an existing variable wins over `.env`):
+
+  ```bash
+  DATABASE_URL="$(cat /dev/clipboard)" npm run db:migrate
+  ```
+
+- Only if hosted triage will use OpenAI: copy this PC's lifetime spend into Neon once, so the
+  US$1 cap continues from it (D77). It inserts each ledger entry once, so running it again is
+  harmless and picks up later PC spend; until it has run, hosted triage refuses paid calls.
+
+  ```bash
+  DATABASE_URL="$(cat /dev/clipboard)" npm run ledger:import-file
+  ```
+
+  After that, don't run paid triage on the PC while hosted mode is on: the PC's file ledger
+  doesn't see hosted spend. Run the import again after any PC spend.
+
+### 2. Repository secrets and variables (codewarden repository)
+
+GitHub refuses secret names that start with `GITHUB_`, so the App's are stored as
+`CODEWARDEN_APP_*` and mapped in `review.yml`:
 
 ```bash
-cat /dev/clipboard | npx --yes vercel@65.12.1 env add GITHUB_WEBHOOK_SECRET production --sensitive
+cat /dev/clipboard | gh secret set CODEWARDEN_APP_ID --repo JagratArora1/codewarden
+cat /dev/clipboard | gh secret set CODEWARDEN_APP_PRIVATE_KEY --repo JagratArora1/codewarden   # the PEM, multi-line
+cat /dev/clipboard | gh secret set DATABASE_URL --repo JagratArora1/codewarden                 # Neon
+# Optional, triage with OpenAI under the lifetime cap (needs step 1's import):
+cat /dev/clipboard | gh secret set CODEWARDEN_OPENAI_API_KEY --repo JagratArora1/codewarden
+gh variable set CODEWARDEN_TRIAGE_PROVIDER --repo JagratArora1/codewarden --body openai
 ```
 
-Vercel's docs (2026-08) describe two types, Config and Secret, set with `--type secret` or
-inferred from `--sensitive`; **verify** which flag `vercel@65.12.1 env add --help` lists. A
-Secret can't be read back after saving. Until then the Vercel receiver has no App credentials
-and answers every webhook with 503, which is expected.
+Without the OpenAI secret and variable, triage is off and reviews post unreviewed findings.
+
+### 3. The dispatch token
+
+A fine-grained personal access token (**Settings → Developer settings → Fine-grained tokens**):
+resource owner Jagrat, **Only select repositories:** `codewarden`, repository permission
+**Actions: Read and write** and nothing else. It can start (and cancel) workflow runs in
+codewarden and nothing more.
+
+### 4. Vercel environment variables (production, project `codewarden`)
+
+```bash
+V="npx --yes vercel@65.12.1"
+cat /dev/clipboard | $V env add GITHUB_APP_ID production --sensitive
+cat /dev/clipboard | $V env add GITHUB_APP_PRIVATE_KEY production --sensitive
+cat /dev/clipboard | $V env add GITHUB_WEBHOOK_SECRET production --sensitive
+cat /dev/clipboard | $V env add DATABASE_URL production --sensitive          # Neon, pooled
+cat /dev/clipboard | $V env add CODEWARDEN_DISPATCH_TOKEN production --sensitive
+printf 'actions' | $V env add CODEWARDEN_REVIEW_BACKEND production
+printf 'JagratArora1/codewarden' | $V env add CODEWARDEN_DISPATCH_REPO production
+```
+
+**Verify** that `vercel@65.12.1 env add --help` still lists `--sensitive` (Vercel's docs also
+describe `--type secret`). All three App credentials go in or none (a partial set makes the
+receiver refuse to start). The
+receiver uses the webhook secret; the private key is only validated there. Env changes apply to
+new deployments: push to `main` (CI deploys) or run the manual deploy from CLAUDE.md. Then
+`curl https://codewarden-theta.vercel.app/healthz` must show `"webhooks":"configured"`.
+
+### 5. Switch the App's webhook URL
+
+On the App's settings page (**Webhook URL**), replace the smee.io channel with
+`https://codewarden-theta.vercel.app/webhooks` and save; the webhook secret stays the same. Then
+stop the PC's receiver, relay and worker if they run. To check: reopen a PR on an installed
+repository; the codewarden repository's **Actions** tab shows a **Review** run named after the
+PR, and the PR gets the `codewarden` check run and review a few minutes later. A failed run
+concludes the check run `neutral` ("Review failed"); redeliver the webhook or reopen the PR to
+run it again (a finished review is not repeated for the same commit).
+
+### Rollback to the PC
+
+1. On the App's settings page, set the Webhook URL back to the smee.io channel
+   (`CODEWARDEN_WEBHOOK_PROXY_URL` in `.env`).
+2. On the PC: `npm run trial:run` (or the three commands of step 8), then `npm run trial:health`.
+3. Optional: `npx --yes vercel@65.12.1 env rm CODEWARDEN_REVIEW_BACKEND production` and redeploy,
+   so a stray delivery to Vercel gets 503 instead of a dispatch.
+
+Nothing else changes: the PC's `.env` keeps `CODEWARDEN_REVIEW_BACKEND` unset (Temporal).
+
+### Limits
+
+- **Feedback replies** (`/codewarden fp|tp`) and the hourly reaction poll need the Temporal
+  worker; in hosted mode the receiver answers feedback replies with 503 (redeliver them after
+  switching back).
+- **Run time and minutes:** each review installs dependencies, pulls a 1.9 GB image and scans;
+  **measure** the first runs. A private repository on GitHub Free has a monthly minutes quota.
+- **Concurrency:** one review per (repository, PR, head commit) at a time; different PRs run in
+  parallel on separate runners.

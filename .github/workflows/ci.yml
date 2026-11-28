@@ -85,6 +85,45 @@ jobs:
           ANTHROPIC_API_KEY: ''
           OPENAI_API_KEY: ''
 
+  # Hosted mode (D80): review.yml pulls the scanner image from GHCR. Only pushes to main publish
+  # it, after the sandbox suites passed, from main's own code. This is a separate job so that the
+  # token able to write packages never exists in a pull-request run; the previous image's layers
+  # (inline cache) keep an unchanged rebuild short.
+  publish-sandbox-image:
+    name: Publish the scanner image to GHCR
+    needs: [check, sandbox]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: publish-sandbox-image
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and push ghcr.io/<owner>/codewarden-scanners (commit SHA and main)
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/codewarden-scanners"
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker pull --quiet "$image:main" || echo "No published image yet; building from scratch."
+          # The source label links the package to this repository, whose workflows can then pull it.
+          docker build -f docker/scanners.Dockerfile \
+            --cache-from "$image:main" --build-arg BUILDKIT_INLINE_CACHE=1 \
+            --label "org.opencontainers.image.source=$SOURCE_URL" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "$image:$GITHUB_SHA" -t "$image:main" .
+          docker push --quiet "$image:$GITHUB_SHA"
+          docker push --quiet "$image:main"
+          docker logout ghcr.io
+
   # The Postgres and Temporal integration tests (skipped in `check`) against the docker-compose
   # services: migrations, the append-only audit log, budgets, rate limits and the workflow.
   services:

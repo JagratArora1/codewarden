@@ -30,6 +30,7 @@ const appConfig: GitHubAppConfig = {
   webhookSecret: WEBHOOK_SECRET,
   port: 3000,
   temporal: { address: 'localhost:7233', namespace: 'default', taskQueue: 'codewarden-review' },
+  reviewBackend: { kind: 'temporal' },
 };
 
 /** A trimmed but realistic `pull_request` payload; extra fields must be dropped by the parse. */

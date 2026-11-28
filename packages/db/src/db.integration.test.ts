@@ -36,11 +36,15 @@ describe.skipIf(adminUrl === '')('Postgres (integration)', { timeout: 30_000 }, 
 
   it('applies the migrations once', async () => {
     const first = await migrate(database.sql);
-    expect(first.applied).toEqual(['0001_initial.sql', '0002_finding_feedback.sql']);
+    expect(first.applied).toEqual([
+      '0001_initial.sql',
+      '0002_finding_feedback.sql',
+      '0003_triage_spend.sql',
+    ]);
     const second = await migrate(database.sql);
     expect(second).toEqual({
       applied: [],
-      alreadyApplied: ['0001_initial.sql', '0002_finding_feedback.sql'],
+      alreadyApplied: ['0001_initial.sql', '0002_finding_feedback.sql', '0003_triage_spend.sql'],
     });
   });
 

@@ -1,7 +1,26 @@
+export {
+  ActionsDispatchError,
+  actionsReviewStarter,
+  createActionsReviewStarter,
+  createDispatchRequest,
+  REVIEW_DISPATCH_REF,
+  REVIEW_DISPATCH_WORKFLOW,
+  ReviewDispatchInputsSchema,
+  reviewDispatchInputs,
+  reviewRequestFromDispatchInputs,
+  type ActionsReviewStarterOptions,
+  type DispatchRequest,
+  type ReviewDispatchInputs,
+} from './actions-dispatch.js';
 export { AUDIT_ACTIONS, createLogAuditSink, type AuditEntry, type AuditSink } from './audit.js';
 export {
   GITHUB_APP_CREDENTIAL_VARS,
   loadGitHubAppConfig,
+  loadGitHubAppCredentials,
+  REVIEW_BACKENDS,
+  type GitHubAppCredentials,
+  type ReviewBackend,
+  type ReviewBackendKind,
   loadReceiverConfig,
   loadReceiverPort,
   type GitHubAppConfig,

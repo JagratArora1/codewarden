@@ -1,6 +1,7 @@
 import {
   bigint,
   boolean,
+  doublePrecision,
   integer,
   jsonb,
   numeric,
@@ -8,7 +9,9 @@ import {
   text,
   timestamp,
   unique,
+  uuid,
 } from 'drizzle-orm/pg-core';
+import { SPEND_SOURCES, TRIAGE_PROVIDERS } from '@codewarden/core';
 
 /**
  * Typed table definitions for queries. The schema itself is created by the SQL files in
@@ -178,6 +181,35 @@ export const auditLog = pgTable('audit_log', {
   requestId: text('request_id'),
 });
 
+export const SPEND_KINDS = ['seed', 'reserve', 'settle', 'release', 'exhausted'] as const;
+export const SPEND_ORIGINS = ['postgres', 'file-import'] as const;
+
+/**
+ * The lifetime spend ledger (migration 0003, D77): the file ledger's entries as rows, plus `seed`
+ * markers written by the file import. Append-only; amounts are doubles like the JSON file's.
+ */
+export const triageSpend = pgTable(
+  'triage_spend',
+  {
+    id: id(),
+    kind: text('kind', { enum: SPEND_KINDS }).notNull(),
+    entryId: uuid('entry_id'),
+    at: at('at').notNull(),
+    provider: text('provider', { enum: TRIAGE_PROVIDERS }),
+    source: text('source', { enum: SPEND_SOURCES }),
+    model: text('model'),
+    usd: doublePrecision('usd'),
+    inputTokens: bigint('input_tokens', { mode: 'number' }),
+    cacheReadTokens: bigint('cache_read_tokens', { mode: 'number' }),
+    cacheWriteTokens: bigint('cache_write_tokens', { mode: 'number' }),
+    outputTokens: bigint('output_tokens', { mode: 'number' }),
+    limitUsd: doublePrecision('limit_usd'),
+    origin: text('origin', { enum: SPEND_ORIGINS }).notNull(),
+    recordedAt: at('recorded_at').notNull().defaultNow(),
+  },
+  (table) => [unique().on(table.kind, table.entryId)],
+);
+
 export const TABLES = {
   installations,
   repositories,
@@ -188,4 +220,5 @@ export const TABLES = {
   usageLedger,
   webhookDeliveries,
   auditLog,
+  triageSpend,
 } as const;

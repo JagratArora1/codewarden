@@ -32,11 +32,22 @@ export {
   repositories,
   REVIEW_STATUSES,
   reviews,
+  SPEND_KINDS,
+  SPEND_ORIGINS,
   TABLES,
+  triageSpend,
   usageLedger,
   webhookDeliveries,
   type AuditDetails,
 } from './schema.js';
+export {
+  createPgSpendLedger,
+  importFileSpendLedger,
+  NOT_SEEDED_MESSAGE,
+  PG_SPEND_LEDGER_PATH,
+  type PgSpendLedgerOptions,
+  type SpendImportResult,
+} from './spend.js';
 export {
   createPgReviewLimiter,
   createPgUsageStore,

@@ -1,6 +1,7 @@
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { createLogger, loadCoreConfig } from '@codewarden/core';
+import { ActionsDispatchError } from './actions-dispatch.js';
 import { createLogAuditSink, type AuditSink } from './audit.js';
 import type { ReceiverConfig } from './config.js';
 import { createMemoryDeliveryStore, type DeliveryStore } from './deliveries.js';
@@ -201,7 +202,16 @@ export function createReceiver(config: ReceiverConfig, deps: ReceiverDeps = {}):
           log.warn(ids, 'review queue unavailable');
           return c.json({ error: 'review queue unavailable' }, 503);
         }
-        log.error({ ...ids, error: errorName(error) }, 'webhook handling failed');
+        log.error(
+          {
+            ...ids,
+            error: errorName(error),
+            // The dispatch's HTTP status (401 token, 403 permission, 404 repo or workflow, 422
+            // inputs); never the token or the response body.
+            ...(error instanceof ActionsDispatchError ? { status: error.status ?? null } : {}),
+          },
+          'webhook handling failed',
+        );
         return c.json({ error: 'internal error' }, 500);
       }
     },
