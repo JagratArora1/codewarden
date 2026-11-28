@@ -39,6 +39,8 @@ import { TRIAGE_FILE } from './triage.js';
 
 /** The check run's name in the PR's checks list. */
 export const CHECK_NAME = 'codewarden';
+/** The title of a check run concluded after a failed review (fixed text). */
+export const REVIEW_FAILED_TITLE = 'Review failed';
 /** A shown finding at this severity or above fails the check run. */
 export const FAIL_AT: Severity = 'high';
 const MAX_INLINE_COMMENTS = 30;
@@ -58,6 +60,18 @@ const CheckRunSchema = z.object({
   status: z.string(),
 });
 const CheckRunListSchema = z.object({ check_runs: z.array(CheckRunSchema) });
+/** What `reviewCompleted` reads from each listed check run. */
+const FinishedCheckRunListSchema = z.object({
+  check_runs: z.array(
+    z.object({
+      external_id: z.string().nullable(),
+      status: z.string(),
+      conclusion: z.string().nullable(),
+      app: z.object({ slug: z.string() }).nullable().optional(),
+      output: z.object({ title: z.string().nullable().optional() }).nullable().optional(),
+    }),
+  ),
+});
 const AuthoredSchema = z.array(
   z.object({ body: z.string().nullable(), user: z.object({ login: z.string() }).nullable() }),
 );
@@ -169,6 +183,41 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
           details,
         });
   return {
+    /**
+     * Whether this commit's review already finished: a completed `codewarden` check run with this
+     * review's ID, created by this App, that isn't a failed review's. The hosted runner (D80) uses
+     * it as Temporal uses `ALLOW_DUPLICATE_FAILED_ONLY`: a finished review is not repeated, a
+     * failed one may run again. Checking the App's slug means no other App's check run can stand
+     * in for a review.
+     */
+    async reviewCompleted(request: ReviewRequest): Promise<boolean> {
+      const { owner, repo } = ownerAndRepo(request.repositoryFullName);
+      const externalId = reviewWorkflowId(request);
+      const slug = await deps.github.appSlug();
+      const listed = FinishedCheckRunListSchema.parse(
+        (
+          await deps.github
+            .api(request.installationId)
+            .request('GET /repos/{owner}/{repo}/commits/{ref}/check-runs', {
+              owner,
+              repo,
+              ref: request.headSha,
+              check_name: CHECK_NAME,
+              filter: 'all',
+              per_page: PAGE_SIZE,
+            })
+        ).data,
+      );
+      return listed.check_runs.some(
+        (run) =>
+          run.external_id === externalId &&
+          run.app?.slug === slug &&
+          run.status === 'completed' &&
+          run.conclusion !== null &&
+          !(run.conclusion === 'neutral' && run.output?.title === REVIEW_FAILED_TITLE),
+      );
+    },
+
     /** Creates the check run `in_progress`, or reuses the one this workflow already created. */
     async startCheckRun(request: ReviewRequest): Promise<CheckRun> {
       const api = deps.github.api(request.installationId);
@@ -221,7 +270,7 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
           status: 'completed',
           conclusion: input.conclusion,
           output: {
-            title: 'Review failed',
+            title: REVIEW_FAILED_TITLE,
             summary:
               'codewarden could not finish reviewing this commit. Push a new commit to try again.',
           },

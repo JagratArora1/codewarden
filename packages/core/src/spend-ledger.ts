@@ -37,7 +37,7 @@ const model = z.string().min(1).max(100);
 const provider = z.enum(TRIAGE_PROVIDERS);
 const source = z.enum(SPEND_SOURCES);
 
-const LedgerEntrySchema = z.discriminatedUnion('type', [
+export const SpendLedgerEntrySchema = z.discriminatedUnion('type', [
   z.strictObject({
     v: z.literal(1),
     type: z.literal('reserve'),
@@ -70,7 +70,7 @@ const LedgerEntrySchema = z.discriminatedUnion('type', [
     limitUsd: usd,
   }),
 ]);
-type LedgerEntry = z.infer<typeof LedgerEntrySchema>;
+export type SpendLedgerEntry = z.infer<typeof SpendLedgerEntrySchema>;
 
 export interface SpendTotals {
   /** Settled calls plus open reservations: what the cap is checked against. */
@@ -120,7 +120,7 @@ export interface SpendLedger {
 }
 
 export function computeTotals(
-  entries: readonly LedgerEntry[],
+  entries: readonly SpendLedgerEntry[],
   forProvider: TriageProvider,
 ): SpendTotals {
   const reserved = new Map<string, number>();
@@ -177,8 +177,14 @@ export interface FileSpendLedgerOptions {
 const errnoCode = (error: unknown): unknown =>
   typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
 
+/** The file ledger, which can also hand over its entries (for `npm run ledger:import-file`). */
+export interface FileSpendLedger extends SpendLedger {
+  /** Every entry, validated, read under the lock; a missing file has none. */
+  entries(): Promise<SpendLedgerEntry[]>;
+}
+
 /** The ledger in a local file (default `~/.codewarden/spend-ledger.jsonl`). */
-export function createFileSpendLedger(options: FileSpendLedgerOptions): SpendLedger {
+export function createFileSpendLedger(options: FileSpendLedgerOptions): FileSpendLedger {
   const { path } = options;
   const lockPath = `${path}.lock`;
   const now = options.now ?? (() => new Date());
@@ -222,7 +228,7 @@ export function createFileSpendLedger(options: FileSpendLedgerOptions): SpendLed
     }
   }
 
-  async function readEntries(): Promise<LedgerEntry[]> {
+  async function readEntries(): Promise<SpendLedgerEntry[]> {
     let text: string;
     try {
       text = await readFile(path, 'utf8');
@@ -230,7 +236,7 @@ export function createFileSpendLedger(options: FileSpendLedgerOptions): SpendLed
       if (errnoCode(error) === 'ENOENT') return [];
       throw new SpendLedgerError('the spend ledger could not be read', { cause: error });
     }
-    const entries: LedgerEntry[] = [];
+    const entries: SpendLedgerEntry[] = [];
     for (const [index, line] of text.split('\n').entries()) {
       if (line.trim() === '') continue;
       let json: unknown;
@@ -239,7 +245,7 @@ export function createFileSpendLedger(options: FileSpendLedgerOptions): SpendLed
       } catch {
         throw new SpendLedgerError(`line ${String(index + 1)} of the spend ledger is not JSON`);
       }
-      const parsed = LedgerEntrySchema.safeParse(json);
+      const parsed = SpendLedgerEntrySchema.safeParse(json);
       if (!parsed.success) {
         throw new SpendLedgerError(
           `line ${String(index + 1)} of the spend ledger is not a valid entry`,
@@ -251,8 +257,8 @@ export function createFileSpendLedger(options: FileSpendLedgerOptions): SpendLed
   }
 
   /** Never writes a line `readEntries` would reject (a NaN cost would block every later call). */
-  async function append(entry: LedgerEntry): Promise<void> {
-    const checked = LedgerEntrySchema.safeParse(entry);
+  async function append(entry: SpendLedgerEntry): Promise<void> {
+    const checked = SpendLedgerEntrySchema.safeParse(entry);
     if (!checked.success) throw new SpendLedgerError('refused to write an invalid ledger entry');
     try {
       await appendFile(path, `${JSON.stringify(checked.data)}\n`, {
@@ -268,6 +274,7 @@ export function createFileSpendLedger(options: FileSpendLedgerOptions): SpendLed
 
   return {
     path,
+    entries: () => withLock(readEntries),
     totals: (forProvider) => withLock(async () => computeTotals(await readEntries(), forProvider)),
     reserve: (request) =>
       withLock(async (): Promise<ReserveResult> => {
@@ -321,4 +328,13 @@ export function createFileSpendLedger(options: FileSpendLedgerOptions): SpendLed
       ),
     release: (id) => withLock(() => append({ v: 1, type: 'release', id, at: stamp() })),
   };
+}
+
+/**
+ * Every entry of the ledger file at `path`, validated exactly as the file ledger reads them, under
+ * its lock (so a concurrent append is never half-read). A missing file has no entries; a corrupt
+ * one throws `SpendLedgerError`. Used to seed the Postgres ledger (`npm run ledger:import-file`).
+ */
+export function readSpendLedgerEntries(path: string): Promise<SpendLedgerEntry[]> {
+  return createFileSpendLedger({ path }).entries();
 }

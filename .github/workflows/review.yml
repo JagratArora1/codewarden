@@ -1,0 +1,159 @@
+# Hosted mode (D80): one pull-request review per run, dispatched by the Vercel receiver with
+# CODEWARDEN_REVIEW_BACKEND=actions. It runs `npm run review:once`: the same activities as the
+# Temporal workflow (check run, checkout, sandboxed scan, triage, review), then exits.
+#
+# Security:
+# - Inputs are untrusted strings. They reach the shell only through `env:` (never `${{ }}` in a
+#   `run:` line), and `review:once` validates them with zod before anything uses them.
+# - Scanned code is never executed: it is checked out by `review:once` (no hooks, no symlinks, no
+#   submodules, size limits; D51) and only read by the scanners in the Docker sandbox (D57).
+# - The workflow token reads this repository and its packages only. The App key mints the
+#   installation tokens for the reviewed repository; the triage key is optional.
+# - Every action is pinned to the full commit SHA of a release older than 14 days.
+name: Review
+
+run-name: Review ${{ inputs.repo_full_name }}#${{ inputs.pr_number }} at ${{ inputs.head_sha }}
+
+on:
+  workflow_dispatch:
+    # The receiver sends exactly these 10 string inputs (reviewDispatchInputs in
+    # apps/github-app/src/actions-dispatch.ts); keep both lists in sync.
+    inputs:
+      delivery_id:
+        description: GitHub delivery ID of the webhook
+        required: true
+        type: string
+      installation_id:
+        description: App installation ID
+        required: true
+        type: string
+      repo_id:
+        description: Repository ID
+        required: true
+        type: string
+      repo_full_name:
+        description: Repository owner/name
+        required: true
+        type: string
+      repo_private:
+        description: Whether the repository is private (true or false)
+        required: true
+        type: string
+      pr_number:
+        description: Pull request number
+        required: true
+        type: string
+      head_sha:
+        description: Head commit SHA
+        required: true
+        type: string
+      base_sha:
+        description: Base commit SHA
+        required: true
+        type: string
+      action:
+        description: The pull_request action that triggered the review
+        required: true
+        type: string
+      from_fork:
+        description: Whether the head is in a fork (true or false)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+# One review per (repository, PR, head commit) at a time; a second dispatch waits, then finds
+# the review finished and exits early.
+concurrency:
+  group: review-${{ inputs.repo_id }}-${{ inputs.pr_number }}-${{ inputs.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    name: Review the pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # The dispatched ref (main): codewarden's own code, never the reviewed repository's.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # .npmrc sets ignore-scripts=true, so no dependency install script runs.
+      - name: Install dependencies
+        run: npm ci
+
+      # The inputs as JSON, through the environment; not echoed. Validated before the slow steps.
+      - name: Write and validate the review request
+        env:
+          REQUEST_INPUTS: ${{ toJSON(inputs) }}
+        run: |
+          printf '%s' "$REQUEST_INPUTS" > "$RUNNER_TEMP/review-request.json"
+          npm run -s review:once -- --request-json "$RUNNER_TEMP/review-request.json" --validate-only
+
+      # The image CI pushed from main (ci.yml, publish-sandbox-image). If it can't be pulled, it is
+      # built here instead (about as long as CI's build; no layer cache without a third-party action).
+      - name: Get the sandbox image
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/codewarden-scanners:main"
+          if printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin \
+            && docker pull --quiet "$image"; then
+            docker tag "$image" codewarden-scanners:hosted
+          else
+            echo "::warning title=Sandbox image::Could not pull the published image; building it here."
+            npm run sandbox:build
+            docker tag codewarden-scanners:local codewarden-scanners:hosted
+          fi
+          docker logout ghcr.io || true
+
+      # The sandbox has no network, so OSV-Scanner reads an offline database, refreshed weekly.
+      - name: Week of the OSV database
+        id: week
+        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the OSV offline database
+        id: osv
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/osv-db
+          key: osv-db-npm-${{ steps.week.outputs.week }}
+
+      - name: Download the OSV offline database (npm)
+        if: steps.osv.outputs.cache-hit != 'true'
+        run: npm run osv-db:refresh -- "$RUNNER_TEMP/osv-db" npm
+
+      - name: Save the OSV offline database
+        if: steps.osv.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/osv-db
+          key: osv-db-npm-${{ steps.week.outputs.week }}
+
+      # Repository secrets can't start with GITHUB_, so the App's are stored as CODEWARDEN_APP_*.
+      # Without CODEWARDEN_OPENAI_API_KEY (and the CODEWARDEN_TRIAGE_PROVIDER variable set to
+      # openai), triage is off and the review posts unreviewed scanner findings.
+      - name: Review
+        env:
+          NODE_ENV: production
+          GITHUB_APP_ID: ${{ secrets.CODEWARDEN_APP_ID }}
+          GITHUB_APP_PRIVATE_KEY: ${{ secrets.CODEWARDEN_APP_PRIVATE_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.CODEWARDEN_OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ''
+          CODEWARDEN_TRIAGE_PROVIDER: ${{ vars.CODEWARDEN_TRIAGE_PROVIDER }}
+          CODEWARDEN_SANDBOX: docker
+          CODEWARDEN_SANDBOX_IMAGE: codewarden-scanners:hosted
+          CODEWARDEN_OSV_DB_DIR: ${{ runner.temp }}/osv-db
+          CODEWARDEN_WORKSPACE_DIR: ${{ runner.temp }}/reviews
+          CODEWARDEN_SCAN_TIMEOUT_SECONDS: '900'
+          CODEWARDEN_SANDBOX_CPUS: '2'
+        run: npm run -s review:once -- --request-json "$RUNNER_TEMP/review-request.json"
