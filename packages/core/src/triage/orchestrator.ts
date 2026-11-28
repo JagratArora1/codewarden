@@ -1,14 +1,17 @@
 import type { Logger } from 'pino';
+import type { TriageProvider } from '../config.js';
 import type { Finding } from '../finding.js';
 import { BudgetGuard, priceUsage, type CallCost } from '../pricing.js';
 import type { KnownSecret } from '../redaction.js';
+import { SpendLedgerError } from '../spend-ledger.js';
 import {
-  callTriage,
   TriageApiError,
   type CallMeta,
   type CreateMessage,
   type TriageCallResult,
 } from './client.js';
+import { LifetimeBudgetExceededError } from './lifetime-budget.js';
+import { anthropicTriageClient, type LifetimeBudgetStatus, type TriageClient } from './provider.js';
 import {
   buildTriagePrompt,
   PROMPT_VERSION,
@@ -28,8 +31,7 @@ import type { Effort } from '../config.js';
 
 export const DEFAULT_TRIAGE_CONCURRENCY = 4;
 
-export interface TriageRunOptions {
-  readonly create: CreateMessage;
+interface TriageRunSettings {
   readonly model: string;
   readonly effort: Effort;
   /** The scanned checkout, for code windows. */
@@ -42,7 +44,20 @@ export interface TriageRunOptions {
   readonly concurrency?: number;
   readonly logger?: Logger;
   readonly now?: () => number;
+  /** Aborts requests in flight (the MCP server's cancellation); the rest fail fast. */
+  readonly signal?: AbortSignal | undefined;
 }
+
+/**
+ * The model is reached through a `TriageClient` (the provider seam, D77). Callers that only have
+ * an Anthropic transport may pass `create`, which is the same as
+ * `client: anthropicTriageClient(create)`.
+ */
+export type TriageRunOptions = TriageRunSettings &
+  (
+    | { readonly client: TriageClient; readonly create?: undefined }
+    | { readonly create: CreateMessage; readonly client?: undefined }
+  );
 
 export const TRIAGE_STATUSES = [
   'triaged',
@@ -71,6 +86,10 @@ export interface TriageRun {
   readonly costUsd: number;
   readonly costEstimated: boolean;
   readonly promptVersion: string;
+  /** Who answered (absent in runs built before the provider seam). */
+  readonly provider?: TriageProvider;
+  /** Where the lifetime cap stands after the run, when one applies (D77). */
+  readonly lifetimeBudget?: LifetimeBudgetStatus | undefined;
 }
 
 /** The share of prompt tokens served from the cache. */
@@ -90,6 +109,7 @@ export function triageLogFields(
   finding: Finding,
   result: TriageCallResult,
   cost: CallCost,
+  provider: TriageProvider = 'anthropic',
 ): Record<string, unknown> {
   const { meta } = result;
   const sum = (pick: (u: CallMeta['usage'][number]) => number) =>
@@ -98,6 +118,7 @@ export function triageLogFields(
     event: 'triage.call',
     findingId: finding.id,
     requestId: meta.requestId,
+    provider,
     outcome: result.kind,
     ...(result.kind === 'refusal' ? { refusalCategory: result.category } : {}),
     requestedModel: meta.requestedModel,
@@ -142,10 +163,16 @@ const skipped = (finding: Finding, status: TriageStatus, note: string): TriagedF
   meta: undefined,
 });
 
+function clientOf(options: TriageRunOptions): TriageClient {
+  if (options.client !== undefined) return options.client;
+  return anthropicTriageClient(options.create);
+}
+
 export async function triageFindings(
   findings: readonly Finding[],
   options: TriageRunOptions,
 ): Promise<TriageRun> {
+  const client = clientOf(options);
   const budget = new BudgetGuard(options.budgetUsd);
   const reviewContext = renderReviewContext(options.reviewContext);
   const results: (TriagedFinding | undefined)[] = findings.map(() => undefined);
@@ -171,13 +198,42 @@ export async function triageFindings(
     const prompt = buildTriagePrompt(reviewContext, renderFinding(finding, window));
     let result: TriageCallResult;
     try {
-      result = await callTriage(
-        options.create,
+      result = await client.triage(
         prompt,
-        { model: options.model, effort: options.effort },
+        {
+          model: options.model,
+          effort: options.effort,
+          ...(options.signal === undefined ? {} : { signal: options.signal }),
+        },
         options.now,
       );
     } catch (error) {
+      if (error instanceof LifetimeBudgetExceededError || error instanceof SpendLedgerError) {
+        // Never sent: the lifetime cap (D77) would be passed, or the ledger can't vouch for it.
+        const exhausted = error instanceof LifetimeBudgetExceededError;
+        options.logger?.warn(
+          {
+            event: exhausted ? 'triage.budget_exhausted' : 'triage.ledger_unavailable',
+            findingId: finding.id,
+            provider: client.provider,
+          },
+          exhausted
+            ? 'triage call refused by the lifetime budget'
+            : 'triage call refused: the spend ledger is unavailable',
+        );
+        const note = exhausted
+          ? 'the lifetime triage budget is used up'
+          : 'the spend ledger is unavailable';
+        return {
+          ...skipped(finding, 'needs-human', note),
+          outcome: needsHuman(
+            finding,
+            exhausted
+              ? 'The lifetime triage budget is used up, so this finding was not sent to the model; review it manually.'
+              : 'The spend ledger could not be checked, so this finding was not sent to the model; review it manually.',
+          ),
+        };
+      }
       if (!(error instanceof TriageApiError)) throw error;
       if (error.status === 401 || error.status === 403)
         unavailable = `triage unavailable: ${error.message}`;
@@ -198,10 +254,10 @@ export async function triageFindings(
         ),
       };
     }
-    const cost = priceUsage(result.meta.usage);
+    const cost = priceUsage(result.meta.usage, { provider: client.provider });
     budget.record(cost.usd);
     costEstimated ||= cost.estimated;
-    options.logger?.info(triageLogFields(finding, result, cost), 'triage call');
+    options.logger?.info(triageLogFields(finding, result, cost, client.provider), 'triage call');
     switch (result.kind) {
       case 'verdict':
         return {
@@ -253,11 +309,19 @@ export async function triageFindings(
   await Promise.all(workers);
 
   const done = results.filter((r): r is TriagedFinding => r !== undefined);
+  let lifetimeBudget: LifetimeBudgetStatus | undefined;
+  try {
+    lifetimeBudget = await client.lifetimeBudget?.status();
+  } catch (error) {
+    if (!(error instanceof SpendLedgerError)) throw error;
+  }
   return {
     results: done,
     calls: budget.calls,
     costUsd: budget.spentUsd,
     costEstimated,
     promptVersion: PROMPT_VERSION,
+    provider: client.provider,
+    ...(client.lifetimeBudget === undefined ? {} : { lifetimeBudget }),
   };
 }

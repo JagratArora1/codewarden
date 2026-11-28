@@ -33,6 +33,15 @@ webhook receiver; it serves a health check until the hosted deployment (M8).
   Prompt caching, per-call cost and latency, per-PR and per-day budgets, server-side refusal
   fallbacks. Secret and scanner-critical findings can never be dismissed by the model. Without an
   API key, reviews post unreviewed scanner findings and say so.
+- **A second triage provider, under a hard lifetime cap** _(built; D77)_: set
+  `CODEWARDEN_TRIAGE_PROVIDER=openai` and `OPENAI_API_KEY` to triage with OpenAI (default
+  `gpt-6-luna`, the cheapest current model with structured outputs) through the same prompt,
+  envelopes, redaction, schema and policy. Claude stays the default. OpenAI spend is capped for
+  the project's lifetime (`CODEWARDEN_LIFETIME_BUDGET_USD`, default US$1) by a spend ledger that
+  the CLI, the worker, the MCP server and live evals share: each call first reserves its
+  worst-case cost, and a call that could pass the cap is never sent (the finding becomes
+  needs_human). Reviews, check runs, the CLI summary and MCP results say first when the budget is
+  80% spent or used up.
 - **GitHub App** _(built)_: every PR gets a check run and one review with inline comments on the
   lines it changed, driven by a durable Temporal workflow. Reviews are idempotent (no duplicate
   comments on retries or later pushes), a forged webhook is rejected and audited, a crashed worker
@@ -128,16 +137,16 @@ npm run dev:cli -- scan change.diff --root path/to/repo --format sarif > results
 A directory is scanned whole. A file is read as a unified diff (`git diff`, `git format-patch` or
 `diff -u`) of the repository at `--root`, and only findings on changed lines are reported.
 
-| Option                  | Meaning                                                                          |
-| ----------------------- | -------------------------------------------------------------------------------- |
-| `--format text`         | Human-readable list, most severe first (default); scanner text is escaped        |
-| `--format json`         | Every finding and a summary per scanner                                          |
-| `--format sarif`        | SARIF 2.1.0, one run for codewarden; validates against core's SARIF schema       |
-| `--fail-on <severity>`  | `critical`, `high` (default), `medium`, `low`, `info`, or `never`                |
-| `--scanners <list>`     | Comma-separated subset of `semgrep,gitleaks,osv-scanner`                         |
-| `--honour-suppressions` | Respect `nosemgrep`, `gitleaks:allow` and `osv-scanner.toml` in the scanned code |
-| `--no-triage`           | Skip Claude triage (it runs only when `ANTHROPIC_API_KEY` is set)                |
-| `--model`, `--effort`   | Triage model and effort (default: `CODEWARDEN_TRIAGE_MODEL`, `_EFFORT`)          |
+| Option                  | Meaning                                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--format text`         | Human-readable list, most severe first (default); scanner text is escaped                                                                    |
+| `--format json`         | Every finding and a summary per scanner                                                                                                      |
+| `--format sarif`        | SARIF 2.1.0, one run for codewarden; validates against core's SARIF schema                                                                   |
+| `--fail-on <severity>`  | `critical`, `high` (default), `medium`, `low`, `info`, or `never`                                                                            |
+| `--scanners <list>`     | Comma-separated subset of `semgrep,gitleaks,osv-scanner`                                                                                     |
+| `--honour-suppressions` | Respect `nosemgrep`, `gitleaks:allow` and `osv-scanner.toml` in the scanned code                                                             |
+| `--no-triage`           | Skip triage (it runs only when the provider's key is set: `ANTHROPIC_API_KEY`, or `OPENAI_API_KEY` with `CODEWARDEN_TRIAGE_PROVIDER=openai`) |
+| `--model`, `--effort`   | Triage model and effort (default: `CODEWARDEN_TRIAGE_MODEL`, `_EFFORT`)                                                                      |
 
 Exit codes: **0** every scanner ran and no finding reached `--fail-on`; **1** every scanner ran
 and at least one finding did; **2** usage or configuration error, or a scanner failed (an

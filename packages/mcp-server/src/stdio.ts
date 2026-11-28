@@ -4,9 +4,10 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
   createLogger,
   createScanTarget,
-  hasAnthropicCredentials,
+  hasTriageCredentials,
   loadCoreConfig,
   type CreateMessage,
+  type CreateResponse,
   type Env,
   type ScanTarget,
 } from '@codewarden/core';
@@ -33,6 +34,7 @@ export interface StdioServerOptions {
   /** Default: `defaultScannerFor` (tests inject fake runners). */
   readonly createScannerFor?: (config: McpConfig) => (dir: string) => ScanTarget;
   readonly createMessage?: CreateMessage;
+  readonly createResponse?: CreateResponse;
 }
 
 /**
@@ -55,6 +57,7 @@ export async function startStdioServer(options: StdioServerOptions = {}): Promis
     scannerFor: (options.createScannerFor ?? defaultScannerFor)(config),
     logger,
     ...(options.createMessage === undefined ? {} : { createMessage: options.createMessage }),
+    ...(options.createResponse === undefined ? {} : { createResponse: options.createResponse }),
   });
   await server.connect(new StdioServerTransport(options.stdin, options.stdout));
   if (config.allowedRoots.length === 0) {
@@ -74,7 +77,9 @@ export async function startStdioServer(options: StdioServerOptions = {}): Promis
       event: 'mcp.started',
       sandbox: config.sandbox.mode,
       allowedRoots: config.allowedRoots.length,
-      triage: hasAnthropicCredentials(env),
+      triageProvider: core.triage.provider,
+      triage: hasTriageCredentials(env, core.triage.provider),
+      lifetimeBudgetUsd: core.lifetime.budgetUsd ?? null,
       sessionBudgetUsd: config.sessionBudgetUsd,
     },
     'codewarden MCP server listening on stdio',

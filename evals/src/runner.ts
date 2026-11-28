@@ -1,6 +1,7 @@
 import { join, resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import {
+  anthropicTriageClient,
   parseUnifiedDiff,
   triageFindings,
   type CreateMessage,
@@ -8,6 +9,7 @@ import {
   type ReviewContext,
   type ScannerRunner,
   type Severity,
+  type TriageClient,
 } from '@codewarden/core';
 import type { EvalCase } from './dataset.js';
 import { checkFix, type FixCheckResult } from './fix-check.js';
@@ -50,9 +52,8 @@ export interface EvalRun {
   readonly calls: number;
 }
 
-export interface RunOptions {
+interface RunSettings {
   readonly cases: readonly EvalCase[];
-  readonly create: CreateMessage;
   readonly model: string;
   readonly effort: Effort;
   /** The dataset directory (diff trees live under it). */
@@ -63,6 +64,21 @@ export interface RunOptions {
   readonly budgetUsd?: number;
   /** Re-runs scanners for `scanner-clears` fix checks; without it they are not applicable. */
   readonly fixRunner?: ScannerRunner;
+}
+
+/**
+ * The model is reached through a `TriageClient` (any provider, D77), or through an Anthropic
+ * `create` function (replay, recording or live), which is wrapped in `anthropicTriageClient`.
+ */
+export type RunOptions = RunSettings &
+  (
+    | { readonly client: TriageClient; readonly create?: undefined }
+    | { readonly create: CreateMessage; readonly client?: undefined }
+  );
+
+function clientOf(options: RunOptions): TriageClient {
+  if (options.client !== undefined) return options.client;
+  return anthropicTriageClient(options.create);
 }
 
 interface Group {
@@ -117,11 +133,12 @@ export async function runEval(options: RunOptions): Promise<EvalRun> {
   const results: CaseResult[] = [];
   let costUsd = 0;
   let calls = 0;
+  const client = clientOf(options);
   for (const group of groupByRoot(options)) {
     const run = await triageFindings(
       group.cases.map((evalCase) => evalCase.finding),
       {
-        create: options.create,
+        client,
         model: options.model,
         effort: options.effort,
         root: group.root,

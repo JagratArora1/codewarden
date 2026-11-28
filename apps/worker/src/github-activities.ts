@@ -5,7 +5,10 @@ import {
   CONFIDENCE_LEVELS,
   EXPLOITABILITY,
   isSeverityAtLeast,
+  lifetimeBudgetNotice,
+  PROVIDER_LABELS,
   SeveritySchema,
+  TRIAGE_PROVIDERS,
   VERDICTS,
   type Severity,
   type TriageVerdict,
@@ -71,12 +74,25 @@ const VerdictSchema = z.object({
   attackScenario: z.string().optional(),
   fix: z.object({ summary: z.string(), patch: z.string() }).optional(),
 });
+const LifetimeBudgetSchema = z.object({
+  provider: z.enum(TRIAGE_PROVIDERS),
+  limitUsd: z.number().min(0),
+  spentUsd: z.number().min(0),
+  remainingUsd: z.number().min(0),
+  exhausted: z.boolean(),
+});
 const TriageFileSchema = z.discriminatedUnion('status', [
-  z.object({ status: z.literal('skipped'), reason: z.string() }),
+  z.object({
+    status: z.literal('skipped'),
+    reason: z.string(),
+    provider: z.enum(TRIAGE_PROVIDERS).optional(),
+  }),
   z.object({
     status: z.literal('run'),
+    provider: z.enum(TRIAGE_PROVIDERS).optional(),
     model: z.string().max(64).optional(),
     costUsd: z.number(),
+    lifetimeBudget: LifetimeBudgetSchema.optional(),
     results: z.array(
       z.object({
         findingId: z.string(),
@@ -240,6 +256,16 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
           : triage.reason === 'daily-budget'
             ? 'daily-budget'
             : 'no-credentials';
+      const reviewer = PROVIDER_LABELS[triage.provider ?? 'anthropic'];
+      // Fixed text with numbers only (D77): GitHub emails the owner about the review.
+      const budgetNotice =
+        triage.status === 'run'
+          ? lifetimeBudgetNotice(
+              triage.lifetimeBudget === undefined
+                ? undefined
+                : { ...triage.lifetimeBudget, firstExhaustion: false },
+            )?.text
+          : undefined;
 
       const reviewed = report.findings.map((finding) => {
         const result = results.get(finding.id);
@@ -291,6 +317,7 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
               listed: inBody,
               collapsed,
               triage: mode,
+              budgetNotice,
             }),
             comments: comments.map(({ reviewed: item, line }) => ({
               path: item.finding.location.path,
@@ -300,6 +327,7 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
                 item,
                 mode,
                 triage.status === 'run' ? triage.model : undefined,
+                reviewer,
               ),
             })),
           });
@@ -339,6 +367,8 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
           collapsed,
           triage: mode,
           costUsd: triage.status === 'run' ? triage.costUsd : 0,
+          budgetNotice,
+          reviewer,
         }),
       });
       await audit(request, 'check_run.completed', {

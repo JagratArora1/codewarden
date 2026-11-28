@@ -29,6 +29,13 @@ const UNREVIEWED: Record<Exclude<TriageMode, 'run'>, string> = {
   'daily-budget': "today's triage budget for this installation is spent",
 };
 
+/** Who triages, as named in review text: Claude by default, OpenAI with that provider (D77). */
+export const DEFAULT_REVIEWER = 'Claude';
+
+/** The lifetime-budget notice (D77) as a review's or check run's first line. Fixed text. */
+const noticeLines = (notice: string | undefined): string[] =>
+  notice === undefined ? [] : [`**${notice}**`];
+
 export const findingMarker = (id: string): string => `<!-- codewarden:finding:${id} -->`;
 export const reviewMarker = (workflowId: string): string =>
   `<!-- codewarden:review:${workflowId.replace(/[^A-Za-z0-9:]/gu, '')} -->`;
@@ -94,13 +101,13 @@ export function commentLine(finding: Finding, added: readonly LineRange[]): numb
 const text = (value: string, max: number): string => sanitiseForMarkdown(value, max);
 const label = (value: string): string => value.replaceAll('_', ' ');
 
-function triageLines(reviewed: ReviewedFinding, triage: TriageMode): string[] {
+function triageLines(reviewed: ReviewedFinding, triage: TriageMode, reviewer: string): string[] {
   const { verdict } = reviewed;
   if (verdict === undefined) {
     return [
       triage !== 'run'
-        ? `_Not reviewed by Claude: ${UNREVIEWED[triage]}._`
-        : `_Not reviewed by Claude: ${text(reviewed.note ?? 'skipped', 200)}._`,
+        ? `_Not reviewed by ${reviewer}: ${UNREVIEWED[triage]}._`
+        : `_Not reviewed by ${reviewer}: ${text(reviewed.note ?? 'skipped', 200)}._`,
     ];
   }
   const lines = [
@@ -127,12 +134,14 @@ function dependencyLine(finding: Finding): string | undefined {
 
 /**
  * An inline review comment for one finding, ending with its hidden markers. `model` is the
- * triage model, named in the meta marker when this finding has a verdict.
+ * triage model, named in the meta marker when this finding has a verdict; `reviewer` names the
+ * provider in the "not reviewed" line.
  */
 export function renderFindingComment(
   reviewed: ReviewedFinding,
   triage: TriageMode,
   model?: string,
+  reviewer: string = DEFAULT_REVIEWER,
 ): string {
   const { finding } = reviewed;
   const lines = [
@@ -143,7 +152,7 @@ export function renderFindingComment(
   const dependency = dependencyLine(finding);
   if (dependency !== undefined) lines.push(`**Package:** ${dependency}`);
   lines.push(
-    ...triageLines(reviewed, triage),
+    ...triageLines(reviewed, triage, reviewer),
     findingMarker(finding.id) +
       findingMetaMarker({
         tool: finding.tool,
@@ -161,12 +170,15 @@ export interface ReviewSummaryInput {
   readonly listed: readonly ReviewedFinding[];
   readonly collapsed: number;
   readonly triage: TriageMode;
+  /** The lifetime-budget notice (D77), shown first when the budget is used up or 80% spent. */
+  readonly budgetNotice?: string | undefined;
 }
 
 /** The review body: counts, the findings without an inline comment, and the hidden markers. */
 export function renderReviewBody(input: ReviewSummaryInput): string {
   const total = input.inline.length + input.listed.length;
   const lines = [
+    ...noticeLines(input.budgetNotice),
     `**codewarden** found ${String(total)} new finding${total === 1 ? '' : 's'} in this commit` +
       (input.inline.length > 0 ? ` (${String(input.inline.length)} commented inline).` : '.'),
   ];
@@ -198,6 +210,10 @@ export interface CheckOutputInput {
   readonly collapsed: number;
   readonly triage: TriageMode;
   readonly costUsd: number;
+  /** The lifetime-budget notice (D77), shown first when the budget is used up or 80% spent. */
+  readonly budgetNotice?: string | undefined;
+  /** Who triages (default Claude). */
+  readonly reviewer?: string | undefined;
 }
 
 /** The check run's title and summary. */
@@ -217,10 +233,12 @@ export function renderCheckOutput(input: CheckOutputInput): { title: string; sum
         ? 'No findings'
         : `${String(input.shown.length)} finding${input.shown.length === 1 ? '' : 's'}`;
   const lines = [
+    ...noticeLines(input.budgetNotice),
     input.shown.length === 0
       ? 'No findings on the lines this pull request changes.'
       : `Findings: ${bySeverity}.`,
   ];
+  const reviewer = input.reviewer ?? DEFAULT_REVIEWER;
   if (input.collapsed > 0)
     lines.push(`Likely false positives (not commented): ${String(input.collapsed)}.`);
   if (!input.scan.complete) {
@@ -230,8 +248,8 @@ export function renderCheckOutput(input: CheckOutputInput): { title: string; sum
   }
   lines.push(
     input.triage !== 'run'
-      ? `Claude triage: not run, ${UNREVIEWED[input.triage]} (findings are unreviewed scanner output).`
-      : `Claude triage: on, $${input.costUsd.toFixed(4)} at API list prices.`,
+      ? `${reviewer} triage: not run, ${UNREVIEWED[input.triage]} (findings are unreviewed scanner output).`
+      : `${reviewer} triage: on, $${input.costUsd.toFixed(4)} at API list prices.`,
   );
   return { title, summary: lines.join('\n\n') };
 }

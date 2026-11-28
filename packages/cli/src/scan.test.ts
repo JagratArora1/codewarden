@@ -4,16 +4,18 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+  createFileSpendLedger,
   createLocalRunner,
   FindingSchema,
   readSarif,
   SarifLogSchema,
   type ApiMessage,
   type CreateMessage,
+  type CreateResponse,
   type ScannerBinary,
   type ScannerTool,
 } from '@codewarden/core';
-import { createScanHandler } from './scan.js';
+import { createScanHandler, type ScanHandlerDeps } from './scan.js';
 import type { ScanOptions } from './options.js';
 // Test-only helpers from core's sources (not part of its public API).
 import { fixtureSecret, withFixtureSecret } from '../../core/src/test-support/fixture-secret.js';
@@ -78,6 +80,7 @@ function run(
   overrides: Partial<Record<ScannerTool, ScannerBinary>> = {},
   env = {},
   createMessage?: CreateMessage,
+  extra: Partial<ScanHandlerDeps> = {},
 ) {
   const out: string[] = [];
   const err: string[] = [];
@@ -97,6 +100,7 @@ function run(
     writeOut: (text) => out.push(text),
     writeErr: (text) => err.push(text),
     ...(createMessage === undefined ? {} : { createMessage }),
+    ...extra,
   });
   const full: ScanOptions = {
     format: 'text',
@@ -352,5 +356,104 @@ describe('codewarden scan with triage (fake model)', E2E, () => {
     };
     expect(document.triage).toMatchObject({ status: 'run', calls: 9 });
     expect(document.triage.results).toHaveLength(9);
+  });
+});
+
+describe('codewarden scan with OpenAI under the lifetime cap (mocked usage, D77)', E2E, () => {
+  const verdict = JSON.stringify({
+    verdict: 'true_positive',
+    severity: 'high',
+    exploitability: 'exploitable',
+    confidence: 'medium',
+    reasoning: 'Input reaches the sink.',
+    attackScenario: null,
+    fix: null,
+  });
+  // Each call bills 4,000 input and 16,000 output tokens: about US$0.0084 on gpt-6-luna.
+  const fakeOpenAI =
+    (sent: unknown[]): CreateResponse =>
+    (params) => {
+      sent.push(params);
+      return Promise.resolve({
+        id: 'resp_fake',
+        model: params.model ?? 'gpt-6-luna',
+        status: 'completed',
+        incomplete_details: null,
+        output: [
+          { type: 'message', content: [{ type: 'output_text', text: verdict }] } as {
+            type: string;
+          },
+        ],
+        usage: {
+          input_tokens: 4000,
+          input_tokens_details: { cached_tokens: 0 },
+          output_tokens: 16_000,
+        },
+      });
+    };
+  const env = (limit: string) => ({
+    CODEWARDEN_TRIAGE_PROVIDER: 'openai',
+    OPENAI_API_KEY: ['sk', 'test', 'not-a-key'].join('-'),
+    CODEWARDEN_LIFETIME_BUDGET_USD: limit,
+  });
+  const ledgerPath = () =>
+    join(mkdtempSync(join(tmpdir(), 'codewarden-cli-ledger-')), 'spend-ledger.jsonl');
+
+  it('says first in the summary that the budget is used up, and shows what is left', async () => {
+    const sent: unknown[] = [];
+    const spendLedger = createFileSpendLedger({ path: ledgerPath() });
+    const { out } = await run('.', { triage: true }, {}, env('0.02'), undefined, {
+      createResponse: fakeOpenAI(sent),
+      spendLedger,
+    });
+    expect(sent).toHaveLength(2);
+    const summary = out.slice(out.indexOf('NOTICE: '));
+    expect(summary.split('\n')[0]).toBe(
+      "NOTICE: codewarden's OpenAI triage budget (US$0.02 lifetime) is used up; findings below are unreviewed scanner output.",
+    );
+    expect(out).toContain('the lifetime triage budget is used up');
+    expect(out).toMatch(/Lifetime OpenAI triage budget: US\$0\.00[0-9]{2} of US\$0\.02 left\./u);
+    expect((await spendLedger.totals('openai')).committedUsd).toBeLessThanOrEqual(0.02);
+  });
+
+  it('warns from 80% spent, on stderr for JSON output and in the document', async () => {
+    const spendLedger = createFileSpendLedger({ path: ledgerPath() });
+    const earlier = await spendLedger.reserve({
+      provider: 'openai',
+      model: 'gpt-6-luna',
+      source: 'eval',
+      usd: 0.85,
+      limitUsd: 1,
+    });
+    if (!earlier.ok) throw new Error('could not seed the ledger');
+    await spendLedger.settle(earlier.id, {
+      model: 'gpt-6-luna',
+      usd: 0.85,
+      inputTokens: 0,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+      outputTokens: 0,
+    });
+    const { out, err } = await run('.', { triage: true, format: 'json' }, {}, env('1'), undefined, {
+      createResponse: fakeOpenAI([]),
+      spendLedger,
+    });
+    expect(err).toMatch(
+      /codewarden: codewarden's OpenAI triage budget \(US\$1 lifetime\) is 9[0-9]% spent: US\$0\.0[0-9] left\./u,
+    );
+    const document = JSON.parse(out) as {
+      triage: { provider: string; lifetimeBudget: { limitUsd: number; notice: string } };
+    };
+    expect(document.triage.provider).toBe('openai');
+    expect(document.triage.lifetimeBudget.limitUsd).toBe(1);
+    expect(document.triage.lifetimeBudget.notice).toMatch(/spent: US\$/u);
+  });
+
+  it('refuses a Claude --model when the provider is OpenAI, before scanning', async () => {
+    const { code, err } = await run('.', { triage: true, model: 'claude-opus-5-5' }, {}, env('1'));
+    expect(code).toBe(2);
+    expect(err).toContain(
+      '--model claude-opus-5-5 is not a model of the configured provider, OpenAI',
+    );
   });
 });

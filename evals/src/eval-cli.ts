@@ -1,22 +1,37 @@
 // `npm run eval [-- --live [--record]] [--model <id>] [--effort <level>] [--label <name>]`
 // (task 3.5). Replay (default) answers from evals/recordings and fails on a missing recording;
-// --live calls the API (paid; needs ANTHROPIC_API_KEY) and --record saves its responses. Only
-// labels a person wrote or reviewed are scored. Results go to evals/results/<time>-<label>.json.
+// --live calls the API (paid; needs the provider's key: ANTHROPIC_API_KEY, or OPENAI_API_KEY with
+// CODEWARDEN_TRIAGE_PROVIDER=openai, under the lifetime cap, D77) and --record saves its
+// responses. Only labels a person wrote or reviewed are scored. Results go to
+// evals/results/<time>-<label>.json.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import {
+  anthropicTriageClient,
+  CREDENTIAL_NAMES,
   createMessageFromEnvironment,
+  createResponseFromEnvironment,
+  createTriageClient,
   EFFORT_LEVELS,
-  hasAnthropicCredentials,
+  hasTriageCredentials,
+  isOpenAITriageModel,
+  lifetimeBudgetNotice,
   loadCoreConfig,
   createLocalRunner,
-  type CreateMessage,
+  openAITriageClient,
+  type TriageClient,
 } from '@codewarden/core';
 import { isPublishable } from './dataset.js';
 import { DEFAULT_DATASET_DIR, loadDataset } from './load-dataset.js';
-import { createRecordingStore, recordingCreate, replayingCreate } from './recordings.js';
+import {
+  createRecordingStore,
+  recordingCreate,
+  recordingCreateResponse,
+  replayingCreate,
+  replayingCreateResponse,
+} from './recordings.js';
 import { buildReport, renderMarkdown } from './report.js';
 import { runEval } from './runner.js';
 
@@ -39,7 +54,12 @@ const pct = (value: number | null): string =>
 
 async function main(): Promise<number> {
   const core = loadCoreConfig();
+  const { provider } = core.triage;
   const model = values.model ?? core.triage.model;
+  if ((provider === 'openai') !== isOpenAITriageModel(model)) {
+    print(`--model ${model} does not belong to the configured provider (${provider}).`);
+    return 2;
+  }
   const effort = z.enum(EFFORT_LEVELS).parse(values.effort ?? core.triage.effort);
   const label = z
     .string()
@@ -63,21 +83,35 @@ async function main(): Promise<number> {
   }
 
   const store = createRecordingStore(resolve('evals', 'recordings'));
-  let create: CreateMessage;
+  let client: TriageClient;
   if (values.live) {
-    if (!hasAnthropicCredentials(process.env)) {
-      print('--live needs ANTHROPIC_API_KEY (or ANTHROPIC_AUTH_TOKEN).');
+    if (!hasTriageCredentials(process.env, provider)) {
+      print(`--live needs ${CREDENTIAL_NAMES[provider]}.`);
       return 2;
     }
-    const live = createMessageFromEnvironment();
-    create = values.record ? recordingCreate(store, live) : live;
+    // Live calls go through createTriageClient, so the lifetime cap (D77) applies to them.
+    if (provider === 'openai') {
+      const live = createResponseFromEnvironment(process.env);
+      client = createTriageClient(core, process.env, 'eval', {
+        createResponse: values.record ? recordingCreateResponse(store, live) : live,
+      });
+    } else {
+      const live = createMessageFromEnvironment();
+      client = createTriageClient(core, process.env, 'eval', {
+        createMessage: values.record ? recordingCreate(store, live) : live,
+      });
+    }
   } else {
-    create = replayingCreate(store);
+    // Replay costs nothing, so it is not charged to the lifetime ledger.
+    client =
+      provider === 'openai'
+        ? openAITriageClient(replayingCreateResponse(store))
+        : anthropicTriageClient(replayingCreate(store));
   }
 
   const run = await runEval({
     cases,
-    create,
+    client,
     model,
     effort,
     datasetDir: DEFAULT_DATASET_DIR,
@@ -108,6 +142,14 @@ async function main(): Promise<number> {
       `${String(report.calls)} calls, $${report.cost.totalUsd.toFixed(4)} at list prices.`,
   );
   print(`Results: ${base}.json and ${base}.md`);
+  const lifetime = await client.lifetimeBudget?.status();
+  if (lifetime !== undefined) {
+    print(
+      `Lifetime ${provider} triage budget: US$${lifetime.remainingUsd.toFixed(4)} of US$${lifetime.limitUsd.toFixed(2)} left.`,
+    );
+    const notice = lifetimeBudgetNotice(lifetime);
+    if (notice !== undefined) print(notice.text);
+  }
   return 0;
 }
 

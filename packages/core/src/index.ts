@@ -5,13 +5,18 @@ export { ConfigError, parseEnv, type Env } from './env.js';
 export {
   DEFAULT_FAST_MODEL,
   DEFAULT_JUDGE_MODEL,
+  DEFAULT_OPENAI_LIFETIME_BUDGET_USD,
+  DEFAULT_OPENAI_MODEL,
   DEFAULT_TRIAGE_MODEL,
+  defaultSpendLedgerPath,
   EFFORT_LEVELS,
   LOG_LEVELS,
   loadCoreConfig,
+  TRIAGE_PROVIDERS,
   type CoreConfig,
   type Effort,
   type LogLevel,
+  type TriageProvider,
 } from './config.js';
 export { createLogger, REDACTED_LOG_PATHS, type LoggerOptions } from './logger.js';
 export {
@@ -250,15 +255,69 @@ export {
 export {
   BATCH_DISCOUNT,
   BudgetGuard,
+  isOpenAITriageModel,
+  maxCallCostUsd,
   MODEL_PRICING,
+  OPENAI_CACHING_SOURCE,
+  OPENAI_MODEL_PRICING,
+  OPENAI_PRICING_CHECKED_ON,
+  OPENAI_PRICING_SOURCE,
+  OPENAI_TRIAGE_MODELS,
   priceUsage,
   PRICING_CHECKED_ON,
   PRICING_SOURCE,
   type CallCost,
   type CostLine,
   type ModelPricing,
+  type OpenAITriageModel,
   type Rates,
 } from './pricing.js';
+export {
+  computeTotals,
+  createFileSpendLedger,
+  SPEND_SOURCES,
+  SpendLedgerError,
+  type FileSpendLedgerOptions,
+  type ReserveRequest,
+  type ReserveResult,
+  type SettleRecord,
+  type SpendLedger,
+  type SpendSource,
+  type SpendTotals,
+} from './spend-ledger.js';
+export {
+  anthropicTriageClient,
+  CREDENTIAL_NAMES,
+  hasOpenAICredentials,
+  hasTriageCredentials,
+  OPENAI_API_KEY_VARIABLE,
+  PROMPT_FRAMING_TOKENS,
+  promptTokenBound,
+  PROVIDER_LABELS,
+  type LifetimeBudget,
+  type LifetimeBudgetStatus,
+  type TriageClient,
+} from './triage/provider.js';
+export {
+  buildOpenAITriageParams,
+  callOpenAITriage,
+  createResponseFromEnvironment,
+  OPENAI_VERDICT_FORMAT_NAME,
+  openAITriageClient,
+  sdkCreateResponse,
+  type CreateResponse,
+  type OpenAIApiResponse,
+  type OpenAIApiUsage,
+} from './triage/openai-client.js';
+export {
+  LIFETIME_WARNING_SHARE,
+  LifetimeBudgetExceededError,
+  lifetimeBudgetNotice,
+  withLifetimeBudget,
+  type LifetimeBudgetNotice,
+  type LifetimeBudgetOptions,
+} from './triage/lifetime-budget.js';
+export { createTriageClient, type TriageClientDeps } from './triage/factory.js';
 export {
   cacheHitRatio,
   DEFAULT_TRIAGE_CONCURRENCY,

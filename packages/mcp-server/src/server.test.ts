@@ -16,13 +16,16 @@ import type { Progress } from '@modelcontextprotocol/sdk/types.js';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
+  createFileSpendLedger,
   createLogger,
   SANDBOX_SCAN_ROOT,
   ScannerRunError,
   type ApiMessage,
   type CreateMessage,
+  type CreateResponse,
   type Env,
   type ScannerRunner,
+  type SpendLedger,
   type ScannerTool,
 } from '@codewarden/core';
 // Test-only helpers from core's sources (not part of its public API).
@@ -251,6 +254,8 @@ async function connect(
     roots?: string[];
     env?: Env;
     createMessage?: CreateMessage;
+    createResponse?: CreateResponse;
+    spendLedger?: SpendLedger;
     runner?: FakeRunnerOptions;
     /** Where the scanners see the directory: itself (local, the default) or `/src` (sandbox). */
     scanRoot?: (dir: string) => string;
@@ -274,6 +279,8 @@ async function connect(
     },
     logger: createLogger({ level: 'info', destination: { write: (line) => logs.push(line) } }),
     ...(options.createMessage === undefined ? {} : { createMessage: options.createMessage }),
+    ...(options.createResponse === undefined ? {} : { createResponse: options.createResponse }),
+    ...(options.spendLedger === undefined ? {} : { spendLedger: options.spendLedger }),
   });
   const client = new Client({ name: 'codewarden-test', version: '0.0.0' });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -873,5 +880,76 @@ describe('codewarden MCP server: progress', () => {
     };
     await call('scan_repo', { path: '.' });
     expect(seen).not.toContain('notifications/progress');
+  });
+});
+
+describe('codewarden MCP server: OpenAI under the lifetime cap (mocked usage, D77)', () => {
+  const verdict = JSON.stringify({
+    verdict: 'true_positive',
+    severity: 'high',
+    exploitability: 'exploitable',
+    confidence: 'medium',
+    reasoning: 'Input reaches the sink.',
+    attackScenario: null,
+    fix: null,
+  });
+  // Each call bills 4,000 input and 16,000 output tokens: about US$0.0084 on gpt-6-luna.
+  const fakeOpenAI =
+    (sent: unknown[]): CreateResponse =>
+    (params) => {
+      sent.push(params);
+      return Promise.resolve({
+        id: 'resp_fake',
+        model: 'gpt-6-luna',
+        status: 'completed',
+        incomplete_details: null,
+        output: [
+          { type: 'message', content: [{ type: 'output_text', text: verdict }] } as {
+            type: string;
+          },
+        ],
+        usage: {
+          input_tokens: 4000,
+          input_tokens_details: { cached_tokens: 0 },
+          output_tokens: 16_000,
+        },
+      });
+    };
+
+  it('puts the used-up notice on the scan result and stops calling the model', async () => {
+    const sent: unknown[] = [];
+    const ledgerDir = mkdtempSync(join(tmpdir(), 'codewarden-mcp-ledger-'));
+    const { call, logs } = await connect({
+      env: {
+        CODEWARDEN_TRIAGE_PROVIDER: 'openai',
+        OPENAI_API_KEY: FAKE_KEY,
+        CODEWARDEN_LIFETIME_BUDGET_USD: '0.02',
+      },
+      createResponse: fakeOpenAI(sent),
+      spendLedger: createFileSpendLedger({ path: join(ledgerDir, 'spend-ledger.jsonl') }),
+    });
+    const result = await call('scan_repo', { path: '.' });
+    const scan = JSON.parse(result.text) as {
+      budgetNotice?: string;
+      triage: { provider: string; lifetimeBudget?: { exhausted: boolean; limitUsd: number } };
+    };
+    expect(sent).toHaveLength(2);
+    expect(scan.budgetNotice).toBe(
+      "codewarden's OpenAI triage budget (US$0.02 lifetime) is used up; findings below are unreviewed scanner output.",
+    );
+    expect(scan.triage).toMatchObject({
+      provider: 'openai',
+      lifetimeBudget: { exhausted: true, limitUsd: 0.02 },
+    });
+    expect(logs.join('')).toContain('triage.budget_exhausted');
+  });
+
+  it('says which key is missing when the OpenAI provider has none', async () => {
+    const { call } = await connect({ env: { CODEWARDEN_TRIAGE_PROVIDER: 'openai' } });
+    const scan = JSON.parse((await call('scan_repo', { path: '.' })).text) as {
+      triage: { status: string; reason: string };
+    };
+    expect(scan.triage.status).toBe('unavailable');
+    expect(scan.triage.reason).toContain('OPENAI_API_KEY');
   });
 });

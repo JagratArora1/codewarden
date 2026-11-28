@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FindingSchema } from '@codewarden/core';
+import { FindingSchema, lifetimeBudgetNotice } from '@codewarden/core';
 import {
   commentLine,
   findingMarker,
@@ -8,6 +8,7 @@ import {
   parseFindingMeta,
   renderCheckOutput,
   renderFindingComment,
+  renderReviewBody,
   reviewMarker,
 } from './review-render.js';
 
@@ -136,5 +137,69 @@ describe('finding meta markers (task 7.1)', () => {
     });
     expect(parseFindingMeta('no marker')).toBeUndefined();
     expect(parseFindingMeta('<!-- codewarden:meta:semgrep:%E0%A4%A:- -->')).toBeUndefined();
+  });
+});
+
+describe('the lifetime-budget notice (D77)', () => {
+  const status = { provider: 'openai' as const, limitUsd: 1, firstExhaustion: false };
+  const used = lifetimeBudgetNotice({ ...status, spentUsd: 1, remainingUsd: 0, exhausted: true });
+  const near = lifetimeBudgetNotice({
+    ...status,
+    spentUsd: 0.9,
+    remainingUsd: 0.1,
+    exhausted: false,
+  });
+
+  it('opens the review body and the check-run summary when the budget is used up', () => {
+    const body = renderReviewBody({
+      workflowId: 'review:1',
+      inline: [],
+      listed: [{ finding, verdict: undefined, note: 'the lifetime triage budget is used up' }],
+      collapsed: 0,
+      triage: 'run',
+      budgetNotice: used?.text,
+    });
+    expect(body.split('\n')[0]).toBe(
+      "**codewarden's OpenAI triage budget (US$1 lifetime) is used up; findings below are unreviewed scanner output.**",
+    );
+    const output = renderCheckOutput({
+      conclusion: 'success',
+      scan: { reportId: 'report.json', findingCount: 1, complete: true, failedScanners: [] },
+      shown: [{ finding, verdict: undefined, note: undefined }],
+      collapsed: 0,
+      triage: 'run',
+      costUsd: 0.0123,
+      budgetNotice: used?.text,
+      reviewer: 'OpenAI',
+    });
+    expect(output.summary.split('\n')[0]).toBe(`**${used?.text ?? ''}**`);
+    expect(output.summary).toContain('OpenAI triage: on, $0.0123 at API list prices.');
+  });
+
+  it('warns with the amount left from 80% spent, and says nothing new for Claude', () => {
+    expect(near?.text).toBe(
+      "codewarden's OpenAI triage budget (US$1 lifetime) is 90% spent: US$0.10 left.",
+    );
+    const output = renderCheckOutput({
+      conclusion: 'success',
+      scan: { reportId: 'report.json', findingCount: 0, complete: true, failedScanners: [] },
+      shown: [],
+      collapsed: 0,
+      triage: 'run',
+      costUsd: 0,
+      budgetNotice: near?.text,
+    });
+    expect(output.summary.split('\n')[0]).toBe(`**${near?.text ?? ''}**`);
+    const claude = renderCheckOutput({
+      conclusion: 'success',
+      scan: { reportId: 'report.json', findingCount: 0, complete: true, failedScanners: [] },
+      shown: [],
+      collapsed: 0,
+      triage: 'run',
+      costUsd: 0,
+    });
+    expect(claude.summary).toBe(
+      'No findings on the lines this pull request changes.\n\nClaude triage: on, $0.0000 at API list prices.',
+    );
   });
 });

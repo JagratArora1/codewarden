@@ -1,6 +1,7 @@
 import {
-  createMessageFromEnvironment,
-  hasAnthropicCredentials,
+  createTriageClient,
+  hasTriageCredentials,
+  lifetimeBudgetNotice,
   loadCoreConfig,
   parseUnifiedDiff,
   redactText,
@@ -10,6 +11,7 @@ import {
   triageFindings,
   type createLogger,
   type CreateMessage,
+  type CreateResponse,
   type Effort,
   type Env,
   type Finding,
@@ -20,7 +22,10 @@ import {
   type ScanReport,
   type ScanTarget,
   type Severity,
+  type SpendLedger,
+  type TriageClient,
   type TriagedFinding,
+  type TriageProvider,
   type TriageRun,
 } from '@codewarden/core';
 import type { McpConfig } from './config.js';
@@ -47,6 +52,13 @@ export const UNTRUSTED_NOTICE =
 
 export const NO_CREDENTIALS_REASON =
   'No Anthropic credentials (ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN) in the MCP server environment, so findings are unreviewed scanner output.';
+export const NO_OPENAI_CREDENTIALS_REASON =
+  'No OpenAI credentials (OPENAI_API_KEY) in the MCP server environment, so findings are unreviewed scanner output.';
+
+const NO_CREDENTIALS: Readonly<Record<TriageProvider, string>> = {
+  anthropic: NO_CREDENTIALS_REASON,
+  openai: NO_OPENAI_CREDENTIALS_REASON,
+};
 
 /** A problem with the client's input that is not a path refusal; returned as a tool error. */
 export class ToolInputError extends Error {
@@ -68,6 +80,10 @@ export interface ToolHandlerDeps {
   readonly logger: Logger;
   /** Sends triage requests. Default: the Anthropic SDK client (credentials from the environment), made on first use. */
   readonly createMessage?: CreateMessage;
+  /** OpenAI transport (provider `openai`). Default: the SDK with OPENAI_API_KEY, made on first use. */
+  readonly createResponse?: CreateResponse;
+  /** The lifetime spend ledger (D77). Default: the file at CODEWARDEN_SPEND_LEDGER. */
+  readonly spendLedger?: SpendLedger;
 }
 
 /** A progress report for the client (MCP `notifications/progress`): value-free text only. */
@@ -247,28 +263,24 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
   const { config, env, scannerFor, session, logger } = deps;
   // Loaded once: a bad value fails at start-up, not on the first tool call.
   const core = loadCoreConfig(env);
-  let create = deps.createMessage;
-  const createMessage = (): CreateMessage => (create ??= createMessageFromEnvironment());
-
-  /**
-   * The model client for one call: requests carry the call's signal, so a cancelled call aborts
-   * the request in flight and the rest fail fast (each becomes needs-human, and the spend of
-   * every finished request is still counted).
-   */
-  function createFor(signal: AbortSignal | undefined): CreateMessage {
-    const base = createMessage();
-    if (signal === undefined) return base;
-    return (params, options) =>
-      base(params, {
-        signal: options?.signal === undefined ? signal : AbortSignal.any([options.signal, signal]),
-      });
-  }
+  const { provider } = core.triage;
+  // One client per session, made on first use: the lifetime cap (D77) remembers a refusal for
+  // the rest of the session, and the SDK clients need their key only once triage runs.
+  let client: TriageClient | undefined;
+  const triageClient = (): TriageClient =>
+    (client ??= createTriageClient(core, env, 'mcp', {
+      createMessage: deps.createMessage,
+      createResponse: deps.createResponse,
+      ledger: deps.spendLedger,
+    }));
 
   function triageSummary(state: TriageState) {
     if (state.status !== 'run') return { status: state.status, reason: state.reason };
     const { run } = state;
+    const lifetime = run.lifetimeBudget;
     return {
       status: state.status,
+      provider,
       model: state.model,
       effort: state.effort,
       promptVersion: run.promptVersion,
@@ -280,7 +292,24 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
       needHuman: run.results.filter((r) => r.status === 'needs-human').length,
       notTriaged: run.results.filter((r) => r.status.startsWith('skipped')).length,
       likelyFalsePositives: run.results.filter((r) => r.outcome?.visibility === 'collapsed').length,
+      ...(lifetime === undefined
+        ? {}
+        : {
+            lifetimeBudget: {
+              limitUsd: lifetime.limitUsd,
+              spentUsd: lifetime.spentUsd,
+              remainingUsd: lifetime.remainingUsd,
+              exhausted: lifetime.exhausted,
+            },
+          }),
     };
+  }
+
+  /** The lifetime-budget notice (D77) for a result's top level, when there is one. */
+  function budgetNotice(state: TriageState): { budgetNotice?: string } {
+    const notice =
+      state.status === 'run' ? lifetimeBudgetNotice(state.run.lifetimeBudget) : undefined;
+    return notice === undefined ? {} : { budgetNotice: notice.text };
   }
 
   async function triage(
@@ -291,8 +320,8 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
   ): Promise<TriageState> {
     if (!requested)
       return { status: 'not-requested', reason: 'Triage was turned off for this call.' };
-    if (!hasAnthropicCredentials(env))
-      return { status: 'unavailable', reason: NO_CREDENTIALS_REASON };
+    if (!hasTriageCredentials(env, provider))
+      return { status: 'unavailable', reason: NO_CREDENTIALS[provider] };
     if (session.remainingUsd <= 0) {
       return {
         status: 'budget-spent',
@@ -302,8 +331,11 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
     const { model, effort } = core.triage;
     let run: TriageRun;
     try {
+      // Requests carry the call's signal, so a cancelled call aborts the request in flight and
+      // the rest fail fast (each becomes needs-human; every finished request is still counted).
       run = await triageFindings(findings, {
-        create: createFor(signal),
+        client: triageClient(),
+        signal,
         model,
         effort,
         root: context.root,
@@ -313,6 +345,16 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
         budgetUsd: Math.min(core.limits.maxCostUsdPerPr, session.remainingUsd),
         logger,
       });
+      if (run.lifetimeBudget?.firstExhaustion === true) {
+        logger.warn(
+          {
+            event: 'triage.budget_exhausted',
+            provider: run.lifetimeBudget.provider,
+            limitUsd: run.lifetimeBudget.limitUsd,
+          },
+          'the lifetime triage budget is used up',
+        );
+      }
     } catch (error) {
       // The SDK's abort error becomes a needs-human result; anything else thrown after a
       // cancellation is reported as the cancellation.
@@ -399,6 +441,7 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
 
     const listed = report.findings.slice(0, MAX_LISTED_FINDINGS);
     const result = {
+      ...budgetNotice(state),
       notice: UNTRUSTED_NOTICE,
       scanId: record.scanId,
       mode,
@@ -537,9 +580,11 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
         }
         let entry = cached;
         let unavailable: string | undefined;
+        let notice: { budgetNotice?: string } = {};
         if (cached.triage?.outcome === undefined) {
           // Not triaged yet (triage was off, unavailable, or over a limit): triage it now.
           const state = await triage([cached.finding], cached.context, true, call.signal);
+          notice = budgetNotice(state);
           const [result] = state.status === 'run' ? state.run.results : [];
           if (result !== undefined) {
             entry = { ...cached, triage: result, triagedBy: 'explain' };
@@ -558,6 +603,7 @@ export function createToolHandlers(deps: ToolHandlerDeps): ToolHandlers {
         );
         return redactDeep(
           {
+            ...notice,
             notice: UNTRUSTED_NOTICE,
             finding: entry.finding,
             triage: triageDetail(entry),

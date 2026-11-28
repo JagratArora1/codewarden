@@ -19,6 +19,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "1.6.0",
     "@types/sarif": "2.1.7",
+    "openai": "7.56.0",
     "pino": "10.4.0",
     "zod": "4.6.7"
   }
