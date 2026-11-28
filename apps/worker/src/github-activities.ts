@@ -302,8 +302,8 @@ export function createGitHubActivities(deps: GitHubActivityDeps) {
       const mode: TriageMode =
         triage.status === 'run'
           ? 'run'
-          : triage.reason === 'daily-budget'
-            ? 'daily-budget'
+          : triage.reason === 'daily-budget' || triage.reason === 'fork'
+            ? triage.reason
             : 'no-credentials';
       const reviewer = PROVIDER_LABELS[triage.provider ?? 'anthropic'];
       // Fixed text with numbers only (D77): GitHub emails the owner about the review.

@@ -4,13 +4,14 @@
 
 **Current milestone:** M8 (v0.1 release). M0, M1, M4, M5, M6 and M7 (7.1 to 7.4) are built; M2 and M3 are done for v0.1 with OpenAI numbers (D77, D78, D84). M8 has one task left: 8.3, the trial, which runs until 12-01. Deferred past v0.1: 3.3b (more false-positive labels), 3.8 (batch API), the rest of 3.9 (Claude models, a prompt variant; no Anthropic key, D38) and 7.5 (dashboard).
 
-**Live (hosted, D80, D83):** the App `codewarden-review` reviews PRs on `meetai` (public), `ai-saas-platform` and `codewarden-e2e` (private) without Jagrat's PC: GitHub → the Vercel receiver (https://codewarden.jagratarora.com/webhooks) → one GitHub Actions run (`review.yml`) per review, Docker sandbox from GHCR, OpenAI triage under the lifetime cap, Neon Postgres. `/codewarden fp|tp` replies from owners, members and collaborators run `feedback.yml`; `reactions.yml` polls every 6 hours. Proof: codewarden-e2e PR #4, 1 min 22 s, PC stack off. Rollback: the smee URL plus `npm run trial:run`.
+**Live (hosted, D80, D83):** the App `codewarden-review` reviews PRs on `meetai` (public), `ai-saas-platform` and `codewarden-e2e` (private) without Jagrat's PC: GitHub → the Vercel receiver (https://codewarden.jagratarora.com/webhooks) → one GitHub Actions run (`review.yml`) per review, Docker sandbox from GHCR, OpenAI triage under the lifetime cap, Neon Postgres. `/codewarden fp|tp` replies from owners, members and collaborators run `feedback.yml`; `reactions.yml` polls every 6 hours. PRs from forks are scanned only, never triaged, so strangers can't spend the key (D85). Proof: codewarden-e2e PR #4, 1 min 22 s, PC stack off. Rollback: the smee URL plus `npm run trial:run`.
 
 ## Last session (2026-11-27 to 11-28): hosted mode, OpenAI triage, published eval numbers
 
 - OpenAI as a second triage provider under a lifetime cap (D77), raised from US$1 to US$2 by Jagrat (D82); a review notice at 80% and at the cap.
 - Eval numbers on Jagrat's 182 labels (D78, D84): test split 59; `gpt-6-luna` k = 3 (identical verdicts, F1 90.5%), low and medium effort (same verdicts, cheaper and faster), `gpt-6.1-terra` once (F1 88.2%, followed 1 of 3 injected comments). README "Results"; files in `evals/results/published/2026-11-28/`.
 - Hosted mode (D80) with Neon, the custom domain (8.2b), hosted feedback with the author-association filter (D83). Reliability: 3-minute heartbeats and 3 scan attempts (D79); the memory-limit test uses a control run (D81).
+- Fork PRs scanned only (D85); the README, INSTALL, MCP guide and `.env.example` tell users to bring their own API key.
 - Released: the demo video (README), the blog post and the portfolio card (8.5 to 8.7), docs/INSTALL.md. Trial PRs merged after codewarden's review, including ai-saas-platform #4.
 
 ## Next task
@@ -35,5 +36,5 @@
 
 ## Last verified commands (2026-11-28, Windows 11, Node 24.22.1, npm 12.2.1)
 
-- `npm run check`: pass (978 tests, 43 skipped).
+- `npm run check`: pass (980 tests, 43 skipped).
 - `gitleaks dir evals/recordings`: only the request-hash `"key"` fields match.

@@ -203,6 +203,22 @@ describe('postReview', () => {
     expect(check).toMatchObject({ check_run_id: 5, status: 'completed', conclusion: 'failure' });
   });
 
+  it('says a fork PR was scanned only, without triage (D85)', async () => {
+    const fake = fakeGitHub(pullListings());
+    await post(
+      fake.github,
+      workspaceWith([SAST], { status: 'skipped', reason: 'fork', provider: 'openai' }),
+    );
+    const review = fake.calls.find((call) => call.route === REVIEWS)?.params as {
+      body: string;
+      comments: { body: string }[];
+    };
+    expect(review.comments[0]?.body).toContain(
+      'pull requests from forks are scanned only, without triage',
+    );
+    expect(review.body).not.toContain('triage is off');
+  });
+
   it('never repeats a finding the bot already commented on, but ignores markers from anyone else', async () => {
     const byBot = { body: `old ${findingMarker(SAST.id)}`, user: { login: BOT } };
     const byAuthor = { body: findingMarker(DEPENDENCY.id), user: { login: 'pr-author' } };

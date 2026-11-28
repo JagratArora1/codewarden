@@ -2097,3 +2097,25 @@ info`.
   Windows file lock (they count at their worst-case estimate).
 - **Why:** variance (k = 3) and cost/effort trade-offs were PLAN 8.4 and 3.9's open items, and
   the raised cap paid for them while leaving about US$0.8 for live triage.
+
+## D85. Pull requests from forks are scanned only; every install path says to bring your own key
+
+- **Date:** 2026-11-28
+- **Context:** the App reviews `meetai`, a public repository. Anyone can open a PR there from a
+  fork, and each review's triage was paid from the installation owner's API key (OpenAI, under
+  the lifetime cap, D77, D82). Jagrat asked that only Jagrat's own PRs use the key, and that
+  people who use codewarden be told to use their own keys.
+- **Decision:** the triage activity returns `skipped` with reason `fork` when
+  `request.fromFork` is set, before it looks at credentials or budgets: no model call and no
+  ledger reservation. The review says "pull requests from forks are scanned only, without
+  triage", and the findings are posted as unreviewed scanner output, like the no-key case. The
+  README, docs/INSTALL.md, docs/MCP.md and `.env.example` say that codewarden ships with no key,
+  that calls are billed to the key set, and that the maintainer's hosted App is private.
+- **Alternatives:** gating on the PR author's `author_association` (as D83 does for replies)
+  would also cover a collaborator's fork, but needs a new field through the dispatch inputs,
+  `review.yml` and the Temporal request; `fromFork` is already carried end to end. Turning
+  triage off for public repositories would also stop it on Jagrat's own PRs there. A setting to
+  allow fork triage can be added when a deployment wants it.
+- **Consequences:** a collaborator who opens a PR from a fork gets a scan-only review too (they
+  can push a branch instead). The scan itself still runs for forks: it costs runner minutes, not
+  API spend, and the hourly review limit (`CODEWARDEN_REVIEWS_PER_HOUR`) bounds it.

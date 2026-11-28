@@ -254,6 +254,42 @@ describe('triagePullRequest', { timeout: 60_000 }, () => {
     });
   });
 
+  it('never triages a PR from a fork, even with credentials and budget (D85)', async () => {
+    const { request, workspace, diffBase } = await workspaceFor(commits.lockfile);
+    const scan = await scanPullRequest({ request, workspace, diffBase }, scanDeps());
+    expect(scan.findingCount).toBeGreaterThan(0);
+    const sent: unknown[] = [];
+    const result = await triagePullRequest(
+      { request: { ...request, fromFork: true }, workspace, reportId: scan.reportId },
+      {
+        env: {
+          CODEWARDEN_TRIAGE_PROVIDER: 'openai',
+          OPENAI_API_KEY: ['sk', 'test', 'not-a-key'].join('-'),
+        },
+        createResponse: (params) => {
+          sent.push(params);
+          return Promise.reject(new Error('a fork PR must not reach the model'));
+        },
+        usage: {
+          budget: () => Promise.reject(new Error('a fork PR must not look up the budget')),
+          record: () => Promise.reject(new Error('nothing to record')),
+        },
+      },
+    );
+    expect(result).toEqual({
+      status: 'skipped',
+      triagedCount: 0,
+      costUsd: 0,
+      budgetExhausted: false,
+    });
+    expect(sent).toEqual([]);
+    expect(JSON.parse(readFileSync(join(workspace, TRIAGE_FILE), 'utf8'))).toEqual({
+      status: 'skipped',
+      reason: 'fork',
+      provider: 'openai',
+    });
+  });
+
   it('triages every finding without ever sending the planted secret', async () => {
     const { request, workspace, diffBase } = await workspaceFor(commits.lockfile);
     const scan = await scanPullRequest({ request, workspace, diffBase }, scanDeps());

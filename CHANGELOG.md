@@ -9,8 +9,9 @@ All notable changes to codewarden. The format follows
 
 The first version: scanner findings normalised into one model, Claude triage built and tested
 offline, a GitHub App that reviews pull requests through a durable workflow, a hardened scanner
-sandbox, and an eval harness that is ready for labelled data. Triage hasn't been run against the
-live API, and there are no eval numbers yet (see "Not in this release").
+sandbox, an eval harness with measured results on 182 human labels, and a hosted mode that
+reviews pull requests without a PC. Live triage and the eval numbers use OpenAI (D77, D78);
+Claude triage is built and tested offline (see "Not in this release").
 
 ### Added
 
@@ -146,6 +147,20 @@ live API, and there are no eval numbers yet (see "Not in this release").
   changes had no findings, and each of the 4 planted issues was found where planted (37 findings
   in all). Final counts at release.
 
+**Hosted mode and limits on who spends the API key (M8)**
+
+- Reviews without a PC: the Vercel receiver (https://codewarden.jagratarora.com) dispatches one
+  GitHub Actions run per review (`review.yml`, `npm run review:once`) that uses the scanner
+  image from GHCR, with Neon Postgres for dedupe, audit, usage and the shared spend ledger (D80).
+  Reviewer feedback replies run `feedback.yml`, reactions are polled every 6 hours, and only
+  replies from owners, members and collaborators are forwarded (D83).
+- Pull requests from forks are scanned only, never triaged, so anyone who can open a PR on a
+  public repository can't spend the installation owner's API budget (D85).
+- Each install path tells people to bring their own Anthropic or OpenAI key: codewarden ships
+  with none, and the maintainer's hosted App reviews only the maintainer's repositories (D85).
+- Activities heartbeat every 3 minutes and scans get three attempts under load (D79). The
+  lifetime cap is US$2 on the maintainer's deployment (D82).
+
 ### Security
 
 The security properties codewarden claims, and how to report a vulnerability privately, are in
@@ -157,9 +172,6 @@ The security properties codewarden claims, and how to report a vulnerability pri
 - **Eval numbers on 59 test cases only.** 182 human labels; OpenAI only (`gpt-6-luna` k = 3 at
   high, plus medium and low effort; `gpt-6.1-terra` once), D78 and D84. No Claude numbers yet (no
   Anthropic key) and no prompt variant.
-- **Live triage through OpenAI only**, capped at US$1 for the project (D77); Claude triage is
+- **Live triage through OpenAI only**, capped at US$2 for the project (D77, D82); Claude triage is
   built and tested with a mocked client and runs once `ANTHROPIC_API_KEY` is set.
 - The dashboard (M7, optional) is not built.
-- No hosted worker: reviews happen while Jagrat's PC runs the receiver, the relay and the worker
-  (D37). The Vercel receiver serves only its health check until a hosted deployment (task 8.2a).
-- The README results table and the blog post wait for measured numbers (D38).

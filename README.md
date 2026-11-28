@@ -127,6 +127,15 @@ docs/                 PLAN, ARCHITECTURE, DECISIONS, STATUS, GITHUB_APP, SETUP
 your own repositories), follow **[docs/INSTALL.md](docs/INSTALL.md)**: prerequisites with exact
 versions, configuration, each way of running it, and troubleshooting.
 
+> **Bring your own API key.** codewarden ships with no model access. Triage runs on your own
+> Anthropic key (`ANTHROPIC_API_KEY`) or OpenAI key (`OPENAI_API_KEY` with
+> `CODEWARDEN_TRIAGE_PROVIDER=openai`), and every call is billed to that key's account. Without a
+> key, codewarden still scans and reports every finding as unreviewed scanner output. The hosted
+> App behind codewarden.jagratarora.com is private: it reviews only the maintainer's repositories,
+> and its key is not available to anyone else. To review your own repositories, register your own
+> App with your own key ([docs/INSTALL.md](docs/INSTALL.md), part C). Pull requests from forks are
+> scanned only, never triaged, so outside contributors can't spend your key (D85).
+
 **To work on codewarden itself**, [docs/SETUP.md](docs/SETUP.md) lists every tool, login and
 secret for a development machine. In short: Node.js 24 (`.nvmrc`), and for real scans Semgrep,
 gitleaks and OSV-Scanner (or Docker for the sandbox image).

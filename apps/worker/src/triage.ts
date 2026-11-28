@@ -66,8 +66,8 @@ export class TriageUnavailableError extends Error {
 /**
  * Triage activity (task 4.6): triage of the scan report by the configured provider (Claude by
  * default, OpenAI under its lifetime cap, D77), with secrets redacted from every code window.
- * Without the provider's credentials (the v0.1 trial, D38) it records `skipped` and the review
- * posts unreviewed findings. The first time the lifetime cap refuses a worker call, it writes a
+ * For a PR from a fork (D85), or without the provider's credentials (the v0.1 trial, D38), it
+ * records `skipped` and the review posts unreviewed findings. The first time the lifetime cap refuses a worker call, it writes a
  * `triage.budget_exhausted` audit row.
  */
 export async function triagePullRequest(
@@ -81,6 +81,16 @@ export async function triagePullRequest(
   // Written only for OpenAI, so a Claude review's triage.json stays exactly as before (D77).
   const providerField: Readonly<Record<string, string>> =
     provider === 'anthropic' ? {} : { provider };
+  // A fork's PR can come from anyone, and the installation's owner pays for triage: forks are
+  // scanned only (D85). Checked first, so no model call and no budget lookup happens for them.
+  if (input.request.fromFork) {
+    await writeFile(
+      out,
+      JSON.stringify({ status: 'skipped', reason: 'fork', ...providerField }),
+      'utf8',
+    );
+    return { status: 'skipped', triagedCount: 0, costUsd: 0, budgetExhausted: false };
+  }
   if (!hasTriageCredentials(deps.env, provider)) {
     await writeFile(
       out,

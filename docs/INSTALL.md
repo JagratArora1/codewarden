@@ -13,6 +13,12 @@ triage each finding. You can use it in three ways:
 Model triage is optional in all three. Without an API key, codewarden still scans and reports
 every finding, clearly marked as unreviewed scanner output.
 
+> **Use your own API key.** codewarden ships with no model access and no shared key. Triage calls
+> go to the provider with the key you set, and the provider bills that key's account. The App
+> that reviews the maintainer's repositories is private and its key is used only there; for your
+> repositories, register your own App (part C) with your own key. See
+> [Model triage](#model-triage-optional) for the spending limits.
+
 The commands below are written for macOS, Linux and Git Bash on Windows; differences for Windows
 are called out.
 
@@ -181,12 +187,22 @@ counted, and the replies can become evaluation cases after a person confirms the
 
 ## Model triage (optional)
 
-Set `ANTHROPIC_API_KEY` in `.env` to let Claude triage each finding: true or false positive,
-severity, exploitability, an explanation and a minimal fix, validated against a schema before
-anything is shown. Secrets and scanner-critical findings can never be dismissed by the model.
-Spending is capped per PR (`CODEWARDEN_MAX_COST_USD_PER_PR`) and per installation per day
-(`CODEWARDEN_DAILY_BUDGET_USD`, with `DATABASE_URL`). Without a key, triage
-is off and findings are posted as unreviewed scanner output.
+Set your own `ANTHROPIC_API_KEY` in `.env` to let Claude triage each finding: true or false
+positive, severity, exploitability, an explanation and a minimal fix, validated against a schema
+before anything is shown. To use OpenAI instead, set `CODEWARDEN_TRIAGE_PROVIDER=openai` and your
+own `OPENAI_API_KEY`. Secrets and scanner-critical findings can never be dismissed by the model.
+Without a key, triage is off and findings are posted as unreviewed scanner output.
+
+You pay the provider for every triage call made with your key. Limits on that spending:
+
+- Per PR (`CODEWARDEN_MAX_COST_USD_PER_PR`) and per installation per day
+  (`CODEWARDEN_DAILY_BUDGET_USD`, with `DATABASE_URL`).
+- A lifetime cap across every process sharing the ledger (`CODEWARDEN_LIFETIME_BUDGET_USD`,
+  default US$1 for OpenAI; see `.env.example`).
+- Pull requests from forks are scanned only and never triaged (D85), so anyone who can open a PR
+  on a public repository can't spend your key. Their findings are posted as unreviewed scanner
+  output.
+- Triage sends redacted code excerpts to the provider, under your account's data-retention terms.
 
 ## Troubleshooting
 

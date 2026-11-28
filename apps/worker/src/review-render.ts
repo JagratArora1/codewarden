@@ -21,12 +21,16 @@ export interface ReviewedFinding {
   readonly note: string | undefined;
 }
 
-/** How triage went for the review: run, off (no key), or skipped because the daily budget is spent. */
-export type TriageMode = 'run' | 'no-credentials' | 'daily-budget';
+/**
+ * How triage went for the review: run, off (no key), skipped because the daily budget is spent,
+ * or skipped because the PR comes from a fork (D85).
+ */
+export type TriageMode = 'run' | 'no-credentials' | 'daily-budget' | 'fork';
 
 const UNREVIEWED: Record<Exclude<TriageMode, 'run'>, string> = {
   'no-credentials': 'triage is off for this installation',
   'daily-budget': "today's triage budget for this installation is spent",
+  fork: 'pull requests from forks are scanned only, without triage',
 };
 
 /** Who triages, as named in review text: Claude by default, OpenAI with that provider (D77). */

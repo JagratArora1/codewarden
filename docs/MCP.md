@@ -25,8 +25,9 @@ several allowed roots, `repoPath` is required.
 2. Install the scanners (docs/SETUP.md section 2). Put them on PATH, or give their absolute paths
    in `CODEWARDEN_SEMGREP_BIN`, `CODEWARDEN_GITLEAKS_BIN` and `CODEWARDEN_OSV_SCANNER_BIN`. A
    scanner that can't run makes the scan `complete: false`, never a clean result.
-3. Optional, for triage: an Anthropic API key in `ANTHROPIC_API_KEY`, or with
-   `CODEWARDEN_TRIAGE_PROVIDER=openai` an OpenAI key in `OPENAI_API_KEY` (capped at
+3. Optional, for triage: your own Anthropic API key in `ANTHROPIC_API_KEY`, or with
+   `CODEWARDEN_TRIAGE_PROVIDER=openai` your own OpenAI key in `OPENAI_API_KEY` (codewarden ships
+   with no key, and calls are billed to the key's account; OpenAI spend is capped at
    `CODEWARDEN_LIFETIME_BUDGET_USD`, default US$1 for OpenAI; D77). Without a key the tools return
    unreviewed scanner findings and say why. Triage sends redacted code excerpts to the provider's
    API under the account's data-retention terms.
