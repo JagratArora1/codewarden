@@ -1974,3 +1974,45 @@ info`.
 - **Alternatives:** more frequent heartbeats (they were late because the process was starved,
   so sending more wouldn't help); no heartbeat timeout (a dead worker would hold a review until
   the start-to-close limit).
+
+## D80. Hosted mode: the Vercel receiver dispatches one GitHub Actions run per review
+
+- **Date:** 2026-11-28 (approved by Jagrat the same day: "independent of my PC", free, no card)
+- **Context:** reviews stop whenever Jagrat's PC is off. The free hosts that need no card are
+  Vercel (the receiver), GitHub Actions in the private codewarden repository, and Neon.
+- **Decision:**
+  - **Switch:** `CODEWARDEN_REVIEW_BACKEND=temporal|actions` (default `temporal`, so the PC trial
+    is unchanged). With `actions`, the receiver keeps its path (verify the raw body, dedupe, hourly
+    limit, audit) and, instead of starting Temporal, dispatches `.github/workflows/review.yml` on
+    `main` with a fine-grained PAT (`CODEWARDEN_DISPATCH_TOKEN`: Actions read and write on the
+    codewarden repository only, no expiry; `CODEWARDEN_DISPATCH_REPO`). A 204 is `started`; one
+    retry covers a 5xx; any other failure is `ActionsDispatchError` (status only) and the delivery
+    is released. The App's permissions don't change.
+  - **Inputs:** 10 string inputs (the `workflow_dispatch` limit), validated on both sides with
+    `ReviewDispatchInputsSchema`, and passed to the shell only through `env:`.
+  - **Runner:** `npm run review:once` runs the workflow's activities in order without Temporal,
+    with the same attempt counts, the Docker sandbox required, and the same idempotency: a commit
+    whose check run by this App completed without "Review failed" is skipped. The workflow's
+    concurrency group (repo, PR, head SHA) serialises duplicates.
+  - **Image:** a separate CI job, `publish-sandbox-image`, pushes
+    `ghcr.io/<owner>/codewarden-scanners` (SHA and `main`) on pushes to `main` only, so
+    pull-request code never holds `packages: write`. `review.yml` pulls `:main` or builds it.
+  - **Spend:** on a runner the lifetime cap (D77) uses an append-only Postgres ledger
+    (`triage_spend`, migration 0003, reservations under an advisory lock). It refuses paid calls
+    until `npm run ledger:import-file` seeds it from the PC's file ledger, so the US$1 cap
+    continues from what the PC spent. The PC worker keeps the file ledger.
+  - **Secrets:** repo secrets `CODEWARDEN_APP_ID`, `CODEWARDEN_APP_PRIVATE_KEY`, `DATABASE_URL`
+    (GitHub refuses names starting with `GITHUB_`), optional `CODEWARDEN_OPENAI_API_KEY` with the
+    repo variable `CODEWARDEN_TRIAGE_PROVIDER`; Vercel production variables for the App, the
+    webhook secret, Neon and the dispatch token.
+  - **Not covered yet:** feedback replies and the reaction poll stay on Temporal; in actions
+    mode the receiver answers replies 503 and releases them.
+- **Why:** reviews keep working with the PC off, on free services, with the same isolation,
+  idempotency and cost cap. Rollback is one webhook-URL change back to smee plus
+  `npm run trial:run`.
+- **Alternatives:** a container host with Temporal Cloud (sign-ups or a card); webhooks straight
+  into Actions via `repository_dispatch` from the App (a new App permission); pushing the image
+  from the `sandbox` job (pull-request code would hold `packages: write`); the Postgres ledger
+  whenever `DATABASE_URL` is set (it would reset the PC worker's cap on the unseeded compose DB).
+- **Verify on the first hosted run:** GHCR pull access for `review.yml`, the run time per review,
+  Neon from a Vercel function through the pooler.

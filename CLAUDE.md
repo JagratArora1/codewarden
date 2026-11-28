@@ -139,13 +139,16 @@ Windows (typed linting dominates).
 - **Hosted mode (D80):** with `CODEWARDEN_REVIEW_BACKEND=actions` the receiver dispatches
   `.github/workflows/review.yml` (one GitHub Actions run per review, `npm run review:once`)
   instead of starting Temporal; setup and rollback in docs/GITHUB_APP.md "Hosted mode".
-- **Env vars on Vercel:** none today. Jagrat registers the App from
-  [docs/GITHUB_APP.md](docs/GITHUB_APP.md). In task 8.2a add `GITHUB_APP_ID`,
-  `GITHUB_APP_PRIVATE_KEY` and `GITHUB_WEBHOOK_SECRET` together as Secret production vars
-  (`vercel env add <NAME> production --sensitive`, value piped in, never printed), along with
-  `DATABASE_URL` and the `TEMPORAL_*` variables. Keep this list in sync with `.env.example`. No
-  App credential set = webhooks answer 503; only some set = the receiver refuses to start (every
-  route 500, so the smoke check fails).
+- **Env vars on Vercel (production, since 2026-11-28, hosted mode D80):** Secret: `GITHUB_APP_ID`,
+  `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET` (all three or none), `DATABASE_URL` (Neon),
+  `CODEWARDEN_DISPATCH_TOKEN`; Config: `CODEWARDEN_REVIEW_BACKEND=actions`,
+  `CODEWARDEN_DISPATCH_REPO=JagratArora1/codewarden`. Add with
+  `vercel env add <NAME> production --sensitive`, value piped in, never printed. Keep the list in
+  sync with `.env.example`. No App credential = webhooks answer 503; only some = every route 500.
+- **Hosted reviews (D80):** the receiver dispatches `.github/workflows/review.yml` in this repo;
+  repo secrets `CODEWARDEN_APP_ID`, `CODEWARDEN_APP_PRIVATE_KEY`, `DATABASE_URL` (GitHub refuses
+  names starting with `GITHUB_`). The App's webhook URL is `https://codewarden-theta.vercel.app/webhooks`;
+  rollback is the smee URL plus `npm run trial:run` (docs/GITHUB_APP.md "Hosted mode").
 
 ## How the TypeScript setup works
 
