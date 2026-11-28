@@ -1,4 +1,6 @@
 import {
+  lifetimeBudgetNotice,
+  PROVIDER_LABELS,
   SEVERITIES,
   UNSAFE_CODE_POINT_RANGES,
   VERSION,
@@ -71,6 +73,12 @@ function triageSummary(view: TriageView): string[] {
   const notTriaged = run.results.filter((r) => r.status.startsWith('skipped')).length;
   if (needHuman + notTriaged > 0)
     lines.push(`${needHuman} need a human; ${notTriaged} not triaged.`);
+  const lifetime = run.lifetimeBudget;
+  if (lifetime !== undefined) {
+    lines.push(
+      `Lifetime ${PROVIDER_LABELS[lifetime.provider]} triage budget: US$${lifetime.remainingUsd.toFixed(4)} of US$${lifetime.limitUsd.toFixed(2)} left.`,
+    );
+  }
   return lines;
 }
 
@@ -150,6 +158,10 @@ export function renderText(
   const breakdown = SEVERITIES.filter((s) => counts[s] > 0).map((s) => `${counts[s]} ${s}`);
   const total = report.findings.length;
   const scope = options.diffMode ? ' in the changed lines' : '';
+  // The lifetime-budget notice (D77) opens the summary: used up, or 80% or more spent.
+  const notice = lifetimeBudgetNotice(options.triage?.run.lifetimeBudget);
+  if (notice !== undefined)
+    lines.push(notice.level === 'exhausted' ? `NOTICE: ${notice.text}` : `WARNING: ${notice.text}`);
   lines.push(
     total === 0
       ? `No findings${scope}.`
@@ -201,6 +213,19 @@ export function renderJson(
             calls: view.run.calls,
             costUsd: view.run.costUsd,
             costEstimated: view.run.costEstimated,
+            ...(view.run.provider === undefined ? {} : { provider: view.run.provider }),
+            ...(view.run.lifetimeBudget === undefined
+              ? {}
+              : {
+                  lifetimeBudget: {
+                    provider: view.run.lifetimeBudget.provider,
+                    limitUsd: view.run.lifetimeBudget.limitUsd,
+                    spentUsd: view.run.lifetimeBudget.spentUsd,
+                    remainingUsd: view.run.lifetimeBudget.remainingUsd,
+                    exhausted: view.run.lifetimeBudget.exhausted,
+                    notice: lifetimeBudgetNotice(view.run.lifetimeBudget)?.text ?? null,
+                  },
+                }),
             results: view.run.results.map((r) => ({
               findingId: r.finding.id,
               status: r.status,

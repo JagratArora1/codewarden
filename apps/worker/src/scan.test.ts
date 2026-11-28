@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
+  createFileSpendLedger,
   ScannerRunError,
   type ApiMessage,
   type CreateMessage,
@@ -275,6 +276,50 @@ describe('triagePullRequest', { timeout: 60_000 }, () => {
     };
     expect(stored.status).toBe('run');
     expect(stored.results).toHaveLength(scan.findingCount);
+  });
+
+  it('triages with OpenAI under the lifetime cap and audits the first exhaustion once (D77)', async () => {
+    const { request, workspace, diffBase } = await workspaceFor(commits.lockfile);
+    const scan = await scanPullRequest({ request, workspace, diffBase }, scanDeps());
+    const ledgerDir = mkdtempSync(join(tmpdir(), 'codewarden-worker-ledger-'));
+    const audits: { action: string; details: unknown }[] = [];
+    const deps = {
+      env: {
+        CODEWARDEN_TRIAGE_PROVIDER: 'openai',
+        OPENAI_API_KEY: ['sk', 'test', 'not-a-key'].join('-'),
+        // Smaller than any call's worst case: every call is refused before it is sent.
+        CODEWARDEN_LIFETIME_BUDGET_USD: '0.000001',
+      },
+      createResponse: () => Promise.reject(new Error('the cap must stop every call')),
+      spendLedger: createFileSpendLedger({ path: join(ledgerDir, 'spend-ledger.jsonl') }),
+      audit: {
+        record: (entry: { action: string; details: unknown }) => {
+          audits.push(entry);
+          return Promise.resolve();
+        },
+      },
+    };
+    const result = await triagePullRequest({ request, workspace, reportId: scan.reportId }, deps);
+    expect(result).toMatchObject({ status: 'run', triagedCount: 0, budgetExhausted: true });
+    const stored = JSON.parse(readFileSync(join(workspace, TRIAGE_FILE), 'utf8')) as {
+      provider: string;
+      lifetimeBudget: { exhausted: boolean; limitUsd: number };
+      results: { status: string; note: string }[];
+    };
+    expect(stored.provider).toBe('openai');
+    expect(stored.lifetimeBudget).toMatchObject({ exhausted: true, limitUsd: 0.000001 });
+    expect(stored.results.length).toBeGreaterThan(0);
+    for (const item of stored.results) {
+      expect(item).toMatchObject({
+        status: 'needs-human',
+        note: 'the lifetime triage budget is used up',
+      });
+    }
+    const exhausted = () => audits.filter((entry) => entry.action === 'triage.budget_exhausted');
+    expect(exhausted()).toHaveLength(1);
+    expect(exhausted()[0]?.details).toMatchObject({ provider: 'openai', limitUsd: 0.000001 });
+    await triagePullRequest({ request, workspace, reportId: scan.reportId }, deps);
+    expect(exhausted()).toHaveLength(1);
   });
 
   it('skips triage once the daily budget of the installation is spent', async () => {

@@ -3,19 +3,25 @@ import { resolve } from 'node:path';
 import {
   ConfigError,
   createLocalRunner,
-  createMessageFromEnvironment,
-  hasAnthropicCredentials,
+  createTriageClient,
+  hasTriageCredentials,
+  isOpenAITriageModel,
   isSeverityAtLeast,
+  lifetimeBudgetNotice,
   loadCoreConfig,
   parseUnifiedDiff,
+  PROVIDER_LABELS,
   scanDirectory,
   triageFindings,
   type CreateMessage,
+  type CreateResponse,
   type Env,
   type ParsedDiff,
   type ReviewContext,
   type ScannerRunner,
   type ScanReport,
+  type SpendLedger,
+  type TriageProvider,
 } from '@codewarden/core';
 import { loadCliConfig, type CliConfig } from './config.js';
 import { EXIT_CODES, type FailOn, type ScanHandler, type ScanOptions } from './options.js';
@@ -33,7 +39,23 @@ export interface ScanHandlerDeps {
   readonly writeErr?: (text: string) => void;
   /** Sends triage requests. Default: the Anthropic SDK client with credentials from the env. */
   readonly createMessage?: CreateMessage;
+  /** Sends OpenAI triage requests (provider `openai`). Default: the SDK with OPENAI_API_KEY. */
+  readonly createResponse?: CreateResponse;
+  /** The lifetime spend ledger (D77). Default: the file at CODEWARDEN_SPEND_LEDGER. */
+  readonly spendLedger?: SpendLedger;
 }
+
+/** The provider a `--model` ID belongs to. */
+const providerOfModel = (model: string): TriageProvider =>
+  isOpenAITriageModel(model) ? 'openai' : 'anthropic';
+
+/** What `scan` prints when the provider's key is missing (names only, never values). */
+const NO_CREDENTIALS: Readonly<Record<TriageProvider, string>> = {
+  anthropic:
+    'codewarden: no Anthropic credentials (ANTHROPIC_API_KEY), so triage is skipped; showing unreviewed scanner findings.\n',
+  openai:
+    'codewarden: no OpenAI credentials (OPENAI_API_KEY), so triage is skipped; showing unreviewed scanner findings.\n',
+};
 
 /** Raised for problems with the user's input; printed as-is and mapped to exit code 2. */
 class UsageError extends Error {
@@ -113,7 +135,18 @@ export function createScanHandler(deps: ScanHandlerDeps = {}): ScanHandler {
 
   return async (target, options) => {
     try {
-      const config = loadCliConfig(deps.env ?? process.env);
+      const env = deps.env ?? process.env;
+      const config = loadCliConfig(env);
+      // Triage settings are checked before any scanner runs, so a wrong --model fails fast.
+      const core = options.triage ? loadCoreConfig(env) : undefined;
+      const provider = core?.triage.provider ?? 'anthropic';
+      if (core !== undefined && options.model !== undefined) {
+        if (providerOfModel(options.model) !== provider) {
+          throw new UsageError(
+            `--model ${options.model} is not a model of the configured provider, ${PROVIDER_LABELS[provider]} (CODEWARDEN_TRIAGE_PROVIDER=${provider})`,
+          );
+        }
+      }
       const { root, diff } = await resolveTarget(target, options, deps.cwd ?? process.cwd());
       if (diff === undefined && options.root !== undefined) {
         writeErr(
@@ -129,17 +162,17 @@ export function createScanHandler(deps: ScanHandlerDeps = {}): ScanHandler {
       });
 
       let triage: TriageView | undefined;
-      const env = deps.env ?? process.env;
-      if (options.triage && !hasAnthropicCredentials(env)) {
-        writeErr(
-          'codewarden: no Anthropic credentials (ANTHROPIC_API_KEY), so triage is skipped; showing unreviewed scanner findings.\n',
-        );
-      } else if (options.triage) {
-        const core = loadCoreConfig(env);
+      if (core !== undefined && !hasTriageCredentials(env, provider)) {
+        writeErr(NO_CREDENTIALS[provider]);
+      } else if (core !== undefined) {
         const model = options.model ?? core.triage.model;
         const effort = options.effort ?? core.triage.effort;
         const run = await triageFindings(report.findings, {
-          create: deps.createMessage ?? createMessageFromEnvironment(),
+          client: createTriageClient(core, env, 'cli', {
+            createMessage: deps.createMessage,
+            createResponse: deps.createResponse,
+            ledger: deps.spendLedger,
+          }),
           model,
           effort,
           root,
@@ -152,6 +185,12 @@ export function createScanHandler(deps: ScanHandlerDeps = {}): ScanHandler {
       }
 
       writeOut(renderReport(report, options.format, { diffMode: diff !== undefined, triage }));
+      // Text output carries the lifetime-budget notice in its summary; JSON and SARIF keep stdout
+      // machine-readable, so the notice also goes to stderr for them.
+      const notice = lifetimeBudgetNotice(triage?.run.lifetimeBudget);
+      if (notice !== undefined && options.format !== 'text') {
+        writeErr(`codewarden: ${notice.text}\n`);
+      }
       for (const scanner of report.scanners) {
         if (scanner.error !== undefined) writeErr(`codewarden: ${escapeTerminal(scanner.error)}\n`);
       }

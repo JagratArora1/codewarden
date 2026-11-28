@@ -199,6 +199,17 @@ Windows (typed linting dominates).
 - If unsure about an SDK signature, check `node_modules/@anthropic-ai/sdk` types or the official
   docs; never guess.
 
+### OpenAI provider (D77)
+
+- Second triage provider, approved by Jagrat on 2026-11-27; Claude stays the default and the
+  conventions above stay as they are for Anthropic. Select it with `CODEWARDEN_TRIAGE_PROVIDER=openai`
+  plus `OPENAI_API_KEY`; code in `packages/core/src/triage/openai-client.ts` (official `openai` SDK,
+  Responses API, `zodTextFormat`, `store: false`, `maxRetries: 0`, no tools).
+- Hard rule: at most US$1 of OpenAI spend for the whole project, ever. Every entry point builds its
+  client with `createTriageClient`, which wraps OpenAI in the lifetime cap (spend ledger at
+  `~/.codewarden/spend-ledger.jsonl`). Never call the OpenAI SDK outside it, never raise
+  `CODEWARDEN_LIFETIME_BUDGET_USD` above 1 or delete the ledger without Jagrat's go-ahead.
+
 ### Testing requirements per layer
 
 - **core:** unit tests for every adapter (fixture SARIF), parser, redactor, prompt builder
@@ -211,7 +222,8 @@ Windows (typed linting dominates).
 - **worker:** workflow tests with `@temporalio/testing` against an existing server, run only when
   `TEMPORAL_ADDRESS` is set (the docker-compose Temporal; D50); Docker tests skipped without Docker.
 - **evals:** metric functions with hand-computed values; replay mode runs in CI.
-- No test may touch the network or the paid API. `ANTHROPIC_API_KEY` is blanked in Vitest.
+- No test may touch the network or a paid API. `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` are
+  blanked in Vitest, and `CODEWARDEN_SPEND_LEDGER` points at a temp file.
 
 ## Security rules for this codebase
 

@@ -259,6 +259,33 @@ Cache-read multipliers differ by model (0.05x input on Opus 5.5 and Sonnet 5.5, 
 5.x, 0.1x on most others). 1-hour cache writes cost 2x input. The Batch API halves input and
 output. A fallback is billed at the fallback model's rates.
 
+**The provider seam and OpenAI (D77).** The orchestrator calls a `TriageClient`
+(`core/triage/provider.ts`): `triage(prompt, options)` returns the same `TriageCallResult` for
+every vendor, and `maxCallCostUsd` bounds a call's cost before it is sent. `anthropicTriageClient`
+wraps `callTriage` unchanged. `openAITriageClient` (`core/triage/openai-client.ts`, `openai`
+7.56.0) sends the same system prompt as `instructions` and the same enveloped, redacted user
+content to `client.responses.create` with `text.format = zodTextFormat(TriageVerdictWireSchema)`,
+`reasoning.effort` (codewarden's levels map 1:1), `store: false`, no tools and `maxRetries: 0`;
+it reads a `refusal` content part (or `incomplete_details.reason === 'content_filter'`) as a
+refusal before any content, then validates with zod. Usage splits `input_tokens` into uncached,
+cached and cache-written tokens and is priced by the model the response names (a dated snapshot
+is priced as its base model). `createTriageClient` (`core/triage/factory.ts`) picks the provider
+from `CODEWARDEN_TRIAGE_PROVIDER` and wraps it in `withLifetimeBudget` whenever a lifetime cap
+applies (always for OpenAI, default US$1): each call reserves its worst-case cost (prompt bytes
+plus framing at the dearest prompt rate, plus `max_output_tokens` at the output rate) in an
+append-only, lock-protected JSON Lines ledger (`~/.codewarden/spend-ledger.jsonl`) shared by the
+CLI, the worker, the MCP server and live evals, then settles at the priced usage. OpenAI rates
+(USD per million tokens, Standard tier, checked 2026-11-27 on
+https://developers.openai.com/api/docs/pricing; cache writes from the prompt-caching guide):
+
+| Model           | Input | Default (30-minute) cache write | Cache read | Output |
+| --------------- | ----- | ------------------------------- | ---------- | ------ |
+| `gpt-6-luna`    | 0.10  | 0.125                           | 0.01       | 0.50   |
+| `gpt-6.1-terra` | 1.00  | 1.25                            | 0.05       | 5.00   |
+| `gpt-6.2-sol`   | 2.00  | 2.50                            | 0.10       | 10.00  |
+
+Prompts over 272K input tokens pay 2x input and cache rates and 1.5x output for the whole request.
+
 **Where the cheaper models fit.** Default: Opus 5.5 triages (precision-critical). The fast model
 writes the PR summary from already-validated verdicts. Evals measure, before any cascade is built:
 Opus 5.5 at lower effort, Sonnet 5.5 and Haiku 5.5 as the triager, and a Haiku-first cascade that

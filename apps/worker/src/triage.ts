@@ -1,12 +1,14 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-  createMessageFromEnvironment,
-  hasAnthropicCredentials,
+  createTriageClient,
+  hasTriageCredentials,
   loadCoreConfig,
   triageFindings,
   type CreateMessage,
+  type CreateResponse,
   type Env,
+  type SpendLedger,
   type TriageRunOptions,
 } from '@codewarden/core';
 import type { AuditRecord, InstallationRef, UsageEntry } from '@codewarden/db';
@@ -40,10 +42,14 @@ export function installationOf(request: ReviewRequest): InstallationRef {
 }
 
 export interface TriageDeps {
-  /** Anthropic credentials and the core config (model, effort, limits) come from here. */
+  /** Provider credentials and the core config (provider, model, effort, limits) come from here. */
   readonly env: Env;
   /** Default: the Anthropic SDK client with credentials from `env`. */
   readonly createMessage?: CreateMessage;
+  /** Default: the OpenAI SDK client with `OPENAI_API_KEY` from `env` (provider `openai`). */
+  readonly createResponse?: CreateResponse;
+  /** The lifetime spend ledger (D77). Default: the file at `CODEWARDEN_SPEND_LEDGER`. */
+  readonly spendLedger?: SpendLedger;
   readonly logger?: TriageRunOptions['logger'];
   readonly usage?: UsageStore;
   readonly audit?: AuditRecorder;
@@ -58,9 +64,11 @@ export class TriageUnavailableError extends Error {
 }
 
 /**
- * Triage activity (task 4.6): Claude triage of the scan report, with secrets redacted from every
- * code window. Without Anthropic credentials (the v0.1 trial, D38) it records `skipped` and the
- * review posts unreviewed findings.
+ * Triage activity (task 4.6): triage of the scan report by the configured provider (Claude by
+ * default, OpenAI under its lifetime cap, D77), with secrets redacted from every code window.
+ * Without the provider's credentials (the v0.1 trial, D38) it records `skipped` and the review
+ * posts unreviewed findings. The first time the lifetime cap refuses a worker call, it writes a
+ * `triage.budget_exhausted` audit row.
  */
 export async function triagePullRequest(
   input: { readonly request: ReviewRequest; readonly workspace: string; readonly reportId: string },
@@ -68,25 +76,41 @@ export async function triagePullRequest(
 ): Promise<TriageResult> {
   const { report, secrets } = await readStoredReport(input.workspace, input.reportId);
   const out = join(input.workspace, TRIAGE_FILE);
-  if (!hasAnthropicCredentials(deps.env)) {
-    await writeFile(out, JSON.stringify({ status: 'skipped', reason: 'no-credentials' }), 'utf8');
+  const core = loadCoreConfig(deps.env);
+  const { provider } = core.triage;
+  // Written only for OpenAI, so a Claude review's triage.json stays exactly as before (D77).
+  const providerField: Readonly<Record<string, string>> =
+    provider === 'anthropic' ? {} : { provider };
+  if (!hasTriageCredentials(deps.env, provider)) {
+    await writeFile(
+      out,
+      JSON.stringify({ status: 'skipped', reason: 'no-credentials', ...providerField }),
+      'utf8',
+    );
     return { status: 'skipped', triagedCount: 0, costUsd: 0, budgetExhausted: false };
   }
 
-  const core = loadCoreConfig(deps.env);
   const installation = installationOf(input.request);
   let budgetUsd = core.limits.maxCostUsdPerPr;
   if (deps.usage !== undefined) {
     const { dailyBudgetUsd, spentTodayUsd } = await deps.usage.budget(installation);
     const remaining = dailyBudgetUsd - spentTodayUsd;
     if (remaining <= 0) {
-      await writeFile(out, JSON.stringify({ status: 'skipped', reason: 'daily-budget' }), 'utf8');
+      await writeFile(
+        out,
+        JSON.stringify({ status: 'skipped', reason: 'daily-budget', ...providerField }),
+        'utf8',
+      );
       return { status: 'skipped', triagedCount: 0, costUsd: 0, budgetExhausted: true };
     }
     budgetUsd = Math.min(budgetUsd, remaining);
   }
   const run = await triageFindings(report.findings, {
-    create: deps.createMessage ?? createMessageFromEnvironment(),
+    client: createTriageClient(core, deps.env, 'worker', {
+      createMessage: deps.createMessage,
+      createResponse: deps.createResponse,
+      ledger: deps.spendLedger,
+    }),
     model: core.triage.model,
     effort: core.triage.effort,
     root: join(input.workspace, WORKSPACE_LAYOUT.head),
@@ -115,11 +139,28 @@ export async function triagePullRequest(
       target: `${input.request.repositoryFullName}#${String(input.request.pullNumber)}`,
       requestId: input.request.deliveryId,
       details: {
+        ...providerField,
         model: core.triage.model,
         promptVersion: run.promptVersion,
         calls: run.calls,
         costUsd: Number(run.costUsd.toFixed(6)),
         triaged: run.results.filter((result) => result.status === 'triaged').length,
+      },
+    });
+  }
+  const lifetime = run.lifetimeBudget;
+  if (lifetime?.firstExhaustion === true) {
+    await deps.audit?.record({
+      actor: 'codewarden',
+      action: 'triage.budget_exhausted',
+      installationId: input.request.installationId,
+      target: `${input.request.repositoryFullName}#${String(input.request.pullNumber)}`,
+      requestId: input.request.deliveryId,
+      details: {
+        provider: lifetime.provider,
+        model: core.triage.model,
+        limitUsd: lifetime.limitUsd,
+        spentUsd: Number(lifetime.spentUsd.toFixed(6)),
       },
     });
   }
@@ -133,6 +174,7 @@ export async function triagePullRequest(
     out,
     JSON.stringify({
       status: 'run',
+      ...providerField,
       model: core.triage.model,
       effort: core.triage.effort,
       promptVersion: run.promptVersion,
@@ -144,6 +186,17 @@ export async function triagePullRequest(
         outcome: result.outcome ?? null,
         note: result.note ?? null,
       })),
+      ...(lifetime === undefined
+        ? {}
+        : {
+            lifetimeBudget: {
+              provider: lifetime.provider,
+              limitUsd: lifetime.limitUsd,
+              spentUsd: lifetime.spentUsd,
+              remainingUsd: lifetime.remainingUsd,
+              exhausted: lifetime.exhausted,
+            },
+          }),
     }),
     'utf8',
   );
@@ -151,6 +204,8 @@ export async function triagePullRequest(
     status: 'run',
     triagedCount: run.results.filter((result) => result.status === 'triaged').length,
     costUsd: run.costUsd,
-    budgetExhausted: run.results.some((result) => result.status === 'skipped-budget'),
+    budgetExhausted:
+      run.results.some((result) => result.status === 'skipped-budget') ||
+      lifetime?.exhausted === true,
   };
 }
