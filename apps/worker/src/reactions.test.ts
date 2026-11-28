@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import type { FeedbackEntry } from '@codewarden/db';
 import type { FeedbackRecorder } from './feedback.js';
 import type { GitHubApi } from './github.js';
-import { ensureReactionPolling, type CronStarter } from './reaction-schedule.js';
+import {
+  ensureReactionPolling,
+  reactionPollingMode,
+  type CronStarter,
+} from './reaction-schedule.js';
 import { createReactionActivities, parseReviewTarget } from './reactions.js';
 import { findingMarker, findingMetaMarker } from './review-render.js';
 
@@ -162,5 +166,15 @@ describe('ensureReactionPolling', () => {
         cronSchedule: '23 * * * *',
       },
     ]);
+  });
+});
+
+describe('reactionPollingMode (D83)', () => {
+  it('runs the Temporal cron only with a database and the Temporal backend', () => {
+    expect(reactionPollingMode('temporal', true)).toBe('temporal-cron');
+    expect(reactionPollingMode('temporal', false)).toBe('off');
+    // Hosted mode: reactions.yml polls Neon, so the worker starts no cron and polls nothing.
+    expect(reactionPollingMode('actions', true)).toBe('actions');
+    expect(reactionPollingMode('actions', false)).toBe('actions');
   });
 });

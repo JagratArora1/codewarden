@@ -1,8 +1,16 @@
 import { createScanTarget, type createLogger, type Env, type SpendLedger } from '@codewarden/core';
+import { createPgFeedbackStore, recentReviewTargets, type Db } from '@codewarden/db';
 import type { ReviewActivityDeps } from './activities.js';
 import type { WorkerConfig } from './config.js';
+import type { ReactionActivities } from './feedback-contract.js';
 import type { GitHub } from './github.js';
 import { mergeBase } from './github-activities.js';
+import {
+  createReactionActivities,
+  parseReviewTarget,
+  REACTION_POLL_WINDOW_MS,
+  type ReviewedPullRequest,
+} from './reactions.js';
 import type { AuditRecorder, UsageStore } from './triage.js';
 
 type Logger = ReturnType<typeof createLogger>;
@@ -62,4 +70,36 @@ export function logAuditRecorder(log: Logger): AuditRecorder {
       return Promise.resolve();
     },
   };
+}
+
+/**
+ * PRs codewarden posted a review on within the polling window, from the audit log's
+ * `review.posted` rows, newest first (task 7.2).
+ */
+export function reviewedPullRequestsFrom(
+  db: Db,
+  now: () => number = Date.now,
+): () => Promise<ReviewedPullRequest[]> {
+  return async () =>
+    (await recentReviewTargets(db, new Date(now() - REACTION_POLL_WINDOW_MS))).flatMap(
+      ({ installationId, target }) => parseReviewTarget(installationId, target) ?? [],
+    );
+}
+
+/**
+ * The reaction poll against Postgres, shared by the Temporal worker's cron workflow (`main.ts`)
+ * and the hosted `npm run reactions:once` (D83): reviewed PRs from the audit log, reactions into
+ * `finding_feedback`.
+ */
+export function databaseReactionActivities(options: {
+  readonly github: Pick<GitHub, 'api' | 'appSlug'>;
+  readonly audit: AuditRecorder;
+  readonly db: Db;
+}): ReactionActivities {
+  return createReactionActivities({
+    github: options.github,
+    audit: options.audit,
+    store: createPgFeedbackStore(options.db),
+    reviewedPullRequests: reviewedPullRequestsFrom(options.db),
+  });
 }

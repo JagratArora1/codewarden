@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 import { Client, Connection } from '@temporalio/client';
 import { createLogger, loadCoreConfig } from '@codewarden/core';
-import { actionsReviewStarter } from './actions-dispatch.js';
+import { actionsStarters } from './actions-dispatch.js';
 import { loadReceiverConfig, loadReceiverPort } from './config.js';
 import { createReceiver, type ReceiverDeps } from './receiver.js';
 import { postgresReceiverStores } from './receiver-stores.js';
@@ -14,7 +14,8 @@ import { createTemporalFeedbackStarter, createTemporalReviewStarter } from './te
  *
  * Reviews start on the Temporal server in `TEMPORAL_ADDRESS` (connected on first use, so the
  * receiver starts even while Temporal is down; deliveries then get 500 and are released), or,
- * with `CODEWARDEN_REVIEW_BACKEND=actions`, through the `review.yml` workflow dispatch (D80). With
+ * with `CODEWARDEN_REVIEW_BACKEND=actions`, through the `review.yml` workflow dispatch (D80), and
+ * feedback replies likewise on Temporal or through the `feedback.yml` dispatch (D83). With
  * `DATABASE_URL` set (run `npm run db:migrate` first), deliveries are deduped and audit entries
  * written in Postgres; without it, both stay in memory and the log.
  */
@@ -31,8 +32,7 @@ const deps: ReceiverDeps = {
   ...(config.webhooks !== 'configured'
     ? {}
     : config.app.reviewBackend.kind === 'actions'
-      ? // Feedback replies have no Actions workflow yet: they get 503 in this mode (D80).
-        { reviews: actionsReviewStarter(config.app.reviewBackend) }
+      ? actionsStarters(config.app.reviewBackend)
       : temporalStarters(config.app.temporal)),
 };
 

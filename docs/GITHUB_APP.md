@@ -346,14 +346,17 @@ parent comment is the App's own, checks the user's role through
 `GET /repos/{owner}/{repo}/collaborators/{username}/permission`, stores the verdict in
 `finding_feedback` (needs `DATABASE_URL` and `npm run db:migrate`) and reacts with 👍. Other
 replies get no answer. `npm run eval:import-feedback` then turns the stored verdicts into
-unconfirmed candidates in `evals/dataset/feedback/` for a person to confirm.
+unconfirmed candidates in `evals/dataset/feedback/` for a person to confirm. In hosted mode the
+same checks run in a `feedback.yml` Actions run instead of the worker (D83, below).
 
 GitHub sends no webhook for reactions (the webhook events reference has no reaction event, and
 `pull_request_review_comment` fires only on `created`, `edited` and `deleted`). With
 `DATABASE_URL` set, the worker therefore starts an hourly Temporal cron workflow
 (`feedback-reactions`, task 7.2) that reads 👍 and 👎 on codewarden's inline comments in PRs
 it reviewed in the last 14 days and stores those from people with write access as `up` or
-`down`. It writes nothing to GitHub. Only `fp`/`tp` replies become eval candidates for now.
+`down`. It writes nothing to GitHub. Only `fp`/`tp` replies become eval candidates for now. In
+hosted mode `reactions.yml` runs the same poll hourly against Neon, and a worker with
+`CODEWARDEN_REVIEW_BACKEND=actions` doesn't start the cron (D83).
 
 ## If something leaks
 
@@ -368,7 +371,7 @@ it reviewed in the last 14 days and stores those from people with write access a
   restart `npm run dev:receiver` and `npm run dev:webhooks`, and update the password manager.
   Deliveries sent between the switch and the restart fail and can be redelivered.
 
-## Hosted mode: Vercel and GitHub Actions (D80)
+## Hosted mode: Vercel and GitHub Actions (D80, D83)
 
 Reviews without the PC: the Vercel receiver verifies each webhook, dedupes it, applies the hourly
 limit and writes the audit row in Neon, then dispatches `.github/workflows/review.yml` in the
@@ -378,16 +381,38 @@ runner is discarded. Free services only: Vercel Hobby, GitHub Actions minutes of
 repository, Neon's free Postgres. The App keeps its three permissions; the dispatch uses a
 separate fine-grained token.
 
+Reviewer feedback works the same way (D83):
+
+- **Replies:** a `/codewarden fp|tp <reason>` reply is verified, deduped and audited by the
+  receiver, which dispatches `.github/workflows/feedback.yml` with the reply as 10 string inputs
+  (the same token; no new permission). The run executes `npm run feedback:once`: the worker's
+  `recordFeedback` checks (the parent is the App's finding comment, the user has write, maintain
+  or admin access), then it stores the verdict in Neon, reacts 👍 and writes audit rows. A
+  rejected reply is audited and gets no answer. The reason (already redacted) is visible as a run
+  input in the codewarden repository's Actions tab, to people who can read that repository.
+- **Reactions:** `.github/workflows/reactions.yml` runs `npm run reactions:once` hourly (minute
+  17, UTC) and on demand (**Actions → Reactions → Run workflow**, or
+  `gh workflow run reactions.yml --repo JagratArora1/codewarden`). It reads 👍 and 👎 on
+  codewarden's comments in PRs with a hosted review in the last 14 days (the `review.posted` audit
+  rows in Neon) and writes nothing to GitHub.
+- Both use the repository secrets `CODEWARDEN_APP_ID`, `CODEWARDEN_APP_PRIVATE_KEY` and
+  `DATABASE_URL` from step 2; nothing new to set.
+
 Values below come from the password manager. Copy each to the clipboard and pipe it, so it never
 appears in argv, the terminal or shell history (Git Bash: `/dev/clipboard`).
 
 ### 1. Prerequisites
 
+- The App is subscribed to **Pull request review comment** events (for feedback replies; the
+  manifest lists it, check the App's settings page). `feedback.yml` and `reactions.yml` must be on
+  `main`: a dispatch to a workflow file that isn't there gets 404, so the reply's delivery gets
+  500 (redeliver it once the file is merged).
 - This change is merged to `main`, and CI's **Publish the scanner image to GHCR** job has pushed
   `ghcr.io/<owner, lower case>/codewarden-scanners:main`. The package stays private; on its page
   (**Package settings → Manage Actions access**) the `codewarden` repository must be listed
   with read access (it is linked through the image's source label; **verify** on first use).
-- Neon has every migration (`0003_triage_spend.sql` adds the spend ledger). From the repo root,
+- Neon has every migration (`0002` adds `finding_feedback`, `0003_triage_spend.sql` the spend
+  ledger). From the repo root,
   with the Neon URL only in this process's environment (an existing variable wins over `.env`):
 
   ```bash
@@ -456,7 +481,10 @@ stop the PC's receiver, relay and worker if they run. To check: reopen a PR on a
 repository; the codewarden repository's **Actions** tab shows a **Review** run named after the
 PR, and the PR gets the `codewarden` check run and review a few minutes later. A failed run
 concludes the check run `neutral` ("Review failed"); redeliver the webhook or reopen the PR to
-run it again (a finished review is not repeated for the same commit).
+run it again (a finished review is not repeated for the same commit). To check feedback, reply
+`/codewarden tp <reason>` to a codewarden inline comment as a user with write access: a
+**Feedback** run appears and the reply gets 👍 within a minute or two; **Actions → Reactions →
+Run workflow** runs a reaction poll at once.
 
 ### Rollback to the PC
 
@@ -466,14 +494,26 @@ run it again (a finished review is not repeated for the same commit).
 3. Optional: `npx --yes vercel@65.12.1 env rm CODEWARDEN_REVIEW_BACKEND production` and redeploy,
    so a stray delivery to Vercel gets 503 instead of a dispatch.
 
-Nothing else changes: the PC's `.env` keeps `CODEWARDEN_REVIEW_BACKEND` unset (Temporal).
+Nothing else changes: the PC's `.env` keeps `CODEWARDEN_REVIEW_BACKEND` unset (Temporal), so the
+worker starts its reaction cron again. `reactions.yml` keeps polling Neon, which then gets no new
+reviews, so it soon finds nothing; to stop it,
+`gh workflow disable reactions.yml --repo JagratArora1/codewarden` (`enable` to resume).
 
 ### Limits
 
-- **Feedback replies** (`/codewarden fp|tp`) and the hourly reaction poll need the Temporal
-  worker; in hosted mode the receiver answers feedback replies with 503 (redeliver them after
-  switching back).
 - **Run time and minutes:** each review installs dependencies, pulls a 1.9 GB image and scans;
-  **measure** the first runs. A private repository on GitHub Free has a monthly minutes quota.
+  **measure** the first runs. A private repository on GitHub Free has a monthly quota (an included
+  amount of US$12 a month on the current plan, about 2,000 Linux minutes at US$0.006 a minute;
+  **verify** on the billing page). GitHub rounds each job up to a whole minute, so the hourly
+  reaction poll alone costs at least 24 minutes a day (about 720 a month) even when it finds
+  nothing (a 2026-11-28 review run spent 5 s on `npm ci`, so a poll should take well under a
+  minute; **measure**). Each feedback reply costs about one minute. To poll less often, change the
+  `cron` line in `reactions.yml` (for example `17 */3 * * *`).
+- **Schedules:** GitHub runs scheduled workflows from the latest commit on the default branch,
+  may delay them or drop some under heavy load, and disables them in a public repository after
+  60 days without activity (GitHub's docs as of 2026-11-28 state the rule for public repositories
+  only; codewarden is private). A disabled workflow is re-enabled with
+  `gh workflow enable reactions.yml --repo JagratArora1/codewarden`. A poll that fails is retried
+  in the run (3 attempts) and the next hour's run picks up whatever was missed.
 - **Concurrency:** one review per (repository, PR, head commit) at a time; different PRs run in
   parallel on separate runners.

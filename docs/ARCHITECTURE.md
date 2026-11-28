@@ -367,6 +367,13 @@ sequenceDiagram
   EV-->>Dev: candidate cases for human labelling before they join the dev split
 ```
 
+In hosted mode (§13.4, D83) the same activities run without Temporal: the receiver dispatches
+`feedback.yml` (`npm run feedback:once`) for each reply instead of starting `recordFeedback`,
+and `reactions.yml` (`npm run reactions:once`) polls hourly on a GitHub Actions schedule instead
+of the cron workflow, which a worker with `CODEWARDEN_REVIEW_BACKEND=actions` doesn't start. The
+checks, the idempotent rows (keyed on the reply or reaction ID), the reaction and the audit rows
+are unchanged; the database is Neon.
+
 ## 7. Eval harness
 
 - **Dataset sources.** OWASP Juice Shop and OWASP NodeGoat at pinned commit SHAs (recorded in
@@ -539,6 +546,7 @@ Decision and alternatives: DECISIONS D21.
 | Worker (`apps/worker`, Temporal worker)        | Container host: Fly.io or Railway, or a small VM       | M8 (task 8.1)                                                              |
 | Scanner sandbox (`docker/scanners.Dockerfile`) | Same host as the worker; needs a Docker daemon (§12.7) | M6 image, M8 hosting                                                       |
 | Hosted mode: one review per run (`review.yml`) | GitHub Actions runner in the codewarden repo (§13.4)   | Built 2026-11-28 (D80); off until the App's webhook URL points at Vercel   |
+| Hosted mode: feedback and reactions (D83)      | `feedback.yml`, `reactions.yml` runners (§13.4)        | Built 2026-11-28 (D83)                                                     |
 | Temporal                                       | Temporal Cloud (or self-hosted on the worker's VM)     | M4 dev server locally, M8 in production                                    |
 | Postgres                                       | Neon                                                   | M4                                                                         |
 | CLI, MCP server                                | The user's machine                                     | Not hosted                                                                 |
@@ -614,7 +622,7 @@ flowchart LR
   the hosted mode. It is its own job so that a token able to write packages never exists in a
   pull-request run.
 
-### 13.4 Hosted mode: Vercel and GitHub Actions (D80)
+### 13.4 Hosted mode: Vercel and GitHub Actions (D80, D83)
 
 Reviews while Jagrat's PC is off, on free services only. Temporal and the long-running worker
 are replaced by one GitHub Actions run per review; the receiver's path is unchanged up to the
@@ -661,6 +669,21 @@ sequenceDiagram
   (`triage_spend`, append-only, reserve under an advisory lock), seeded once from the PC's file
   ledger by `npm run ledger:import-file`; until seeded, paid calls are refused. Without
   `DATABASE_URL`, capped triage refuses to start.
-- **Not in hosted mode yet:** feedback replies and the reaction poll (Temporal only; replies get
-  503). Rollback: point the App's webhook URL back at the smee.io channel and start the PC
-  processes (docs/GITHUB_APP.md).
+- **Feedback replies (D83):** a verified `/codewarden fp|tp` reply is deduped and audited as
+  before, then dispatched to `feedback.yml` with the same token: 10 string inputs (the replying
+  user travels as `<id>:<login>`), validated by `FeedbackDispatchInputsSchema` on both sides; the
+  reason must be free of control characters. The run executes `npm run feedback:once`, which
+  calls the worker's `recordFeedback` activity with its Temporal retry policy (6 attempts) and
+  needs `DATABASE_URL`. A redelivered or duplicated dispatch finds the reply stored and only adds
+  the (idempotent) reaction again; the workflow's concurrency group is per reply.
+- **Reaction poll (D83):** `reactions.yml` runs `npm run reactions:once` on `schedule`
+  (`17 * * * *`, UTC) and `workflow_dispatch`, in one concurrency group: the worker's
+  `pollFeedbackReactions` activity once (3 attempts), over PRs with `review.posted` audit rows in
+  Neon from the last 14 days. With `CODEWARDEN_REVIEW_BACKEND=actions` the worker neither starts
+  the Temporal cron nor polls. GitHub may delay or drop scheduled runs under load and disables
+  schedules in public repositories after 60 days without activity; each run is billed as at
+  least one minute (about 720 a month hourly).
+- **Workflows:** `permissions: contents: read` only, the same pinned action SHAs as `review.yml`,
+  inputs only through `env:`, timeouts (10 and 20 minutes), no Docker.
+- **Rollback:** point the App's webhook URL back at the smee.io channel and start the PC
+  processes (docs/GITHUB_APP.md); optionally `gh workflow disable reactions.yml`.

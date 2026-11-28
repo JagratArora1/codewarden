@@ -9,7 +9,6 @@ import {
   createPgFeedbackStore,
   createPgUsageStore,
   loadDatabaseConfig,
-  recentReviewTargets,
 } from '@codewarden/db';
 import { loadGitHubAppConfig } from '@codewarden/github-app';
 import { createReviewActivities } from './activities.js';
@@ -17,9 +16,8 @@ import { sweepStaleWorkspaces } from './checkout.js';
 import { loadWorkerConfig } from './config.js';
 import { createFeedbackActivities } from './feedback.js';
 import { createGitHub } from './github.js';
-import { ensureReactionPolling, REACTION_POLL_WINDOW_MS } from './reaction-schedule.js';
-import { createReactionActivities, parseReviewTarget } from './reactions.js';
-import { logAuditRecorder, reviewActivityDeps } from './runtime.js';
+import { ensureReactionPolling, reactionPollingMode } from './reaction-schedule.js';
+import { databaseReactionActivities, logAuditRecorder, reviewActivityDeps } from './runtime.js';
 import type { AuditRecorder } from './triage.js';
 
 /**
@@ -50,24 +48,16 @@ const audit: AuditRecorder =
   database === undefined ? logAuditRecorder(log) : createPgAuditSink(database.db);
 
 const feedbackStore = database === undefined ? undefined : createPgFeedbackStore(database.db);
-// Reaction polling (task 7.2) reads the audit log and stores reactions: database only. Without
-// one, the activity is still registered and does nothing, in case the cron workflow exists.
+// Reaction polling (task 7.2) reads the audit log and stores reactions: database only. In hosted
+// mode (CODEWARDEN_REVIEW_BACKEND=actions) reactions.yml polls instead (D83). Otherwise the
+// activity is still registered and does nothing, in case the cron workflow exists.
+const polling = reactionPollingMode(config.reviewBackend, database !== undefined);
 const reactionActivities =
-  database === undefined || feedbackStore === undefined
-    ? {
+  polling === 'temporal-cron' && database !== undefined
+    ? databaseReactionActivities({ github, audit, db: database.db })
+    : {
         pollFeedbackReactions: () => Promise.resolve({ pullRequests: 0, comments: 0, recorded: 0 }),
-      }
-    : createReactionActivities({
-        github,
-        audit,
-        store: feedbackStore,
-        reviewedPullRequests: async () =>
-          (
-            await recentReviewTargets(database.db, new Date(Date.now() - REACTION_POLL_WINDOW_MS))
-          ).flatMap(
-            ({ installationId, target }) => parseReviewTarget(installationId, target) ?? [],
-          ),
-      });
+      };
 
 const swept = await sweepStaleWorkspaces(config.checkout.workspaceRoot);
 if (swept > 0) log.info({ swept }, 'removed abandoned checkout workspaces');
@@ -95,7 +85,7 @@ try {
       ),
     },
   });
-  if (database !== undefined) {
+  if (polling === 'temporal-cron') {
     // The hourly reaction poll is a Temporal cron workflow; start it once if it isn't running.
     const clientConnection = await Connection.connect({ address: config.temporal.address });
     try {
@@ -103,11 +93,13 @@ try {
         connection: clientConnection,
         namespace: config.temporal.namespace,
       });
-      const polling = await ensureReactionPolling(client.workflow, config.temporal.taskQueue);
-      log.info({ polling }, 'reaction polling scheduled');
+      const cron = await ensureReactionPolling(client.workflow, config.temporal.taskQueue);
+      log.info({ polling, cron }, 'reaction polling scheduled');
     } finally {
       await clientConnection.close();
     }
+  } else {
+    log.info({ polling }, 'reaction polling not scheduled on this worker');
   }
   log.info(
     { taskQueue: config.temporal.taskQueue, sandbox: config.sandbox.mode },

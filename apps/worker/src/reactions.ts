@@ -8,8 +8,9 @@ import type { AuditRecorder } from './triage.js';
 /**
  * Reaction polling (task 7.2). GitHub sends no webhook when someone reacts to a comment (the
  * webhook events reference lists no reaction event; `pull_request_review_comment` has only
- * `created`, `edited` and `deleted`), so the `pollFeedbackReactions` workflow runs on a cron
- * schedule and reads the 👍 and 👎 reactions on codewarden's inline comments in PRs it reviewed
+ * `created`, `edited` and `deleted`), so the poll runs on a schedule (the `pollFeedbackReactions`
+ * Temporal cron workflow on the PC, or `reactions.yml` running `npm run reactions:once` in hosted
+ * mode, D83) and reads the 👍 and 👎 reactions on codewarden's inline comments in PRs it reviewed
  * recently (from the audit log's `review.posted` rows). A reaction from a user with write,
  * maintain or admin access becomes an `up` or `down` row in `finding_feedback`, keyed on the
  * reaction's ID, so polling again never stores it twice. Nothing is written to GitHub.
@@ -32,6 +33,8 @@ export interface ReactionPollDeps {
 
 const PAGE_SIZE = 100;
 const MAX_PAGES = 10;
+/** Reactions are read on PRs reviewed in the last 14 days. */
+export const REACTION_POLL_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 /** Most PRs one poll visits, so a poll stays well inside the API's hourly limit. */
 export const MAX_PULL_REQUESTS_PER_POLL = 50;
 const SIGNALS = { '+1': 'up', '-1': 'down' } as const;

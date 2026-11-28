@@ -4,8 +4,9 @@ import { z } from 'zod';
 /**
  * Reviewer feedback commands (task 7.1): a reply `/codewarden fp <reason>` or
  * `/codewarden tp <reason>` on a codewarden review comment. The receiver only parses and
- * forwards; the `recordFeedback` workflow checks that the parent comment is the App's own, that
- * the replying user may write to the repository, and stores the verdict.
+ * forwards; the `recordFeedback` activity (in the Temporal workflow on the PC, or in
+ * `npm run feedback:once` on an Actions runner in hosted mode, D83) checks that the parent comment
+ * is the App's own, that the replying user may write to the repository, and stores the verdict.
  *
  * The comment body is untrusted: only the signal and a redacted, length-capped reason leave this
  * module, and neither is ever echoed back to GitHub.

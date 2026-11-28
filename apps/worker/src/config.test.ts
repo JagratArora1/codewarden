@@ -51,6 +51,14 @@ describe('loadWorkerConfig', () => {
     expect(loadWorkerConfig({ NODE_ENV: 'production' }).sandbox.mode).toBe('docker');
   });
 
+  it('reads the review backend, so hosted mode leaves the reaction poll to Actions (D83)', () => {
+    expect(loadWorkerConfig({}).reviewBackend).toBe('temporal');
+    expect(loadWorkerConfig({ CODEWARDEN_REVIEW_BACKEND: 'actions' }).reviewBackend).toBe(
+      'actions',
+    );
+    expect(() => loadWorkerConfig({ CODEWARDEN_REVIEW_BACKEND: 'cron' })).toThrow(ConfigError);
+  });
+
   it('bounds sandbox resources so a typo cannot remove the limits', () => {
     expect(() => loadWorkerConfig({ CODEWARDEN_SCAN_TIMEOUT_SECONDS: '0' })).toThrow(ConfigError);
     expect(() => loadWorkerConfig({ CODEWARDEN_SANDBOX_MEMORY_MB: '999999' })).toThrow(ConfigError);

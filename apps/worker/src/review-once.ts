@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { ConfigError, hasTriageCredentials, loadCoreConfig, type Env } from '@codewarden/core';
 import {
   ReviewRequestSchema,
@@ -6,11 +5,10 @@ import {
   type ReviewRequest,
 } from '@codewarden/github-app';
 import type { WorkerConfig } from './config.js';
-import {
-  NON_RETRYABLE_ERRORS,
-  type ReviewActivities,
-  type ReviewOutcome,
-} from './review-contract.js';
+import { errorName, parseRequestText, withRetries, type RetryPolicy } from './one-shot.js';
+import type { ReviewActivities, ReviewOutcome } from './review-contract.js';
+
+export { MAX_REQUEST_BYTES } from './one-shot.js';
 
 /**
  * The hosted mode's one-shot review (D80): what the `reviewPullRequest` workflow does, in the
@@ -54,16 +52,11 @@ export interface ReviewOnceDeps {
 export type ReviewOnceOutcome =
   ({ readonly status: 'reviewed' } & ReviewOutcome) | { readonly status: 'already-reviewed' };
 
-const NON_RETRYABLE: ReadonlySet<string> = new Set(NON_RETRYABLE_ERRORS);
-
-const errorName = (error: unknown): string => (error instanceof Error ? error.name : typeof error);
-
 export async function runReviewOnce(
   request: ReviewRequest,
   deps: ReviewOnceDeps,
 ): Promise<ReviewOnceOutcome> {
   const { activities, log } = deps;
-  const wait = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const ids = {
     deliveryId: request.deliveryId,
     installationId: request.installationId,
@@ -71,21 +64,21 @@ export async function runReviewOnce(
     pullNumber: request.pullNumber,
   };
 
-  async function attempt<T>(
+  function attempt<T>(
     step: string,
-    policy: { readonly attempts: number; readonly firstDelayMs: number },
+    policy: Omit<RetryPolicy, 'maxDelayMs'>,
     work: () => Promise<T>,
   ): Promise<T> {
-    for (let n = 1; ; n += 1) {
-      try {
-        return await work();
-      } catch (error) {
-        if (n >= policy.attempts || NON_RETRYABLE.has(errorName(error))) throw error;
-        const delay = Math.min(MAX_DELAY_MS, policy.firstDelayMs * 2 ** (n - 1));
-        log.warn({ ...ids, step, attempt: n, error: errorName(error) }, 'retrying a review step');
-        await wait(delay);
-      }
-    }
+    return withRetries(
+      work,
+      { ...policy, maxDelayMs: MAX_DELAY_MS },
+      {
+        sleep: deps.sleep,
+        onRetry: (n, error) => {
+          log.warn({ ...ids, step, attempt: n, error: errorName(error) }, 'retrying a review step');
+        },
+      },
+    );
   }
 
   if (
@@ -162,34 +155,13 @@ export async function runReviewOnce(
   }
 }
 
-/** A request file is small; anything larger is refused before parsing. */
-export const MAX_REQUEST_BYTES = 64 * 1024;
-
 /**
  * The request for `review:once`: the workflow's dispatch inputs (as `toJSON(inputs)` writes
- * them), or a review request as the receiver builds it. Both are validated with zod.
+ * them), or a review request as the receiver builds it. Both are validated with zod; errors name
+ * fields only.
  */
 export function parseReviewOnceRequest(text: string): ReviewRequest {
-  if (Buffer.byteLength(text, 'utf8') > MAX_REQUEST_BYTES) {
-    throw new ConfigError([`request: larger than ${String(MAX_REQUEST_BYTES)} bytes`]);
-  }
-  let json: unknown;
-  try {
-    json = JSON.parse(text);
-  } catch {
-    throw new ConfigError(['request: not JSON']);
-  }
-  const asRequest = ReviewRequestSchema.safeParse(json);
-  if (asRequest.success) return asRequest.data;
-  try {
-    return reviewRequestFromDispatchInputs(json);
-  } catch (error) {
-    if (!(error instanceof z.ZodError)) throw error;
-    // Field names only: the values are untrusted input.
-    throw new ConfigError(
-      error.issues.map((issue) => `request.${issue.path.map(String).join('.')}: ${issue.message}`),
-    );
-  }
+  return parseRequestText(text, ReviewRequestSchema, reviewRequestFromDispatchInputs);
 }
 
 /**
