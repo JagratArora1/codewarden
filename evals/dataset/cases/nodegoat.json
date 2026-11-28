@@ -337,6 +337,762 @@
       "tags": [],
       "split": "dev",
       "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "ea92badc2952477bd389b54957108dba",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity DoS vulnerability in brace-expansion@1.1.11 (CVE-2026-102276, CWE-400/CWE-674). Uncontrolled recursion in parseCommaParts can cause stack exhaustion. Transitive dependency via minimatch. Fixed in 1.1.19.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "4986fbdd38a848f4c4dac5ff2ad6f897",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Confirmed medium-severity DoS vulnerability in brace-expansion@1.1.11 (CVE-2026-33750, CWE-400). Zero-step sequences can cause process hangs and memory exhaustion. Transitive dependency via minimatch. Fixed in 1.1.13.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "2d9a5c55bad11241a430e5313fee0eff",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity DoS vulnerability in brace-expansion@1.1.11 (CVE-2026-14257, CWE-400/CWE-770). Unbounded expansion length can cause out-of-memory process crashes. Transitive dependency via minimatch. Fixed in 1.1.17.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "9c7c8103b513dbf804b343bd93e57642",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Confirmed medium-severity CPU DoS vulnerability in brace-expansion@1.1.11 (CVE-2026-102277, CWE-400/CWE-407). Quadratic-time expansion of {a},b} can cause excessive CPU consumption. Transitive dependency via minimatch. Fixed in 1.1.21.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "23069bdd07991be56973add171e712c8",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity DoS vulnerability in brace-expansion@1.1.11 (CVE-2026-102278, CWE-400/CWE-674). Uncontrolled recursion on nested brace groups can cause stack exhaustion. Transitive dependency via minimatch. Fixed in 1.1.20.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "3d40e499159e3cdee88d5c1dc9b15251",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity DoS vulnerability in brace-expansion@1.1.11 (CVE-2026-69152, CWE-400/CWE-770). Unbounded intermediate arrays bypass the CVE-2026-14257 mitigation, potentially causing memory exhaustion. Transitive dependency via minimatch. Fixed in 1.1.18.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "0178b191b48f2c30d58a657a9b9910a6",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "Confirmed low-severity ReDoS vulnerability in brace-expansion@1.1.11 (CVE-2025-5889, CWE-400). Malicious brace patterns can cause excessive regular-expression processing. Transitive dependency via minimatch. Fixed in 1.1.12.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "fb491107ab605e727c853018a8f80317",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity resource exhaustion vulnerability in braces@2.3.2 (CVE-2024-4068, CWE-400/CWE-1050). Malicious brace patterns can cause excessive resource consumption. Transitive dev dependency via chokidar and micromatch. Fixed in 3.0.3.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "225d6329fae61a3887f4e484d9800697",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Confirmed medium-severity insecure deserialization vulnerability in bson@1.0.9 (CVE-2019-2391, CWE-502). Untrusted BSON data may trigger unsafe deserialization. Transitive dependency via mongodb-core. Fixed in 1.1.4.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "c8baeb180eca19bab39b9ac5b293681b",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "critical",
+        "notes": "Confirmed critical-severity insecure deserialization vulnerability in bson@1.0.9 (CVE-2020-7610, CWE-502). Deserialization of untrusted BSON data may enable unsafe object manipulation. Transitive dependency via mongodb-core. Fixed in 1.1.4.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "eb5f5680f71f967e91a987fe66766993",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "Confirmed low-severity input validation vulnerability in cookie@0.3.1 (CVE-2024-47764, CWE-74). Cookie names, paths, and domains may accept out-of-bounds characters. Transitive production dependency via csurf, express, and express-session. Fixed in 0.7.0.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "0d34d01605b063738ebc6c6a90d7fd71",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity ReDoS vulnerability in cross-spawn@4.0.2 (CVE-2024-21538, CWE-1333). Crafted input can trigger excessive regular-expression processing and cause denial of service. Transitive dev dependency via foreground-child. Fixed in 6.0.6 or 7.0.5.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "280b9b2ece3bd0e5930185af0364f99c",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity ReDoS vulnerability in cross-spawn@5.1.0 (CVE-2024-21538, CWE-1333). Crafted input can trigger excessive regular-expression processing and cause denial of service. Transitive dev dependency via execa. Fixed in 6.0.6 or 7.0.5.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "5371b7744e544413110a63ca64b14b08",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "── 14 of 183 · nodegoat · case nodegoat:5371b7744e544413110a63ca64b14b08",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "b9823a71ff192358560aff5da70748fd",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Duplicate finding of the high-severity ReDoS vulnerability in cross-spawn@7.0.3 (CVE-2024-21538, CWE-1333). Transitive dev dependency via cross-env. Fixed in 7.0.5.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "ddf8c2cf953dc9ff9feae7d85a3a9dbe",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity ReDoS vulnerability in debug@2.2.0 (CVE-2017-20165, CWE-1333). Transitive dependency found in multiple locations, including production via connect and dev dependencies. Fixed in 2.6.9 or 3.1.0.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "8a6668950cfb546396c162ffc0ce2e0f",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "Low-severity ReDoS vulnerability in debug@2.2.0 (CVE-2017-16137, CWE-400). Same transitive dependency locations as the previous finding. This is a separate advisory from CVE-2017-20165; both are fixed by upgrading to 2.6.9 or later.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "058d45e0e4f7430b1e995b427a656a5b",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "Low-severity ReDoS vulnerability in debug@3.2.6 (CVE-2017-16137, CWE-400). Transitive dev dependency used by Cypress, nodemon, and tiny-lr. Version 3.2.6 is below the fixed 3.2.7; upgrade to 3.2.7 or later.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "c68a22f388ef3ebb01b379023f0abd8a",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity DoS vulnerability in decode-uri-component@0.2.0 (CVE-2026-118664, CWE-400/407). Quadratic processing of percent-encoded runs can cause excessive CPU consumption. Transitive dependency via source-map-resolve; fixed in 0.5.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "4126eff4d91e1867ee0b04768baecde5",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Medium-severity DoS vulnerability in decode-uri-component@0.2.0 (CVE-2026-45822, CWE-400/405/407/1176). Malformed percent-encoded input can trigger exponential decoding and excessive resource consumption. Transitive dependency via source-map-resolve; fixed in 0.5.0.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "a9a8533c4aff18d18ae216448cc1f072",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity DoS vulnerability in decode-uri-component@0.2.0 (CVE-2022-38900, CWE-20). Crafted malformed URI input can cause denial of service. Transitive dependency via source-map-resolve; fixed in 0.2.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "1e6a76f7ae3c46f1236e6a57cbedfd71",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "Low-severity DoS vulnerability in diff@1.4.0 (CVE-2026-24001, CWE-400/1333). Crafted patch input can cause excessive resource consumption in parsePatch and applyPatch. Dev-only transitive dependency via mocha and tap-mocha-reporter; fixed in 3.5.1 or later.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "c090de3f8523353f3807ce55b6950683",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "── 23 of 183 · nodegoat · case nodegoat:c090de3f8523353f3807ce55b6950683",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "106d0f2778293dd45a4384b77f5d4d04",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "── 24 of 183 · nodegoat · case nodegoat:106d0f2778293dd45a4384b77f5d4d04",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "e3e10803614f4e565f31a0e5121087f1",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Medium-severity XSS vulnerability in directly declared express@4.16.4 (CVE-2024-43796, CWE-79). Improper handling of redirect URLs in response.redirect() can enable cross-site scripting. Production dependency; fixed in Express 4.20.0 or 5.0.0.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "bd7a20412115d176dbe55a778ea6ef85",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Duplicate finding of the medium-severity open redirect vulnerability in directly declared express@4.16.4 (CVE-2024-29041, CWE-601/1286). Malformed URLs may bypass redirect validation. Fixed in Express 4.19.2 or later.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "4081c2e085144204a1eed4b1af4757c9",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity arbitrary file write vulnerability in extract-zip@1.6.7 (CVE-2026-19693, CWE-22). Malicious ZIP archives containing symlink entries may write files outside the intended extraction directory. Dev-only transitive dependency via Cypress; no fixed version is currently listed in the advisory.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "7543657ce80974bfcc7012d2b890159e",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity path traversal vulnerability in extract-zip@1.6.7 (CVE-2026-56876, CWE-22). Unvalidated symlink paths in malicious archives may allow writes outside the intended extraction directory. Dev-only transitive dependency via Cypress; no fixed version is currently listed.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "1db75abc30bb1f47361d5128e8a2f8cb",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "critical",
+        "notes": "Critical-severity insecure randomness vulnerability in form-data@0.1.4 (CVE-2025-7783, CWE-330). Predictable multipart boundaries may enable request manipulation or related security attacks. Dev-only transitive dependency via request under zaproxy; fixed in 2.5.4, 3.0.4, or 4.0.4.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "622f42d8c5e377a393dbf26ad0c76dd8",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity CRLF injection vulnerability in form-data@0.1.4 (CVE-2026-12143, CWE-93). Unescaped multipart field names and filenames may allow header injection or request manipulation. Dev-only transitive dependency via request under zaproxy; fixed in 2.5.6, 3.0.5, or 4.0.6.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "7427135a0273cca166c75449834aae8e",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "critical",
+        "notes": "Critical-severity insecure randomness vulnerability in form-data@1.0.1 (CVE-2025-7783, CWE-330). Predictable multipart boundaries may enable request manipulation or related security attacks. Dev-only transitive dependency via request under grunt-retire; fixed in 2.5.4, 3.0.4, or 4.0.4.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "2dc9d686a162514d61e817714e7444ed",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity CRLF injection vulnerability in form-data@1.0.1 (CVE-2026-12143, CWE-93). Unescaped multipart field names and filenames may allow header injection or request manipulation. Dev-only transitive dependency via request under grunt-retire; fixed in 2.5.6, 3.0.5, or 4.0.6.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "b5e14d65a555d472ed557999e25f096f",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "critical",
+        "notes": "Critical-severity insecure randomness vulnerability in form-data@2.1.4 (CVE-2025-7783, CWE-330). Predictable multipart boundaries may enable request manipulation or related security attacks. Dev-only transitive dependency via request; fixed in 2.5.4 or later.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "0c53b8729d56ec6ed9c3f00a25d11255",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity CRLF injection vulnerability in form-data@2.1.4 (CVE-2026-12143, CWE-93). Unescaped multipart field names and filenames may allow header injection or request manipulation. Dev-only transitive dependency via request; fixed in 2.5.6 or later.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "e25e3fe5a38206c62f2d3402e197be2c",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "critical",
+        "notes": "Critical-severity insecure randomness vulnerability in form-data@2.3.3 (CVE-2025-7783, CWE-330). Predictable multipart boundaries may enable request manipulation or related security attacks. Dev-only transitive dependency via request under Cypress; fixed in 2.5.4 or later.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "8322bf3039d40c7685f6384b238e9821",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity CRLF injection vulnerability in form-data@2.3.3 (CVE-2026-12143, CWE-93). Unescaped multipart field names and filenames may allow header injection or request manipulation. Dev-only transitive dependency via request under Cypress; fixed in 2.5.6 or later.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "ac2844706eba671a5c4c74f83d1556e8",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "critical",
+        "notes": "Critical-severity code injection vulnerability in fsevents@1.2.9 (CVE-2023-45311, CWE-94). Vulnerable code may allow injected code execution under affected conditions. Transitive dependency via chokidar; fixed in 1.2.11.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "84d9386164d25efa8d0d350fb01ffd29",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Medium-severity malicious package finding in fsevents@1.2.9 (MAL-2023-462, GHSA-xv2f-5jw4-v95m). The installed version is flagged for malicious code. Transitive dependency via chokidar; fixed in 1.2.11.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "7490eb77ec71a9edc7c1d6f8c8bf8007",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "critical",
+        "notes": "Critical-severity prototype pollution vulnerability in getobject@0.1.0 (CVE-2020-28282, CWE-1321). Crafted object paths may modify JavaScript object prototypes, potentially affecting application behavior. Dev-only transitive dependency via grunt-legacy-util; fixed in 1.0.0.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "286897d96d3df7f00b6ef0679d2d30ee",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Medium-severity vulnerability in got@6.7.1 (CVE-2022-33987). Redirect handling may allow requests to UNIX sockets, potentially enabling access to local services. Dev-only transitive dependency via package-json; fixed in 11.8.5 or 12.1.0.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "fd3f43eab1d906cb4400d5ff2a15aae7",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "critical",
+        "notes": "── 16 of 158 · nodegoat · case nodegoat:fd3f43eab1d906cb4400d5ff2a15aae7",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "2ccdc86409fddfdb3846a562b136fd99",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Medium-severity path traversal vulnerability in directly declared dev dependency grunt@1.0.3 (CVE-2022-0436, CWE-22). Crafted paths may allow file access outside intended directories. Used by multiple Grunt plugins; fixed in 1.5.2.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "38215333d6f43dcf4387171bebdfd836",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity arbitrary code execution vulnerability in directly declared dev dependency grunt@1.0.3 (CVE-2020-7729, CWE-1188). Vulnerable Grunt functionality may allow execution of attacker-controlled code. Used by multiple Grunt plugins; fixed in 1.3.0.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "f654d716397b6cfb2530525a66839cd9",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity race condition vulnerability in directly declared dev dependency grunt@1.0.3 (CVE-2022-1537, CWE-367). Concurrent file operations may create a race condition that can affect file handling. Used by multiple Grunt plugins; fixed in 1.5.3.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "4e7f7a177c58b7639e50d23b47d0268a",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity uncontrolled resource consumption vulnerability in transitive dev dependency hawk@1.0.0 (CVE-2022-29167, CWE-400/CWE-1333). Crafted input may trigger excessive resource consumption through inefficient processing. Introduced by request under zaproxy; fixed in 9.0.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "6884c60ad87f5698375c65b4d1bfebd4",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity Regular Expression Denial of Service vulnerability in transitive dev dependency hawk@1.0.0 (CVE-2016-2515, CWE-1333). Crafted input may cause excessive regex processing and resource exhaustion. Introduced by request under zaproxy; fixed in 3.1.3 or 4.1.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "54531182aee2abbfc76cb70096892cd8",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity uncontrolled resource consumption vulnerability in transitive dev dependency hawk@3.1.3 (CVE-2022-29167, CWE-400/CWE-1333). Crafted input may trigger excessive resource consumption through inefficient processing. Present in two dependency locations via request; fixed in 9.0.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "dc835d6ca7a2bd69a212da029423599c",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Medium-severity configuration override vulnerability in transitive dependency helmet-csp@1.2.2. Attacker-controlled input may override intended Content Security Policy configuration, weakening security protections. Introduced by helmet; fixed in 2.9.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "57fdfebf393dd06bbb30e28d199f2f24",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity prototype pollution vulnerability in transitive dev dependency hoek@0.9.1 (CVE-2020-36604, CWE-1321). The clone function may allow attacker-controlled properties to pollute object prototypes, potentially affecting application behavior. Introduced via boom, hawk, and sntp under zaproxy; no fixed version is listed.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "d38ae77ded5ef09a98dcf7cef110df39",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity prototype pollution vulnerability in transitive dev dependency hoek@0.9.1 (CVE-2018-3728, CWE-1321). Crafted object properties may modify object prototypes and affect application behavior. Same installed package location as the previous Hoek finding; separate advisory. Introduced via boom, hawk, and sntp under zaproxy; fixed in 4.2.1 or 5.0.3.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "f09bb58359b7f326eac0c54b013552b0",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity prototype pollution vulnerability in transitive dev dependency hoek@2.16.3 (CVE-2020-36604, CWE-1321). The clone function may allow attacker-controlled properties to pollute object prototypes, potentially affecting application behavior. Present in two dependency locations via boom, hawk, and sntp; no fixed version is listed.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "1101a56152e14c4cdb0f095558771a51",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity prototype pollution vulnerability in transitive dev dependency hoek@2.16.3 (CVE-2018-3728, CWE-1321). Crafted object properties may modify object prototypes and affect application behavior. Present in two dependency locations; same Hoek package locations as the preceding finding, but a separate advisory. Fixed in 4.2.1 or 5.0.3.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "fc08a828cf1b33630f68a1ba80d56523",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Medium-severity Regular Expression Denial of Service vulnerability in transitive dev dependency hosted-git-info@2.7.1 (CVE-2021-23362, CWE-400). Crafted input may trigger excessive regex processing and resource exhaustion. Introduced by normalize-package-data; fixed in 2.8.9 or 3.0.8.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "fc87dc0d3cf56340b075e2cb63137a05",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "High-severity inefficient regular expression complexity vulnerability in transitive dependency i@0.3.6 (CVE-2021-3820, CWE-1333). Crafted input may cause excessive regex processing and resource exhaustion. Introduced by utile; fixed in 0.3.7.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
     }
   ]
 }
