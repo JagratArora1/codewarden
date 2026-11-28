@@ -221,7 +221,7 @@ The webhook receiver went live on Vercel early (2026-11-23, D21). M8 adds the pa
 - [ ] 8.4 Final eval on the test split (k = 3) and README results refresh. Deferred past v0.1 (D38).
 - [ ] 8.5 Blog post in `C:\Users\hp\Downloads\Jagrat_Portfolio\content\blog\<slug>.md` with front matter `title`, `description`, `date`, `topic`, using the real eval numbers. Deferred past v0.1: it needs the eval numbers (D38).
 - [x] 8.6 Portfolio card: add codewarden to the `projects` array in `Jagrat_Portfolio/src/constants/index.js` with `type: "personal"`; deploy that repo with `npx vercel@latest deploy --prod --yes` (pushing does not deploy). (Live on 2026-11-27 at https://www.jagratarora.com, with Jagrat's go-ahead.)
-- [ ] 8.7 Record the demo video (script below) and link it in the README.
+- [x] 8.7 Record the demo video (script below) and link it in the README. (Recorded on 2026-11-28 by an automated Playwright recorder outside the repo, captioned, scan-only per docs/DEMO.md; linked at the top of the README.)
 - [x] 8.8 `SECURITY.md` (private vulnerability reporting through GitHub) and a v0.1.0 changelog. (D67.)
 
 **Acceptance:** the App reviews PRs on real repos, the README has the eval table and demo link, and the blog post is live.

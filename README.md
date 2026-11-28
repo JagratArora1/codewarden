@@ -16,6 +16,12 @@ like. An eval harness measures how often that judgement is right and what it cos
 > are pending). The trial on two real repositories started on 2026-11-27 (see "The trial" below).
 > Plan and acceptance criteria: [docs/PLAN.md](docs/PLAN.md).
 
+**Demo (2:25, recorded 2026-11-28):** a pull request gets codewarden's check run and inline
+findings, a fix commit comes back clean, then the CLI, the MCP server, the sandbox and the eval
+harness. Scan-only, as v0.1 runs without a model key.
+
+https://github.com/user-attachments/assets/272b1c03-bbbd-4420-8981-699df0c26fe9
+
 **Live:** the GitHub App `codewarden-review` reviews pull requests on two of the owner's
 repositories (one public, one private) and a private test repository during the v0.1 trial,
 running on the owner's PC with the scanner sandbox

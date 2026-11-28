@@ -15,7 +15,7 @@
 
 ## Next task
 
-Keep the trial running to 12-01 (`npm run trial:health`, `npm run trial:run` after a restart; reopen a PR to re-run its review). Then the demo (`docs/DEMO.md`, branch `demo/search-endpoint` on codewarden-e2e) then the demo video (Claude records it with `C:/Users/hp/Downloads/Personal/codewarden-demo`; Jagrat logs into GitHub once). In progress on branches: the OpenAI triage provider with a US$1 lifetime cap (`track/openai`; the key is in `.env`). The portfolio card is live (8.6). The user guide is docs/INSTALL.md. With an API key: 2.9, M5's acceptance, live evals.
+Keep the trial running to 12-01 (`npm run trial:health`, `npm run trial:run` after a restart; reopen a PR to re-run its review). Then the demo (`docs/DEMO.md`, branch `demo/search-endpoint` on codewarden-e2e) The demo video is done (8.7, 2026-11-28; recorder in `C:/Users/hp/Downloads/Personal/codewarden-demo`, login profile deleted). In progress on branches: the OpenAI triage provider with a US$1 lifetime cap (`track/openai`; the key is in `.env`). The portfolio card is live (8.6). The user guide is docs/INSTALL.md. With an API key: 2.9, M5's acceptance, live evals.
 
 ## Open issues and blockers
 
@@ -30,7 +30,7 @@ Keep the trial running to 12-01 (`npm run trial:health`, `npm run trial:run` aft
 
 - **Now:** check ai-saas-platform PR #4's preview (sign-in, Crisp, Stripe checkout), then say "merge #4". Optional: register the `codewarden-trial` scheduled task (docs/GITHUB_APP.md step 8). (Done 11-27: `.env` is in a password manager; Jagrat keeps the current Hugging Face token.)
 - **11-27 to 12-01:** keep the PC on with Docker running; the receiver, relay and worker run as hidden processes: `npm run trial:start`, then `npm run trial:run` (D76).
-- **When the demo recorder is ready:** log into GitHub once in the window it opens. **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (D72).
+- **After 12-01:** delete `codewarden-e2e` (its demo PR #3 is in the video). **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (D72).
 
 ## Last verified commands (2026-11-26, Windows 11, Node 24.22.1, npm 12.2.1)
 
