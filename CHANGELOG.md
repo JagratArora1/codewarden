@@ -121,6 +121,9 @@ live API, and there are no eval numbers yet (see "Not in this release").
   traversal, SSRF, open redirect, XSS, weak crypto, JWT misuse, insecure cookies, CORS, prototype
   pollution, XXE, disabled TLS checks), each tested with `semgrep --test`; the eval captures were
   re-made with them: 348 candidates (D71).
+- OpenAI as a second triage provider (`CODEWARDEN_TRIAGE_PROVIDER=openai`), under a hard
+  US$1 lifetime spend cap shared by the CLI, the worker, the MCP server and live evals, with a
+  notice in the review once 80% is spent (D77). Claude stays the default.
 - `npm run eval:label`: a terminal helper for people to label eval candidates, one key per
   answer with the code on screen, resumable, refusing Claude as a labeller (D72).
 

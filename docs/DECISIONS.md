@@ -1884,3 +1884,47 @@ info`.
 - **Alternatives:** a Windows service (needs administrator rights and a wrapper); Docker
   containers for the three processes (the worker starts sandbox containers, so it would need the
   Docker socket inside a container); keeping the terminals (D67).
+
+## D77. OpenAI as a second triage provider, under a US$1 lifetime cap
+
+- **Date:** 2026-11-27 (merged 2026-11-28)
+- **Context:** Jagrat can't provide an Anthropic key but can provide an OpenAI key, with a hard
+  rule: at most US$1 of OpenAI spend for the project, ever. Jagrat approved the stack change on
+  2026-11-27. Claude stays the default provider, and D4 to D9 still apply to it unchanged.
+- **Decision:**
+  - **Seam:** the orchestrator and the eval runner call `TriageClient.triage()` (returning the
+    existing `TriageCallResult`) and `maxCallCostUsd()`; `anthropicTriageClient` wraps the
+    unchanged `callTriage`. `createTriageClient` picks the provider for the CLI, the worker, the
+    MCP server and live evals.
+  - **OpenAI client:** the official `openai` SDK 7.56.0 (published 2026-11-12), the Responses API
+    with the frozen system prompt as `instructions`, the same redacted envelopes as one user
+    message, strict structured output from the same verdict schema (`zodTextFormat`), mapped
+    reasoning effort, `max_output_tokens` 16,000, `store: false`, no tools, no temperature, and
+    `create` rather than `parse` (D36), then codewarden's own zod validation. A refusal part, or
+    `incomplete` with reason `content_filter`, is a refusal. `maxRetries: 0`.
+  - **Model and prices:** default `gpt-6-luna` (the cheapest current model with structured output;
+    `gpt-5-nano` is deprecated), US$0.10 input, 0.01 cached input, 0.50 output per million tokens;
+    `gpt-6.1-terra` and `gpt-6.2-sol` also priced; from developers.openai.com pricing on 2026-11-27.
+  - **Cap:** `CODEWARDEN_LIFETIME_BUDGET_USD` (default 1 for OpenAI, none for Anthropic). An
+    append-only JSONL ledger at `~/.codewarden/spend-ledger.jsonl` (outside every checkout, so all
+    worktrees and processes share it; exclusive lock file) records reservations and settlements.
+    Each call reserves a worst-case estimate (prompt bytes + 1,024 tokens at the higher input
+    rate, plus 16,000 output tokens; about US$0.01 on `gpt-6-luna`) and is sent only if settled
+    spend plus open reservations plus the estimate stays within the cap; otherwise
+    `LifetimeBudgetExceededError` and the finding is `needs_human`. Usage settles the reservation;
+    a 4xx releases it; timeouts and 5xx keep it. A corrupt or locked ledger refuses calls.
+  - **Notice:** from 80% spent, and when used up, the first line of the PR review and check-run
+    summary says so (GitHub emails the repo owner about the review); the CLI and the MCP result
+    carry it too; the worker writes `triage.budget_exhausted` to the audit log once.
+  - **Recordings:** OpenAI recording keys hash `{provider: 'openai', request}`, so they never
+    collide with Claude's; Claude's keys are byte-identical and the D64 gate is unchanged.
+- **Why:** live triage and eval numbers need some model, and a US$1 budget at these prices covers
+  roughly a hundred calls while a hard, persistent cap makes overspending impossible by
+  construction rather than by watching a dashboard.
+- **Alternatives:** a ledger only in Postgres (the CLI, MCP server and evals run without a
+  database); summing Postgres and file totals (the worker writes both, so double counting);
+  per-checkout ledgers (each worktree would get its own US$1); Chat Completions (the Responses
+  API has `store: false` and refusal parts); SDK retries (a retried timeout may be billed twice).
+- **Verify with the first live call:** that `gpt-6-luna` accepts the strict schema with nullable
+  fields and the mapped effort; whether it reports cache writes; that the ledger matches
+  OpenAI's billing.

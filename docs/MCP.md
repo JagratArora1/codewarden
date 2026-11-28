@@ -25,8 +25,10 @@ several allowed roots, `repoPath` is required.
 2. Install the scanners (docs/SETUP.md section 2). Put them on PATH, or give their absolute paths
    in `CODEWARDEN_SEMGREP_BIN`, `CODEWARDEN_GITLEAKS_BIN` and `CODEWARDEN_OSV_SCANNER_BIN`. A
    scanner that can't run makes the scan `complete: false`, never a clean result.
-3. Optional, for triage: an Anthropic API key in `ANTHROPIC_API_KEY`. Without one the tools return
-   unreviewed scanner findings and say why. Triage sends redacted code excerpts to the Anthropic
+3. Optional, for triage: an Anthropic API key in `ANTHROPIC_API_KEY`, or with
+   `CODEWARDEN_TRIAGE_PROVIDER=openai` an OpenAI key in `OPENAI_API_KEY` (capped at
+   `CODEWARDEN_LIFETIME_BUDGET_USD`, default US$1 for OpenAI; D77). Without a key the tools return
+   unreviewed scanner findings and say why. Triage sends redacted code excerpts to the provider's
    API under the account's data-retention terms.
 
 ## Configuration
@@ -44,6 +46,8 @@ entry. `.env.example` documents each one.
 | `CODEWARDEN_SANDBOX_MEMORY_MB`, `CODEWARDEN_SANDBOX_CPUS`                         | 1024, 1                              | Memory and CPU limits for each scanner container (docker mode)                              |
 | `CODEWARDEN_SCAN_TIMEOUT_SECONDS`                                                 | 300                                  | Wall-clock limit for each scanner run (both modes)                                          |
 | `ANTHROPIC_API_KEY`                                                               | none                                 | Turns triage on                                                                             |
+| `CODEWARDEN_TRIAGE_PROVIDER`, `OPENAI_API_KEY`, `CODEWARDEN_OPENAI_MODEL`         | `anthropic`, none, `gpt-6-luna`      | OpenAI triage instead of Claude (D77)                                                       |
+| `CODEWARDEN_LIFETIME_BUDGET_USD`                                                  | 1 for OpenAI, none for Anthropic     | Hard cap on all triage spend on this machine, shared by every entry point (D77)             |
 | `CODEWARDEN_TRIAGE_MODEL`, `CODEWARDEN_TRIAGE_EFFORT`                             | `claude-opus-5-5`, `high`            | Triage model and effort                                                                     |
 | `CODEWARDEN_MAX_FINDINGS_PER_PR`, `CODEWARDEN_MAX_COST_USD_PER_PR`                | 50, 1                                | Per-scan caps: findings sent to the model, and estimated USD                                |
 | `CODEWARDEN_MCP_SESSION_BUDGET_USD`                                               | 5                                    | Most estimated USD one session (one server process) may spend on triage; 0 turns triage off |
