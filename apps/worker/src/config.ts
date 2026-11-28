@@ -9,6 +9,7 @@ import {
   type SandboxSettings,
   type ScannerTool,
 } from '@codewarden/core';
+import { REVIEW_BACKENDS, type ReviewBackendKind } from '@codewarden/github-app';
 
 /**
  * How scanners are executed (defined in core, shared with the MCP server).
@@ -32,6 +33,9 @@ const workerEnvSchema = z
     CODEWARDEN_CHECKOUT_MAX_FILES: z.coerce.number().int().min(1).max(1_000_000).default(50_000),
     CODEWARDEN_CHECKOUT_MAX_MB: z.coerce.number().int().min(1).max(20_000).default(500),
     CODEWARDEN_CHECKOUT_TIMEOUT_SECONDS: z.coerce.number().int().min(10).max(3600).default(300),
+    // The receiver's switch (D80), read here only so the worker leaves the reaction poll to
+    // GitHub Actions in hosted mode (D83).
+    CODEWARDEN_REVIEW_BACKEND: z.enum(REVIEW_BACKENDS).default('temporal'),
   })
   .refine((env) => !(env.NODE_ENV === 'production' && env.CODEWARDEN_SANDBOX === 'local'), {
     message: 'local scanner execution has no isolation and is not allowed when NODE_ENV=production',
@@ -56,6 +60,11 @@ export interface WorkerConfig {
     readonly maxBytes: number;
     readonly timeoutSeconds: number;
   };
+  /**
+   * `CODEWARDEN_REVIEW_BACKEND` (default `temporal`). With `actions` (hosted mode) the worker
+   * doesn't start the reaction-polling cron, because `reactions.yml` polls instead (D83).
+   */
+  readonly reviewBackend: ReviewBackendKind;
 }
 
 export function loadWorkerConfig(env: Env = process.env): WorkerConfig {
@@ -76,5 +85,6 @@ export function loadWorkerConfig(env: Env = process.env): WorkerConfig {
       maxBytes: parsed.CODEWARDEN_CHECKOUT_MAX_MB * 1024 * 1024,
       timeoutSeconds: parsed.CODEWARDEN_CHECKOUT_TIMEOUT_SECONDS,
     },
+    reviewBackend: parsed.CODEWARDEN_REVIEW_BACKEND,
   };
 }

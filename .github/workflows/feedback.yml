@@ -1,0 +1,108 @@
+# Hosted mode (D83): one reviewer-feedback reply per run, dispatched by the Vercel receiver with
+# CODEWARDEN_REVIEW_BACKEND=actions for each `/codewarden fp|tp <reason>` reply to a codewarden
+# comment. It runs `npm run feedback:once`: the Temporal worker's recordFeedback activity (the
+# parent must be the App's finding comment, the user must have write access; then store in Neon,
+# react +1, audit), then exits.
+#
+# Security:
+# - Inputs are untrusted strings (the reason is a reviewer's text, already redacted and capped by
+#   the receiver). They reach the shell only through `env:` (never `${{ }}` in a `run:` line), and
+#   `feedback:once` validates them with zod before anything uses them. The reason is never logged.
+# - No reviewed code is checked out or run; the runner makes GitHub API calls and one insert.
+# - The workflow token reads this repository only. The App key mints installation tokens for
+#   the replied-to repository.
+# - Every action is pinned to the same full commit SHAs as review.yml.
+name: Feedback
+
+run-name: Feedback on ${{ inputs.repo_full_name }}#${{ inputs.pr_number }} (reply ${{ inputs.comment_id }})
+
+on:
+  workflow_dispatch:
+    # The receiver sends exactly these 10 string inputs (feedbackDispatchInputs in
+    # apps/github-app/src/actions-dispatch.ts); keep both lists in sync.
+    inputs:
+      delivery_id:
+        description: GitHub delivery ID of the webhook
+        required: true
+        type: string
+      installation_id:
+        description: App installation ID
+        required: true
+        type: string
+      repo_id:
+        description: Repository ID
+        required: true
+        type: string
+      repo_full_name:
+        description: Repository owner/name
+        required: true
+        type: string
+      pr_number:
+        description: Pull request number
+        required: true
+        type: string
+      comment_id:
+        description: ID of the reply carrying the command
+        required: true
+        type: string
+      in_reply_to_id:
+        description: ID of the codewarden comment it replies to
+        required: true
+        type: string
+      user:
+        description: The replying user as <numeric id>:<login>
+        required: true
+        type: string
+      signal:
+        description: fp or tp
+        required: true
+        type: string
+      reason:
+        description: The reviewer's reason (redacted, at most 500 characters)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One run per reply at a time; a second dispatch for the same reply waits, then finds it stored.
+concurrency:
+  group: feedback-${{ inputs.repo_id }}-${{ inputs.comment_id }}
+  cancel-in-progress: false
+
+jobs:
+  record:
+    name: Record the reviewer's verdict
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The dispatched ref (main): codewarden's own code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # .npmrc sets ignore-scripts=true, so no dependency install script runs.
+      - name: Install dependencies
+        run: npm ci
+
+      # The inputs as JSON, through the environment; not echoed.
+      - name: Write and validate the feedback request
+        env:
+          REQUEST_INPUTS: ${{ toJSON(inputs) }}
+        run: |
+          printf '%s' "$REQUEST_INPUTS" > "$RUNNER_TEMP/feedback-request.json"
+          npm run -s feedback:once -- --request-json "$RUNNER_TEMP/feedback-request.json" --validate-only
+
+      # Repository secrets can't start with GITHUB_, so the App's are stored as CODEWARDEN_APP_*.
+      - name: Record the feedback
+        env:
+          NODE_ENV: production
+          GITHUB_APP_ID: ${{ secrets.CODEWARDEN_APP_ID }}
+          GITHUB_APP_PRIVATE_KEY: ${{ secrets.CODEWARDEN_APP_PRIVATE_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npm run -s feedback:once -- --request-json "$RUNNER_TEMP/feedback-request.json"

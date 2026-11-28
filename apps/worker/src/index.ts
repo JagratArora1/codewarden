@@ -49,7 +49,16 @@ export {
   REACTION_POLL_WINDOW_MS,
   REACTION_POLL_WORKFLOW_ID,
   REACTION_POLL_WORKFLOW_TYPE,
+  reactionPollingMode,
+  type ReactionPollingMode,
 } from './reaction-schedule.js';
+export {
+  FEEDBACK_ONCE_RETRIES,
+  parseFeedbackOnceRequest,
+  REACTIONS_ONCE_RETRIES,
+  runFeedbackOnce,
+  runReactionsOnce,
+} from './feedback-once.js';
 export {
   createReactionActivities,
   parseReviewTarget,

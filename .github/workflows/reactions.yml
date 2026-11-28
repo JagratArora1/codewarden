@@ -1,0 +1,57 @@
+# Hosted mode (D83): the hourly reaction poll, which the Temporal worker runs as a cron workflow
+# on the PC. GitHub sends no webhook for reactions, so this reads 👍 and 👎 on codewarden's
+# finding comments in PRs it reviewed in the last 14 days (from the audit log in Neon) and stores
+# those from people with write access. It runs `npm run reactions:once` and writes nothing to
+# GitHub.
+#
+# Schedule notes (GitHub's docs, checked 2026-11-28): scheduled runs use the latest commit on the
+# default branch, can be delayed or dropped under heavy load, and in a public repository are
+# disabled after 60 days without repository activity (re-enable: `gh workflow enable
+# reactions.yml`). Each run is billed as at least one runner minute in a private repository.
+#
+# Security: no inputs; no reviewed code is checked out or run. The workflow token reads this
+# repository only; the App key mints installation tokens per reviewed repository. Every action is
+# pinned to the same full commit SHAs as review.yml.
+name: Reactions
+
+on:
+  schedule:
+    # Hourly, at a minute away from the hour (busy minutes are delayed more often).
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One poll at a time; a poll that would start while one runs waits (and a third replaces it).
+concurrency:
+  group: feedback-reactions
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    name: Poll reactions on codewarden comments
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # .npmrc sets ignore-scripts=true, so no dependency install script runs.
+      - name: Install dependencies
+        run: npm ci
+
+      # Repository secrets can't start with GITHUB_, so the App's are stored as CODEWARDEN_APP_*.
+      - name: Poll reactions
+        env:
+          NODE_ENV: production
+          GITHUB_APP_ID: ${{ secrets.CODEWARDEN_APP_ID }}
+          GITHUB_APP_PRIVATE_KEY: ${{ secrets.CODEWARDEN_APP_PRIVATE_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npm run -s reactions:once

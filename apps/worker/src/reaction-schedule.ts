@@ -1,12 +1,30 @@
 import { WorkflowExecutionAlreadyStartedError } from '@temporalio/client';
+import type { ReviewBackendKind } from '@codewarden/github-app';
+
+export { REACTION_POLL_WINDOW_MS } from './reactions.js';
 
 /** The reaction-polling workflow's type name and its single, fixed workflow ID (task 7.2). */
 export const REACTION_POLL_WORKFLOW_TYPE = 'pollFeedbackReactions';
 export const REACTION_POLL_WORKFLOW_ID = 'feedback-reactions';
 /** Hourly, at a minute away from the hour. */
 export const REACTION_POLL_CRON = '23 * * * *';
-/** Reactions are read on PRs reviewed in the last 14 days. */
-export const REACTION_POLL_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+
+/**
+ * Where the hourly reaction poll runs (D83):
+ * - `temporal-cron`: this worker, as a Temporal cron workflow (needs `DATABASE_URL`);
+ * - `actions`: hosted mode (`CODEWARDEN_REVIEW_BACKEND=actions`), where `reactions.yml` polls
+ *   Neon on a GitHub Actions schedule, so the worker neither starts the cron nor polls;
+ * - `off`: no database to read reviews from or store reactions in.
+ */
+export type ReactionPollingMode = 'temporal-cron' | 'actions' | 'off';
+
+export function reactionPollingMode(
+  backend: ReviewBackendKind,
+  hasDatabase: boolean,
+): ReactionPollingMode {
+  if (backend === 'actions') return 'actions';
+  return hasDatabase ? 'temporal-cron' : 'off';
+}
 
 /** The part of `Client.workflow` this needs, so tests can pass a fake. */
 export interface CronStarter {

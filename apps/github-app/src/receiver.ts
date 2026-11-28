@@ -42,7 +42,10 @@ export interface ReceiverDeps {
   readonly deliveries?: DeliveryStore;
   /** Default: none wired in, so review requests get 503 until the Temporal starter (task 4.4). */
   readonly reviews?: ReviewStarter;
-  /** Default: none wired in, so feedback commands get 503 (task 7.1). */
+  /**
+   * Default: none wired in, so feedback commands get 503 (task 7.1). The Temporal starter on the
+   * PC, or the `feedback.yml` dispatch in hosted mode (D83).
+   */
   readonly feedback?: FeedbackStarter;
   /** Default: audit entries go to the log until the Postgres sink (task 4.3). */
   readonly audit?: AuditSink;
@@ -59,6 +62,18 @@ const headerMatching = (c: Context, name: string, pattern: RegExp): string | und
 };
 
 const errorName = (error: unknown): string => (error instanceof Error ? error.name : typeof error);
+
+/**
+ * What a failed start logs: the error's name and, for a failed Actions dispatch, the workflow
+ * file and HTTP status (401 token, 403 permission, 404 repository or workflow, 422 inputs);
+ * never the token, the inputs or the response body.
+ */
+const failureFields = (error: unknown) => ({
+  error: errorName(error),
+  ...(error instanceof ActionsDispatchError
+    ? { workflow: error.workflow, status: error.status ?? null }
+    : {}),
+});
 
 /**
  * The webhook receiver's HTTP routes. Responses carry fixed messages only: never configuration
@@ -202,16 +217,7 @@ export function createReceiver(config: ReceiverConfig, deps: ReceiverDeps = {}):
           log.warn(ids, 'review queue unavailable');
           return c.json({ error: 'review queue unavailable' }, 503);
         }
-        log.error(
-          {
-            ...ids,
-            error: errorName(error),
-            // The dispatch's HTTP status (401 token, 403 permission, 404 repo or workflow, 422
-            // inputs); never the token or the response body.
-            ...(error instanceof ActionsDispatchError ? { status: error.status ?? null } : {}),
-          },
-          'webhook handling failed',
-        );
+        log.error({ ...ids, ...failureFields(error) }, 'webhook handling failed');
         return c.json({ error: 'internal error' }, 500);
       }
     },
@@ -271,7 +277,7 @@ export function createReceiver(config: ReceiverConfig, deps: ReceiverDeps = {}):
         log.warn(ids, 'feedback queue unavailable');
         return c.json({ error: 'feedback queue unavailable' }, 503);
       }
-      log.error({ ...ids, error: errorName(error) }, 'webhook handling failed');
+      log.error({ ...ids, ...failureFields(error) }, 'webhook handling failed');
       return c.json({ error: 'internal error' }, 500);
     }
   }

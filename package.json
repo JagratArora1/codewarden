@@ -38,6 +38,8 @@
     "db:migrate": "tsx --conditions=codewarden-source --env-file=.env packages/db/src/migrate-cli.ts",
     "ledger:import-file": "tsx --conditions=codewarden-source --env-file=.env packages/db/src/import-spend-cli.ts",
     "review:once": "tsx --conditions=codewarden-source --env-file-if-exists=.env apps/worker/src/review-once-cli.ts",
+    "feedback:once": "tsx --conditions=codewarden-source --env-file-if-exists=.env apps/worker/src/feedback-once-cli.ts",
+    "reactions:once": "tsx --conditions=codewarden-source --env-file-if-exists=.env apps/worker/src/reactions-once-cli.ts",
     "trial:start": "tsx --conditions=codewarden-source --env-file=.env apps/worker/src/trial/start-cli.ts",
     "trial:run": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/trial-run.ps1",
     "trial:health": "tsx --conditions=codewarden-source --env-file=.env apps/worker/src/trial/health-cli.ts",

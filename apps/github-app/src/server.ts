@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { createLogger, loadCoreConfig } from '@codewarden/core';
-import { actionsReviewStarter } from './actions-dispatch.js';
+import { actionsStarters } from './actions-dispatch.js';
 import { loadReceiverConfig } from './config.js';
 import { createReceiver, type ReceiverDeps } from './receiver.js';
 import { postgresReceiverStores } from './receiver-stores.js';
@@ -12,11 +12,11 @@ import { postgresReceiverStores } from './receiver-stores.js';
  * health checks pass and webhooks answer 503; a partial or invalid setup throws a
  * `ConfigError` here, so the deployment fails closed instead of serving webhooks.
  *
- * Hosted mode (D80): with `CODEWARDEN_REVIEW_BACKEND=actions`, a verified review request
- * dispatches the `review.yml` workflow and gets 202; with the default `temporal` backend there
- * is no review queue here, so review requests get 503 as before. With `DATABASE_URL` (Neon's
- * pooled connection string), deliveries are deduped, rate-limited and audited in Postgres, on one
- * connection per function instance.
+ * Hosted mode (D80, D83): with `CODEWARDEN_REVIEW_BACKEND=actions`, a verified review request
+ * dispatches the `review.yml` workflow and a `/codewarden fp|tp` reply the `feedback.yml`
+ * workflow, each answered 202; with the default `temporal` backend there is no queue here, so
+ * both get 503 as before. With `DATABASE_URL` (Neon's pooled connection string), deliveries are
+ * deduped, rate-limited and audited in Postgres, on one connection per function instance.
  */
 const config = loadReceiverConfig();
 const log = createLogger({ name: 'codewarden-receiver' });
@@ -28,7 +28,7 @@ const deps: ReceiverDeps = {
     maxConnections: 1,
   }),
   ...(config.webhooks === 'configured' && config.app.reviewBackend.kind === 'actions'
-    ? { reviews: actionsReviewStarter(config.app.reviewBackend) }
+    ? actionsStarters(config.app.reviewBackend)
     : {}),
 };
 

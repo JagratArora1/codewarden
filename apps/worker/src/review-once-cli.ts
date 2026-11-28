@@ -1,6 +1,5 @@
-import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
-import { ConfigError, createLogger, loadCoreConfig } from '@codewarden/core';
+import { createLogger, loadCoreConfig } from '@codewarden/core';
 import {
   createDatabase,
   createPgAuditSink,
@@ -13,12 +12,8 @@ import { createReviewActivities } from './activities.js';
 import { loadWorkerConfig } from './config.js';
 import { createGitHub } from './github.js';
 import { createGitHubActivities } from './github-activities.js';
-import {
-  checkHostedConfig,
-  MAX_REQUEST_BYTES,
-  parseReviewOnceRequest,
-  runReviewOnce,
-} from './review-once.js';
+import { readRequestSource, runOneShot } from './one-shot.js';
+import { checkHostedConfig, parseReviewOnceRequest, runReviewOnce } from './review-once.js';
 import { logAuditRecorder, reviewActivityDeps } from './runtime.js';
 
 /**
@@ -34,20 +29,6 @@ import { logAuditRecorder, reviewActivityDeps } from './runtime.js';
  */
 const log = createLogger({ name: 'codewarden-review-once' });
 
-async function readRequest(source: string): Promise<string> {
-  if (source !== '-') return readFile(source, 'utf8');
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of process.stdin) {
-    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk));
-    size += buffer.length;
-    // One byte over the cap is enough for the parser to refuse it.
-    if (size > MAX_REQUEST_BYTES) return 'x'.repeat(MAX_REQUEST_BYTES + 1);
-    chunks.push(buffer);
-  }
-  return Buffer.concat(chunks).toString('utf8');
-}
-
 async function main(): Promise<number> {
   const { values } = parseArgs({
     options: { 'request-json': { type: 'string' }, 'validate-only': { type: 'boolean' } },
@@ -59,7 +40,7 @@ async function main(): Promise<number> {
     log.error('usage: npm run review:once -- --request-json <file|-> [--validate-only]');
     return 1;
   }
-  const request = parseReviewOnceRequest(await readRequest(source));
+  const request = parseReviewOnceRequest(await readRequestSource(source));
   if (values['validate-only'] === true) {
     log.info(
       { deliveryId: request.deliveryId, repositoryId: request.repositoryId },
@@ -118,14 +99,4 @@ async function main(): Promise<number> {
   }
 }
 
-try {
-  process.exitCode = await main();
-} catch (error) {
-  // The error's name and, for a configuration error, its issues (variable names only).
-  const issues = error instanceof ConfigError ? { issues: error.issues } : {};
-  log.error(
-    { error: error instanceof Error ? error.name : typeof error, ...issues },
-    'one-shot review failed',
-  );
-  process.exitCode = 1;
-}
+process.exitCode = await runOneShot(log, 'one-shot review failed', main);
