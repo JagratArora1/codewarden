@@ -150,6 +150,9 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.CODEWARDEN_OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ''
           CODEWARDEN_TRIAGE_PROVIDER: ${{ vars.CODEWARDEN_TRIAGE_PROVIDER }}
+          # The project's lifetime triage cap (D77, raised to US$2 by Jagrat on 2026-11-28, D82); an
+          # unset variable falls back to 1, never to 0.
+          CODEWARDEN_LIFETIME_BUDGET_USD: ${{ vars.CODEWARDEN_LIFETIME_BUDGET_USD || '1' }}
           CODEWARDEN_SANDBOX: docker
           CODEWARDEN_SANDBOX_IMAGE: codewarden-scanners:hosted
           CODEWARDEN_OSV_DB_DIR: ${{ runner.temp }}/osv-db

@@ -2027,3 +2027,19 @@ info`.
   when polled for 10 s (CI on 2026-11-26 and 2026-11-28); the 11-28 failure also skipped the new
   image-publishing job. The control run proves the property the test is about, that the memory
   limit and nothing else stopped the process, on any host.
+
+## D82. The lifetime triage budget rises from US$1 to US$2
+
+- **Date:** 2026-11-28
+- **Decision:** Jagrat raised the project's lifetime OpenAI triage cap (D77) to US$2. It is set as
+  `CODEWARDEN_LIFETIME_BUDGET_USD=2` in the PC's `.env` and as the repo variable of the same name
+  for hosted reviews; `review.yml` passes it with a fallback of 1 (an unset variable must never
+  mean a cap of 0). The default for OpenAI in code stays US$1, and the review notice states the
+  configured cap.
+- **Two ledgers:** the PC's file ledger and Neon's ledger (D80) each count their own spend, and
+  Neon was seeded from the file once. After paid runs on the PC, `npm run ledger:import-file`
+  (with Neon's `DATABASE_URL`) copies the new entries, so hosted reviews see the combined spend.
+  Paid PC runs and hosted reviews should not overlap near the cap.
+- **Why:** the first evals (D78) and the trial's live triage used about US$0.67; the extra dollar
+  pays for k = 3 runs, a full second-model run and effort variants (PLAN 3.9, 8.4), and leaves
+  room for live triage on real PRs.
