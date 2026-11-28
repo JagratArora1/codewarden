@@ -4,7 +4,7 @@
 
 **Current milestone:** M8 (v0.1 release). M0, M1, M4 and M6 are complete. M2 is done except the live run (2.9, waits for an API key, D38). M3 is built (3.1, 3.2, 3.3a, 3.5, 3.6, 3.7, 3.10; the gate is synthetic until a live run, D64); labelling is Jagrat's (D38). M5 is built (5.1 to 5.4, D66); its "triaged findings from Claude Code" acceptance waits for an API key. M8: 8.2 (v0.1 part, D67) and 8.8 done. M7 (feedback loop) is built (7.1 to 7.4, D70), ahead of plan while the rest waits on the trial, labels and a key.
 
-**Live (hosted, D80):** the App `codewarden-review` reviews PRs on `meetai` (public), `ai-saas-platform` and `codewarden-e2e` (private) without Jagrat's PC: GitHub → the Vercel receiver (https://codewarden-theta.vercel.app/webhooks) → one GitHub Actions run (`review.yml`) per review, Docker sandbox, OpenAI triage under the US$1 cap (Neon ledger, about US$0.33 left), Neon Postgres. Proof: codewarden-e2e PR #4, 1 min 22 s, PC stack off. Rollback: the smee URL plus `npm run trial:run`.
+**Live (hosted, D80):** the App `codewarden-review` reviews PRs on `meetai` (public), `ai-saas-platform` and `codewarden-e2e` (private) without Jagrat's PC: GitHub → the Vercel receiver (https://codewarden.jagratarora.com/webhooks) → one GitHub Actions run (`review.yml`) per review, Docker sandbox, OpenAI triage under the US$1 cap (Neon ledger, about US$0.33 left), Neon Postgres. Proof: codewarden-e2e PR #4, 1 min 22 s, PC stack off. Rollback: the smee URL plus `npm run trial:run`.
 
 ## Last session (2026-11-26 to 11-27): the trial starts; M5, M7, 27 rules, labelling
 

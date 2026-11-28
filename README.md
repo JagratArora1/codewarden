@@ -24,7 +24,7 @@ https://github.com/user-attachments/assets/272b1c03-bbbd-4420-8981-699df0c26fe9
 
 **Live (hosted since 2026-11-28):** the GitHub App `codewarden-review` reviews pull requests on two
 of the owner's repositories (one public, one private) and a private test repository. GitHub's
-webhooks reach the receiver on Vercel (https://codewarden-theta.vercel.app), which starts one
+webhooks reach the receiver on Vercel (https://codewarden.jagratarora.com), which starts one
 GitHub Actions run per review: checkout, the Docker sandbox, OpenAI triage under the US$1 cap,
 then the check run and review. A first hosted review took 1 min 22 s
 ([docs/GITHUB_APP.md](docs/GITHUB_APP.md) "Hosted mode", D80).

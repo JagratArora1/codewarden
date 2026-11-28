@@ -451,7 +451,7 @@ new deployments: push to `main` (CI deploys) or run the manual deploy from CLAUD
 ### 5. Switch the App's webhook URL
 
 On the App's settings page (**Webhook URL**), replace the smee.io channel with
-`https://codewarden-theta.vercel.app/webhooks` and save; the webhook secret stays the same. Then
+`https://codewarden.jagratarora.com/webhooks` and save; the webhook secret stays the same. Then
 stop the PC's receiver, relay and worker if they run. To check: reopen a PR on an installed
 repository; the codewarden repository's **Actions** tab shows a **Review** run named after the
 PR, and the PR gets the `codewarden` check run and review a few minutes later. A failed run

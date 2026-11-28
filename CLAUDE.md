@@ -147,7 +147,7 @@ Windows (typed linting dominates).
   sync with `.env.example`. No App credential = webhooks answer 503; only some = every route 500.
 - **Hosted reviews (D80):** the receiver dispatches `.github/workflows/review.yml` in this repo;
   repo secrets `CODEWARDEN_APP_ID`, `CODEWARDEN_APP_PRIVATE_KEY`, `DATABASE_URL` (GitHub refuses
-  names starting with `GITHUB_`). The App's webhook URL is `https://codewarden-theta.vercel.app/webhooks`;
+  names starting with `GITHUB_`). The App's webhook URL is `https://codewarden.jagratarora.com/webhooks`;
   rollback is the smee URL plus `npm run trial:run` (docs/GITHUB_APP.md "Hosted mode").
 
 ## How the TypeScript setup works
