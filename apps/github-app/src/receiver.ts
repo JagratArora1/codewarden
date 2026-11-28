@@ -34,8 +34,10 @@ const DELIVERY_ID = /^[A-Za-z0-9-]{1,64}$/u;
 const EVENT_NAME = /^[a-z_]{1,64}$/u;
 
 const ABOUT =
-  'codewarden GitHub App webhook receiver (in development). ' +
-  'Pull request reviews are not live yet. Health check: /healthz\n';
+  'codewarden: an AI security reviewer for pull requests. This is its GitHub App webhook ' +
+  'receiver; GitHub delivers pull request events to /webhooks and a review runs for each. ' +
+  'Health check: /healthz. About the project: ' +
+  'https://www.jagratarora.com/blog/codewarden-ai-security-reviewer\n';
 
 export interface ReceiverDeps {
   /** Default: in-process memory (see `createMemoryDeliveryStore`). */

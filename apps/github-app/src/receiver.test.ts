@@ -132,10 +132,13 @@ describe('GET /healthz', () => {
 });
 
 describe('GET /', () => {
-  it('says the service is in development', async () => {
+  it('says what the service is and where to read about it', async () => {
     const res = await unconfigured.request('/');
     expect(res.status).toBe(200);
-    expect(await res.text()).toContain('in development');
+    const text = await res.text();
+    expect(text).toContain('AI security reviewer');
+    expect(text).toContain('/healthz');
+    expect(text).not.toContain('not live');
   });
 });
 
