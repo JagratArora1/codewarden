@@ -1960,3 +1960,17 @@ info`.
   canonical request (D61), not a secret; the harness recordings (D64) have the same field.
 - **Next:** with more budget or an Anthropic key, k = 3 runs, Claude models, effort levels and a
   prompt variant (PLAN 3.9, 8.4); more false-positive labels to reach the 30% balance.
+
+## D79. Longer heartbeat timeouts and a third scan attempt
+
+- **Date:** 2026-11-28
+- **Decision:** the checkout, scan and triage activities' `heartbeatTimeout` goes from 1 to 3
+  minutes (they still heartbeat every 10 s), and the scan activity gets 3 attempts instead of 2.
+- **Why:** on 2026-11-28, reviews of meetai #11 and ai-saas-platform #13 failed while parallel
+  builds loaded the trial PC: heartbeats arrived later than a minute, and the scan used up its two
+  attempts. Reopening the PR restarted them (a failed workflow's ID may run again, D50), but an
+  unattended trial shouldn't need that. Three minutes still notices a dead worker quickly, and a
+  scan has a 70-minute start-to-close limit regardless.
+- **Alternatives:** more frequent heartbeats (they were late because the process was starved,
+  so sending more wouldn't help); no heartbeat timeout (a dead worker would hold a review until
+  the start-to-close limit).

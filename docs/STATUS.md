@@ -15,7 +15,7 @@
 
 ## Next task
 
-Keep the trial running to 12-01 (`npm run trial:health`, `npm run trial:run` after a restart; reopen a PR to re-run its review). Then the demo (`docs/DEMO.md`, branch `demo/search-endpoint` on codewarden-e2e) The demo video is done (8.7, 2026-11-28; recorder in `C:/Users/hp/Downloads/Personal/codewarden-demo`, login profile deleted). In progress on branches: the OpenAI triage provider with a US$1 lifetime cap (`track/openai`; the key is in `.env`). The portfolio card is live (8.6). The user guide is docs/INSTALL.md. With an API key: 2.9, M5's acceptance, live evals.
+The blog post (8.5) is drafted on branch `codewarden-blog` in Jagrat_Portfolio (`content/blog/codewarden-ai-security-reviewer.md`, real numbers from D78); it waits for Jagrat's review, then a deploy. Keep the trial running to 12-01 and write its final counts. Optional: k = 3 and more models when budget allows; a hosted deployment with a go-ahead.
 
 ## Open issues and blockers
 
