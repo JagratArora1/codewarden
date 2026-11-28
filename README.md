@@ -22,11 +22,12 @@ harness. Scan-only, as v0.1 runs without a model key.
 
 https://github.com/user-attachments/assets/272b1c03-bbbd-4420-8981-699df0c26fe9
 
-**Live:** the GitHub App `codewarden-review` reviews pull requests on two of the owner's
-repositories (one public, one private) and a private test repository during the v0.1 trial,
-running on the owner's PC with the scanner sandbox
-([docs/GITHUB_APP.md](docs/GITHUB_APP.md)). https://codewarden-theta.vercel.app is the hosted
-webhook receiver; it serves a health check until the hosted deployment (M8).
+**Live (hosted since 2026-11-28):** the GitHub App `codewarden-review` reviews pull requests on two
+of the owner's repositories (one public, one private) and a private test repository. GitHub's
+webhooks reach the receiver on Vercel (https://codewarden-theta.vercel.app), which starts one
+GitHub Actions run per review: checkout, the Docker sandbox, OpenAI triage under the US$1 cap,
+then the check run and review. A first hosted review took 1 min 22 s
+([docs/GITHUB_APP.md](docs/GITHUB_APP.md) "Hosted mode", D80).
 
 ## Key features
 
@@ -259,12 +260,12 @@ day: at most two scans at a time, and a Temporal that survives Docker restarts (
 
 ## Deployment
 
-| Part                                       | v0.1 trial                    | Hosted (M8)                                     |
-| ------------------------------------------ | ----------------------------- | ----------------------------------------------- |
-| Webhook receiver (`apps/github-app`, Hono) | Local, behind a smee.io relay | Vercel (live today with a health check)         |
-| Temporal worker (`apps/worker`)            | Local                         | A container host (Fly.io, Railway or a VM)      |
-| Scanner sandbox (Docker)                   | Docker Desktop, same machine  | Same host as the worker (needs a Docker daemon) |
-| Temporal and Postgres                      | docker-compose                | Temporal Cloud and Neon                         |
+| Part                                       | Hosted (live, D80)                                     | Self-hosted on one machine      |
+| ------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
+| Webhook receiver (`apps/github-app`, Hono) | Vercel                                                 | Local, behind a smee.io relay   |
+| Review runner                              | GitHub Actions (`review.yml`, one run per review)      | Temporal worker (`apps/worker`) |
+| Scanner sandbox (Docker)                   | The Actions runner's Docker, image from GHCR           | Docker Desktop, same machine    |
+| Postgres                                   | Neon (dedupe, audit log, usage, the US$1 spend ledger) | docker-compose (with Temporal)  |
 
 For the trial, `npm run trial:start` starts Postgres and Temporal, applies the migrations,
 checks Docker, the sandbox image, the OSV database and the App credentials, and prints the three

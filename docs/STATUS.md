@@ -4,7 +4,7 @@
 
 **Current milestone:** M8 (v0.1 release). M0, M1, M4 and M6 are complete. M2 is done except the live run (2.9, waits for an API key, D38). M3 is built (3.1, 3.2, 3.3a, 3.5, 3.6, 3.7, 3.10; the gate is synthetic until a live run, D64); labelling is Jagrat's (D38). M5 is built (5.1 to 5.4, D66); its "triaged findings from Claude Code" acceptance waits for an API key. M8: 8.2 (v0.1 part, D67) and 8.8 done. M7 (feedback loop) is built (7.1 to 7.4, D70), ahead of plan while the rest waits on the trial, labels and a key.
 
-**Live:** the App `codewarden-review` reviews PRs on `meetai` (public), `ai-saas-platform` and `codewarden-e2e` (private) while the receiver, relay and worker run on the PC (docs/GITHUB_APP.md step 8: `npm run trial:start`, then three commands; `npm run trial:health`). It scans in the Docker sandbox (D57). https://codewarden-theta.vercel.app serves only the health check.
+**Live (hosted, D80):** the App `codewarden-review` reviews PRs on `meetai` (public), `ai-saas-platform` and `codewarden-e2e` (private) without Jagrat's PC: GitHub → the Vercel receiver (https://codewarden-theta.vercel.app/webhooks) → one GitHub Actions run (`review.yml`) per review, Docker sandbox, OpenAI triage under the US$1 cap (Neon ledger, about US$0.33 left), Neon Postgres. Proof: codewarden-e2e PR #4, 1 min 22 s, PC stack off. Rollback: the smee URL plus `npm run trial:run`.
 
 ## Last session (2026-11-26 to 11-27): the trial starts; M5, M7, 27 rules, labelling
 
@@ -29,7 +29,7 @@ The hosted mode (Jagrat, 2026-11-28: independent of the PC, free, no card): the 
 ## Jagrat must do (the deadline depends on these)
 
 - **Now:** check ai-saas-platform PR #4's preview (sign-in, Crisp, Stripe checkout), then say "merge #4". Optional: register the `codewarden-trial` scheduled task (docs/GITHUB_APP.md step 8). (Done 11-27: `.env` is in a password manager; Jagrat keeps the current Hugging Face token.)
-- **11-27 to 12-01:** keep the PC on with Docker running; the receiver, relay and worker run as hidden processes: `npm run trial:start`, then `npm run trial:run` (D76).
+- **The PC is no longer needed for reviews** (hosted since 2026-11-28). Feedback replies (`/codewarden fp|tp`) are not hosted yet: in hosted mode the receiver answers them 503.
 - **After 12-01:** delete `codewarden-e2e` (its demo PR #3 is in the video). **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (D72).
 
 ## Last verified commands (2026-11-26, Windows 11, Node 24.22.1, npm 12.2.1)
