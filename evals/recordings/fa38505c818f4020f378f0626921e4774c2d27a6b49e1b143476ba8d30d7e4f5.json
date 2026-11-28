@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "fa38505c818f4020f378f0626921e4774c2d27a6b49e1b143476ba8d30d7e4f5",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:48:45.558Z",
+  "response": {
+    "id": "resp_0d6c367aadfc3866016b0a875ae32487d0b60ac93ec37d047d",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports ajv@6.10.0 as installed in package-lock.json, and the advisory says this version is vulnerable. The shown lines do not establish whether the application enables `$data` or validates attacker-controlled values with it, so exploitation depends on those conditions. Check the Ajv initialization and schema usage; the installed vulnerable dependency should still be upgraded.\",\"attackScenario\":\"If the application enables Ajv’s `$data` option and an attacker can supply values used in affected validation, the attacker could submit a pathological value that triggers excessive regular-expression processing and consumes server resources.\",\"fix\":{\"summary\":\"Upgrade ajv to 6.14.0 or later in the 6.x line and regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2226,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 712
+      },
+      "output_tokens": 470
+    }
+  }
+}

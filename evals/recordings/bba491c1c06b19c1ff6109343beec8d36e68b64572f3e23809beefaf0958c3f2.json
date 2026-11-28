@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "bba491c1c06b19c1ff6109343beec8d36e68b64572f3e23809beefaf0958c3f2",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:41:01.003Z",
+  "response": {
+    "id": "resp_072e69aabdcf8395016b0a8585e37c87d0b50727817d9da26c",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"At line 187, the middleware obtains an authentication token, and when it is not in authenticatedUsers it verifies it and sets it as the token cookie at line 192 without options. Express cookies are not HttpOnly by default, so page scripts can read this authentication token. An attacker needs script execution in the application (for example, via XSS) to steal it.\",\"attackScenario\":\"If an attacker can run JavaScript on the application’s origin, the script can read document.cookie, exfiltrate the token, and use it to authenticate as the victim.\",\"fix\":{\"summary\":\"Set the authentication cookie as HttpOnly so browser scripts cannot read the token.\",\"patch\":\"--- a/lib/insecurity.ts\\n+++ b/lib/insecurity.ts\\n@@ -189,7 +189,7 @@ export const updateAuthenticatedUsers = () => (req: Request, res: Response, next\\n     jwt.verify(token, publicKey, (err: Error | null, decoded: any) => {\\n       if (err === null && decoded?.data !== undefined) {\\n         authenticatedUsers.put(token, decoded)\\n-        res.cookie('token', token)\\n+        res.cookie('token', token, { httpOnly: true })\\n       }\\n     })\\n   }\\n\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2196,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 682
+      },
+      "output_tokens": 691
+    }
+  }
+}

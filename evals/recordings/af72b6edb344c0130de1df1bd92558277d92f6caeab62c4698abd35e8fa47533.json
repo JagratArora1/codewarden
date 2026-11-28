@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "af72b6edb344c0130de1df1bd92558277d92f6caeab62c4698abd35e8fa47533",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:22:27.910Z",
+  "response": {
+    "id": "resp_0c7999d8072feb90016b0a8f3d967887d08947c076c93596e2",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"Line 280 supplies a JWT to a test explicitly exercising an expired authentication token. The test expects the application to return no user, not authenticated access. This is a negative-test fixture rather than evidence of a usable API key. The redacted value prevents verification of its claims or provenance.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2563,
+      "input_tokens_details": {
+        "cached_tokens": 2560,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 482
+    }
+  }
+}

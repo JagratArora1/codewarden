@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "b356a5a8fb7d990c94c350b1aec0f5ea1b4982921d0a8c2e89917286fda0f79f",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:18:59.770Z",
+  "response": {
+    "id": "resp_036969b0f7888166016b0a8e6a0e6c87d09ca3da115a607cac",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner identifies decode-uri-component@0.2.0 in the lockfile; the shown lines 1–31 contain only root package metadata and do not show its dependency path or call sites. No evidence here rules out attacker-controlled input reaching the vulnerable decoder, so treat the installed vulnerable version as a real dependency risk. Exploitation depends on the application invoking it on attacker-influenced input. Upgrade to 0.2.1 or later.\",\"attackScenario\":\"If a request path or other attacker-controlled URI is passed to decode-uri-component@0.2.0, an attacker can send input that triggers the advisory’s pathological decoding behavior and consume server resources, causing denial of service.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2203,
+      "input_tokens_details": {
+        "cached_tokens": 2200,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1360
+    }
+  }
+}

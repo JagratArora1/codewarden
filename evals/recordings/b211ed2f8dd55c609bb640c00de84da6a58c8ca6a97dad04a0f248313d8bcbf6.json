@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "b211ed2f8dd55c609bb640c00de84da6a58c8ca6a97dad04a0f248313d8bcbf6",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:40:24.067Z",
+  "response": {
+    "id": "resp_03af42a8990e06d1016b0a855ee70087d08c3f7cef10d35175",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 296 is a password field in the static user record for passkey-user (lines 294-299), so the value could be a usable account credential. The scanner’s generic-api-key label alone does not establish that. The shown context does not reveal whether this file seeds a deployed application or is only fixture data, nor whether the account is active. Check whether the YAML is loaded in production and whether this credential authenticates; rotate it if it is live.\",\"attackScenario\":\"If this YAML seeds an active account and password login is enabled, an attacker who obtains the repository could use the exposed password to access the passkey-user customer account.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2242,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 728
+      },
+      "output_tokens": 927
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "e631fbdcdd22f04dcff9d666a8e5bde2cc771b5445e80af502f393a891aba7ef",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:21:28.529Z",
+  "response": {
+    "id": "resp_054ad761fe54699e016b0a8efe5c4887d0ae880c8cafc99de9",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 27 uses the publicly known string 'kekse' to verify signed cookies. However, this file is under data/static/codefixes and appears to be a code snippet, not a standalone server module. The provided context also does not show whether any signed cookies are used for security decisions. Check whether this file is executed by the application and whether consumers trust signed cookie values.\",\"attackScenario\":\"If this code runs and the application relies on signed cookies for authorization, an attacker could sign a forged cookie with the known secret and submit it to impersonate a user or alter trusted state.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2183,
+      "input_tokens_details": {
+        "cached_tokens": 2180,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 754
+    }
+  }
+}

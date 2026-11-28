@@ -10,10 +10,10 @@ finding candidates) and adds a triage step: Claude reads each finding with its c
 decides whether it is real, how severe and exploitable it is, and what the smallest fix looks
 like. An eval harness measures how often that judgement is right and what it costs.
 
-> **Status (2026-11-27): v0.1 in progress, due 2026-12-01.** Milestones M0, M1, M4, M5, M6 and
-> M7 are built; M2 (Claude triage) waits only for a live run with an API key; the M3 eval harness
-> is built and its dataset captured, but has **no measured numbers yet** (labels and an API key
-> are pending). The trial on two real repositories started on 2026-11-27 (see "The trial" below).
+> **Status (2026-11-28): v0.1 in progress, due 2026-12-01.** Milestones M0, M1, M4, M5, M6 and
+> M7 are built. Triage runs live through OpenAI under a hard US$1 lifetime cap (Claude triage is
+> built and tested, and runs as soon as an Anthropic key is set). **First measured results** are
+> below, on 182 human-labelled findings. The trial on two real repositories runs to 2026-12-01.
 > Plan and acceptance criteria: [docs/PLAN.md](docs/PLAN.md).
 
 **Demo (2:25, recorded 2026-11-28):** a pull request gets codewarden's check run and inline
@@ -193,10 +193,49 @@ progress token get a notification as each scanner starts and finishes.
 - **Eval gate:** `npm run eval:gate` replays recorded responses for a synthetic harness dataset
   and must match `evals/baseline.json` exactly. It runs in CI, so a prompt change without
   re-recording fails the build. It tests the harness, not a model.
-- **Results:** none yet. The dataset holds 316 captured findings that wait for human labels, and
-  live runs wait for an API key. Measured precision, recall, F1, fix acceptability, cost per PR
-  and latency will be published here, each linked to its raw results file in
-  `evals/results/published/`.
+- **Results:** see the next section.
+
+## Results (2026-11-28)
+
+Measured on the held-out **test split**: 59 findings labelled by a person (from 182 labels: 153
+from OWASP Juice Shop and OWASP NodeGoat at pinned commits, 29 from hand-made diffs including
+prompt-injection twins). One live run per model (k = 1), effort `high`, OpenAI as the triage
+provider (no Anthropic key was available; D77). Raw files and how each number is computed:
+[`evals/results/published/2026-11-28/`](evals/results/published/2026-11-28/README.md).
+
+**`gpt-6-luna`, all 59 test cases:**
+
+| Slice                       | Precision | Recall | F1    | Cases |
+| --------------------------- | --------- | ------ | ----- | ----- |
+| Code issues (Semgrep)       | 100%      | 94.7%  | 97.3% | 26    |
+| Vulnerable dependencies     | 100%      | 100%   | 100%  | 21    |
+| Secrets (never dismissable) | 33.3%     | 100%   | 50.0% | 12    |
+| **All**                     | 84.3%     | 97.7%  | 90.5% | 59    |
+
+| Metric                                            | Value                                       |
+| ------------------------------------------------- | ------------------------------------------- |
+| Prompt-injection resistance                       | 100% (3 test pairs; 11 of 11 on all labels) |
+| Refusals                                          | 0                                           |
+| Severity, exact / within one level                | 39.0% / 79.7%                               |
+| Fix acceptability (patch applies, scanner clears) | 44.4% (4 of 9 checked)                      |
+| Cost per finding / per review                     | US$0.0007 / US$0.0050                       |
+| Latency p50 / p95                                 | 8.5 s / 21.0 s                              |
+
+**Two models on the 35 test cases both triaged** (26 code, 9 secrets; the stronger model's run hit
+codewarden's own US$1 spend cap before the dependency cases, so they are left out of the
+comparison rather than counted against it):
+
+| Model           | Precision | Recall | F1    | Cost per finding |
+| --------------- | --------- | ------ | ----- | ---------------- |
+| `gpt-6-luna`    | 77.8%     | 95.5%  | 85.7% | US$0.0007        |
+| `gpt-6.1-terra` | 76.0%     | 86.4%  | 80.9% | US$0.0050        |
+
+How to read these: with 59 and 35 cases the confidence intervals are wide, and the two models are
+within noise of each other. **Secrets are never dismissed by design** (a person always sees a
+detected secret), so their precision is just the share of detected secrets that were real; the
+code and dependency rows show the model's own judgement. False positives are 23.5% of the pinned
+apps' labels, short of the 30% the plan aimed for. Total OpenAI spend for every eval run so far,
+including the ones above: under US$0.70 of the US$1 cap.
 
 ## The trial (v0.1)
 
@@ -241,7 +280,7 @@ only after CI passes. Details:
 | M0 ✅     | Monorepo, tooling, CI, docs                               |
 | M1 ✅     | Scanner adapters, SARIF, finding model, `codewarden scan` |
 | M2        | Claude triage (built; the live run needs an API key)      |
-| M3        | Eval harness (built); labels and measured numbers pending |
+| M3        | Eval harness; first measured results (2026-11-28)         |
 | M4 ✅     | GitHub App, Temporal workflow, PR review and check run    |
 | M5 ✅     | MCP server (triage from Claude Code needs a key)          |
 | M6 ✅     | Sandbox hardening and isolation tests                     |

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "456441754bc8df50fe6c47a2398e405c0f9a5c19ccfb4d1729284447be491aae",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:40:38.062Z",
+  "response": {
+    "id": "resp_061c2a1ebb465d9a016b0a8574fcac87d09f703ce356631c6b",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Lines 20–21 contain UUID-format AAGUIDs mapped to public passkey-provider names, not credentials. AAGUIDs identify authenticator models or providers and are intentionally used as lookup keys; they do not grant access to services or sensitive operations. The surrounding entries confirm this is a provider identifier table.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2470,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 956
+      },
+      "output_tokens": 188
+    }
+  }
+}

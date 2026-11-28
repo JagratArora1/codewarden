@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "0731757235c965150f82666f76b4f38b4b9bdf8d99265009e11376a4167cd1ef",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:22:41.659Z",
+  "response": {
+    "id": "resp_05b6b5f839a2b586016b0a8f403f4c87d0af372dc8aa82f990",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Lines 33-42 use the JWT in a test of an intentionally forged cloud-admin login. The test suggests the token is accepted in the test environment, but the redacted value and available code do not establish whether it is still valid, accepted by deployed instances, or grants access beyond the intended challenge. Check its claims and expiry, the deployed verification keys, and the permissions of the referenced account.\",\"attackScenario\":\"If a deployed instance accepts this token and grants the referenced account privileges, an attacker could copy it from the repository into local storage and impersonate that account.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2121,
+      "input_tokens_details": {
+        "cached_tokens": 2118,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1189
+    }
+  }
+}

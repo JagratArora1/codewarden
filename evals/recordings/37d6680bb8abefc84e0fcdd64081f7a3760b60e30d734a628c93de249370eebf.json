@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "37d6680bb8abefc84e0fcdd64081f7a3760b60e30d734a628c93de249370eebf",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:34:41.949Z",
+  "response": {
+    "id": "resp_061fb0f7c794271f016b0a840eb2e087d0864b36a60c9368e8",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"package-lock.json lines 12 and 16 show lodash 4.17.20 is both declared and installed. The reported prototype-pollution issue is fixed in 4.17.23. Whether an attacker can trigger it depends on application use of the affected _.unset, _.omit, or _.pullAt functions with attacker-influenced data; those call sites are not shown.\",\"attackScenario\":\"If application code passes attacker-controlled paths or values to an affected Lodash function, an attacker may trigger prototype pollution through that input.\",\"fix\":{\"summary\":\"Upgrade lodash to 4.17.23 or later and update the package manifest and lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2050,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 536
+      },
+      "output_tokens": 573
+    }
+  }
+}

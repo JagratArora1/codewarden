@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "fe4ede9ba2fabf396f9103485e955fe035d4322ef892a72f99c27bd4064ffb4d",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:18:27.545Z",
+  "response": {
+    "id": "resp_05b0bf8ea3df29c1016b0a8e50be8487d09c5feae1a66b8693",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports that the installed dependency adm-zip@0.4.4 is affected by GHSA-rcw4-f5rp-g42v; the shown lockfile excerpt does not include its package entry or usage, but nothing here demonstrates that the vulnerable version is unreachable. The flaw can bypass decompression-bomb protection and cause resource exhaustion when attacker-controlled archives are processed. Exploitability depends on whether this application processes such archives.\",\"attackScenario\":\"If the application processes an attacker-supplied ZIP, the attacker can craft an archive declaring an uncompressed size of 0 to bypass the protection and cause excessive decompression resource use.\",\"fix\":{\"summary\":\"Upgrade adm-zip to 0.6.1 or later to address GHSA-rcw4-f5rp-g42v.\",\"patch\": \"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2245,
+      "input_tokens_details": {
+        "cached_tokens": 2242,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 540
+    }
+  }
+}

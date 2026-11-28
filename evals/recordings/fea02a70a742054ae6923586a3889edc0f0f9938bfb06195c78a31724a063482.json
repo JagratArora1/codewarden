@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "fea02a70a742054ae6923586a3889edc0f0f9938bfb06195c78a31724a063482",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:42:56.234Z",
+  "response": {
+    "id": "resp_09bb00a1b90b9a0c016b0a85fa35f087d0a439c6fadbc7ceb7",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"The flagged value is assigned to totpSecret in a test and passed to register and login for a synthetic @bar.com account using the test app. It is a test MFA seed, not shown as a credential for an external service or live account; the generic-api-key classification does not match its use.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2473,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 959
+      },
+      "output_tokens": 832
+    }
+  }
+}

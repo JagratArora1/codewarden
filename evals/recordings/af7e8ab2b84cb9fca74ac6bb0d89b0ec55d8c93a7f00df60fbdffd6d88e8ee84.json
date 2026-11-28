@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "af7e8ab2b84cb9fca74ac6bb0d89b0ec55d8c93a7f00df60fbdffd6d88e8ee84",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:19:40.557Z",
+  "response": {
+    "id": "resp_001d92ddd68a896f016b0a8e9419c487d0b738233b8e607a7b",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Lines 6 and 9 select a predefined command rather than inserting the request parameter into a command. The only own values are 'uptime' and 'df -h'. Inherited property names can bypass the undefined check, but their standard values are not strings and execSync rejects them rather than executing them.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1876,
+      "input_tokens_details": {
+        "cached_tokens": 1873,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 606
+    }
+  }
+}

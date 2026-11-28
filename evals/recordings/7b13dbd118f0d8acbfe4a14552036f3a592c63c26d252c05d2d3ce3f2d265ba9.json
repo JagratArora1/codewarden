@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "7b13dbd118f0d8acbfe4a14552036f3a592c63c26d252c05d2d3ce3f2d265ba9",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:43:32.291Z",
+  "response": {
+    "id": "resp_0c5a3a059b99fe48016b0a86218e3887d0930e8c128688a900",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 283 contains a hard-coded token in a unit test explicitly named as testing an unsigned forged token. The test passes it to jwtChallenges and asserts the challenge is solved; this is a test fixture, not evidence of a usable credential. The JWT scanner has matched the token’s format rather than a leaked secret.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2541,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1027
+      },
+      "output_tokens": 356
+    }
+  }
+}

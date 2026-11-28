@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "891e0e81bfbd34abedbd4e7e364d138a7b84fc382909c09ca7ce00a6b2992dff",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:09:08.818Z",
+  "response": {
+    "id": "resp_052b6878602095be016b0a8c1af4d487d0a50160fd7d4edbfe",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports form-data 0.1.4 in the lockfile, below the advisory's fixed releases. Its multipart boundaries use unsafe randomness. Exploitation depends on whether the application constructs multipart requests containing attacker-controlled data and whether an attacker can predict the boundary; the supplied excerpt does not show those call sites or the dependency entry.\",\"attackScenario\":\"If the application includes attacker-controlled content in a multipart request, an attacker who can predict its boundary may inject additional multipart fields or alter the request interpreted by the receiving server.\",\"fix\":{\"summary\":\"Upgrade the dependency chain to a compatible fixed form-data release, such as 2.5.4, 3.0.4, or 4.0.4.\" \t, \"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2232,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 718
+      },
+      "output_tokens": 723
+    }
+  }
+}

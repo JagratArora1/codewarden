@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "3df59dc0c1054c1b3a055b9440be93e6f974324583206ee372e9125fded52ff4",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:08:52.307Z",
+  "response": {
+    "id": "resp_0cf5ba9af82f2e36016b0a8c068abc87d08ec21c585015d8ed",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports cross-spawn 5.1.0 in the lockfile, a version affected by a regular expression denial of service. Exploitation requires a reachable use that passes attacker-controlled arguments to the vulnerable Windows escaping code. The provided lockfile excerpt does not establish whether such a path exists or whether the dependency is deployed on Windows.\",\"attackScenario\":\"On a Windows deployment, an attacker supplies an argument containing many backslashes to a reachable operation that invokes cross-spawn, causing excessive CPU consumption and delaying or denying service.\",\"fix\":{\"summary\":\"Upgrade the dependency introducing cross-spawn to use a fixed release, such as 6.0.6 or 7.0.5, and regenerate the lockfile.\" \t   \t\t, \"patch\": \"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2224,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 710
+      },
+      "output_tokens": 1116
+    }
+  }
+}

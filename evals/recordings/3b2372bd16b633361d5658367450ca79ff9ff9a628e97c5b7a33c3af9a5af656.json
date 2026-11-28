@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "3b2372bd16b633361d5658367450ca79ff9ff9a628e97c5b7a33c3af9a5af656",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:08:41.269Z",
+  "response": {
+    "id": "resp_0a8118e049008adf016b0a8c0273e087d090c84575243312e1",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner reports brace-expansion 1.1.11 in the lockfile, below the fixed 1.x version. The vulnerable dependency is therefore present, but the supplied code does not show whether attacker-controlled patterns reach it. A reviewer should check the dependency tree and pattern-processing entry points.\",\"attackScenario\":\"If an attacker can supply a pattern processed by brace-expansion, a crafted brace expression could create unbounded intermediate arrays, exhaust memory, and make the process unavailable.\",\"fix\":{\"summary\":\"Upgrade brace-expansion 1.x to 1.1.18 or later and regenerate the lockfile, updating or overriding parent dependencies as needed.\" \t, \"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2267,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 753
+      },
+      "output_tokens": 599
+    }
+  }
+}

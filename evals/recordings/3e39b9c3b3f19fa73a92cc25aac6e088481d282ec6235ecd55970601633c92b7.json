@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "3e39b9c3b3f19fa73a92cc25aac6e088481d282ec6235ecd55970601633c92b7",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:18:22.691Z",
+  "response": {
+    "id": "resp_0bda50710389792b016b0a8e460eb087d09f5fa45347cb7b76",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 6 stores a value as zapApiKey, and the adjacent comment says it must match the API key configured in OWASP ZAP. This is therefore intended as an authentication credential, not an obvious placeholder. Anyone who obtains it could access a ZAP API instance where the key is active and reachable; the development config and private host make exposure dependent on deployment. The value is redacted, so its current validity cannot be verified.\",\"attackScenario\":\"An attacker who obtains the repository contents uses the key against a reachable ZAP API configured with the same key, potentially controlling scans or accessing their results. This requires the development ZAP instance to be reachable from the attacker.\",\"fix\":{\"summary\":\"Rotate the exposed ZAP API key and load its replacement from the environment instead of committing it.\",\"patch\":\"--- a/config/env/development.js\\n+++ b/config/env/development.js\\n@@ -3,7 +3,7 @@\\n    zapHostName: \\\"192.168.56.20\\\",\\n    zapPort: \\\"8080\\\",\\n    // Required from Zap 2.4.1. This key is set in Zap Options -> API _Api Key.\\n-   zapApiKey: \\\"[REDACTED:secret-assignment:5b33c1]\\\",\\n+   zapApiKey: process.env.ZAP_API_KEY,\\n    // Required if debugging security regression tests.\\n    zapApiFeedbackSpeed: 5000, // Milliseconds.\\n    environmentalScripts: [\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1932,
+      "input_tokens_details": {
+        "cached_tokens": 1929,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1378
+    }
+  }
+}

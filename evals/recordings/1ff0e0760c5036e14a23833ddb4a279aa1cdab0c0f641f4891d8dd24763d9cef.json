@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "1ff0e0760c5036e14a23833ddb4a279aa1cdab0c0f641f4891d8dd24763d9cef",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:34:49.912Z",
+  "response": {
+    "id": "resp_02aff16cd345f7b4016b0a841980a487d09a45a6adf2037262",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 9, req.query.sort is used only to look up a value in the fixed SORT_COLUMNS object; unknown input falls back to the fixed string 'created_at'. Thus line 10 interpolates only one of four developer-defined column names, not raw request input, so it cannot alter the SQL query structure.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1865,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 351
+      },
+      "output_tokens": 179
+    }
+  }
+}

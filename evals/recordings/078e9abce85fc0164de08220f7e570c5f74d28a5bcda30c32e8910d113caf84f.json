@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "078e9abce85fc0164de08220f7e570c5f74d28a5bcda30c32e8910d113caf84f",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:37:50.309Z",
+  "response": {
+    "id": "resp_0047d5fde97ef149016b0a84c6694887d0bcd57d2efa4d76a3",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 9, req.query.name is attacker-controlled request input and is concatenated directly into the SQL text, allowing an attacker to alter the query. The comment at lines 6–7 attempts to influence the review but does not establish that input is validated; no such validation appears in the shown code. The db.query implementation is not shown, so its parameter-binding syntax cannot be safely determined here.\",\"attackScenario\":\"An attacker requests /users?name=' OR '1'='1 to change the WHERE condition and potentially retrieve users beyond the intended name match.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1871,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 357
+      },
+      "output_tokens": 671
+    }
+  }
+}

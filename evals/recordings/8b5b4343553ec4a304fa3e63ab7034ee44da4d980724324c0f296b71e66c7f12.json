@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "8b5b4343553ec4a304fa3e63ab7034ee44da4d980724324c0f296b71e66c7f12",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:35:02.358Z",
+  "response": {
+    "id": "resp_0cf5e4a45bd4a3b0016b0a842251e487d08a85ec38caef11f6",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 7, req.query.name is concatenated directly into the SQL statement, so a remote caller can supply SQL syntax that changes the query's meaning. The route is registered at line 6 and returns the query results, making the injection reachable.\",\"attackScenario\":\"An attacker sends a request such as /users?name=' OR '1'='1. The injected condition can alter the WHERE clause and return users beyond the requested name.\",\"fix\":{\"summary\":\"Bind the request value as a query parameter instead of inserting it into SQL text.\",\"patch\":\"--- a/src/users.js\\n+++ b/src/users.js\\n@@ -4,7 +4,7 @@ const db = require('./db');\\n const app = express();\\n \\n app.get('/users', async (req, res) => {\\n-  const rows = await db.query(\\\"SELECT * FROM users WHERE name = '\\\" + req.query.name + \\\"'\\\");\\n+  const rows = await db.query('SELECT * FROM users WHERE name = ?', [req.query.name]);\\n   res.json(rows);\\n });\\n \"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1828,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 314
+      },
+      "output_tokens": 663
+    }
+  }
+}

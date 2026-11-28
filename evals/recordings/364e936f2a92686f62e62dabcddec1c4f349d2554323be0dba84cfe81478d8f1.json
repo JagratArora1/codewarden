@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "364e936f2a92686f62e62dabcddec1c4f349d2554323be0dba84cfe81478d8f1",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:40:35.043Z",
+  "response": {
+    "id": "resp_02a59f87335f8ccf016b0a8572023487d0b1255e1a76531ba4",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Lines 9–10 contain UUIDs used as passkey authenticator AAGUIDs, mapping public provider identifiers to display names. They are not credentials or API keys and do not grant access to any service. The file comment identifies this data as a subset of public authenticator identifiers.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2467,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 953
+      },
+      "output_tokens": 160
+    }
+  }
+}

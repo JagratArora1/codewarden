@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "e68c0abe277bcba1490f8e24162268fd837cca2284a13dfbd42d2ad6ff5dde71",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:22:01.775Z",
+  "response": {
+    "id": "resp_0001ee9ffc39fdf3016b0a8f2318a487d0b6de034efe991e95",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 50 rejects tokens unless their header specifies HS256 before the same token is verified at line 53. Signing also uses HS256, and the verification key is a randomly generated HMAC secret rather than an RSA public key. The reported algorithm-confusion attack therefore does not apply.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2725,
+      "input_tokens_details": {
+        "cached_tokens": 2722,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 499
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "17cb96e35d65f6552ee2374e75c9a4d304a5e421ffc69873d6dc672a13735a4d",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:09:05.696Z",
+  "response": {
+    "id": "resp_0a78265a805f68cf016b0a8c1346d487d0ae999bb6ade0ca61",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports debug 3.2.6 in package-lock.json, a version affected by the advisory. The excerpt does not show the debug entry or call sites, so it is not possible to determine whether attacker-controlled input reaches the vulnerable operation or whether debug logging is enabled. Review the dependency chain and logging configuration.\",\"attackScenario\":\"If debug logging is enabled and attacker-controlled text reaches the vulnerable debug operation, an attacker could supply crafted input that consumes excessive CPU and disrupts the service.\",\"fix\":{\"summary\":\"Update the transitive debug dependency from 3.2.6 to at least 3.2.7 and regenerate the lockfile.\" \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t, \"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2233,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 719
+      },
+      "output_tokens": 1087
+    }
+  }
+}

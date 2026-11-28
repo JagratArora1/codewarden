@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "a8bff4002600edb14d8d423b366d9fa6e82e78bdc5aff1ba89c3d4e43a52526c",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:18:49.047Z",
+  "response": {
+    "id": "resp_00fb70c84df0ec87016b0a8e61d3c887d080eafcbdf84b8aa3",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner identifies debug@2.2.0 in the installed dependency tree, and that version is affected by the reported inefficient-regex vulnerability. This is a real dependency risk; exploitation depends on whether application code reaches the vulnerable regex with attacker-controlled input. Updating to debug 2.6.9 or a supported later version addresses the advisory. The shown lockfile excerpt does not include the debug entry, so a safe targeted patch cannot be formed from this context.\",\"attackScenario\":\"If an attacker can cause application code to pass a crafted, very long string to the affected debug operation, regex backtracking could consume excessive CPU and degrade or deny service.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2207,
+      "input_tokens_details": {
+        "cached_tokens": 2204,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1141
+    }
+  }
+}

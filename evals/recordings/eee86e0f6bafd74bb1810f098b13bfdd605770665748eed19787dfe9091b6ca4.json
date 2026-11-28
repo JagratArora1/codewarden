@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "eee86e0f6bafd74bb1810f098b13bfdd605770665748eed19787dfe9091b6ca4",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:42:57.581Z",
+  "response": {
+    "id": "resp_073052ee89b0e0b6016b0a85fb693887d0a44c356ab961cc35",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"Line 46 is test input in a test explicitly titled “public wallet key,” and the assertions at lines 48–51 expect the endpoint to reject it as a public Ethereum wallet key. A public wallet key is not an API credential or secret; the generic-api-key rule is likely matching its key-like format. The redacted value prevents independently verifying its contents, so confirm it is only public-key material if that test data is changed or reused.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2535,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1021
+      },
+      "output_tokens": 943
+    }
+  }
+}

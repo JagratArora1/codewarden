@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "a349ec0532ab6591abb05f02e2fe74c1000fc52926e3722794628e3b0ff4db6e",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:18:22.159Z",
+  "response": {
+    "id": "resp_0d4aa94cc75f2ad7016b0a8e466acc87d08e283c09cc51705e",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The private-key detector found a secret in artifacts/cert/server.key, a path consistent with a server credential. The key contents are redacted, so its validity and whether it is currently trusted or deployed cannot be confirmed; absent evidence that it is a test key, treat it as exposed and rotate it. Impact depends on whether the corresponding certificate is still in use.\",\"attackScenario\":\"If the key is still paired with a trusted server certificate, someone who can read the repository can use it to impersonate that server. Rotate the key and certificate, and remove the exposed key from the repository and any accessible history.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1774,
+      "input_tokens_details": {
+        "cached_tokens": 1771,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1196
+    }
+  }
+}

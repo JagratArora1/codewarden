@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "8acf4089786ccce19298afdbc169076e7742e8370f1fe0cccecfc1a79138ec96",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:08:49.189Z",
+  "response": {
+    "id": "resp_0898abf4fc5a3e0d016b0a8c04e17487d08ec2daec72ae21e3",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner identifies cookie 0.3.1 in package-lock.json, below the fixed version 0.7.0. The affected serializer accepts invalid characters in cookie names, paths, and domains. The provided excerpt does not show the cookie entry or its call sites, so exploitation depends on whether attacker-controlled data reaches one of those fields.\",\"attackScenario\":\"If an attacker can supply a cookie path, they could use a value such as /; Domain=example.com to add a domain attribute and potentially expose the cookie to sibling subdomains.\",\"fix\":{\"summary\":\"Upgrade cookie to 0.7.0 or later through the affected parent dependency and regenerate the lockfile.\" \t, \"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2206,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 692
+      },
+      "output_tokens": 930
+    }
+  }
+}

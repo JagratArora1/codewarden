@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "1034a0f391a42a5bef0f2b57e250a0e52c6f9bf415520cacc3daf4e19bf3ad05",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:15:26.572Z",
+  "response": {
+    "id": "resp_0e2d6213b5607625016b0a8d9998ec87d0aa4b5330948d8a6f",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"critical\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 34 interpolates req.body.email directly into SQL, so an attacker can alter the WHERE clause. For example, supplying a known account email followed by a quote and SQL comment can remove the password and deletedAt checks, potentially bypassing authentication. Hashing the password does not protect the directly interpolated email.\",\"attackScenario\":\"Submit an email such as admin@example.com' --  (using the target account’s email) with any password. The comment can discard the remaining password and deletedAt conditions, allowing the login query to return that account.\",\"fix\":{\"summary\":\"Bind the email and hashed password as query replacements instead of interpolating them into SQL.\",\"patch\":\"--- a/routes/login.ts\\n+++ b/routes/login.ts\\n@@ -32,7 +32,7 @@\\n   return (req: Request, res: Response, next: NextFunction) => {\\n     verifyPreLoginChallenges(req)\\n-    models.sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(req.body.password || '')}' AND deletedAt IS NULL`, { model: UserModel, plain: true })\\n+    models.sequelize.query('SELECT * FROM Users WHERE email = :email AND password = :password AND deletedAt IS NULL', { model: UserModel, plain: true, replacements: { email: req.body.email || '', password: security.hash(req.body.password || '') } })\\n       .then((authenticatedUser) => {\\n         const user = utils.queryResultToJson(authenticatedUser)\\n         if (user.data?.id && user.data.totpSecret !== '') {\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2767,
+      "input_tokens_details": {
+        "cached_tokens": 2764,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 831
+    }
+  }
+}

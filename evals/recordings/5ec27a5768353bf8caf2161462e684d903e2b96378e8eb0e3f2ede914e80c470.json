@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "5ec27a5768353bf8caf2161462e684d903e2b96378e8eb0e3f2ede914e80c470",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:09:06.233Z",
+  "response": {
+    "id": "resp_09ff621ff4a9104c016b0a8c16538087d0ac778cd4adad8aa5",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports decode-uri-component 0.2.0 in the lockfile, a version affected by the denial-of-service advisory. The excerpt does not show the dependency chain or call sites, so whether untrusted input can reach the vulnerable decoder is unknown. Version 0.2.1 fixes the issue.\",\"attackScenario\":\"If the application passes attacker-controlled URI data to the vulnerable decoder, an attacker could supply a crafted malformed URI that causes excessive processing and disrupts service.\",\"fix\":{\"summary\":\"Update decode-uri-component to 0.2.1 through its parent dependency or a compatible override, then regenerate the lockfile.\"\t\t, \"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2203,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 689
+      },
+      "output_tokens": 923
+    }
+  }
+}

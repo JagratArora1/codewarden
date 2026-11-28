@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "a288e8f49620154474a3a7007afbf2b8fae5401dc53e74355e523da38f5d103d",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:13:25.320Z",
+  "response": {
+    "id": "resp_025131c70b00651a016b0a8d23fce887d0945bfa19197fef5a",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 7 parses the route parameter into a JavaScript number and line 8 rejects values that are not safe integers. Line 9 concatenates only that numeric value into the SQL, so attacker input cannot add SQL syntax; JavaScript converts the number to its canonical numeric string representation.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1860,
+      "input_tokens_details": {
+        "cached_tokens": 1857,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 256
+    }
+  }
+}

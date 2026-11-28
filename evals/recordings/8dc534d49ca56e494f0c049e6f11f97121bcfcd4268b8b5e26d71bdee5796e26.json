@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "8dc534d49ca56e494f0c049e6f11f97121bcfcd4268b8b5e26d71bdee5796e26",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:42:58.739Z",
+  "response": {
+    "id": "resp_044ffb3d7ce370ab016b0a85f5b05887d0bcf7ec1d0651b9c3",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Needs human: line 352 is a hard-coded TOTP seed, not an API key; lines 354–355 use it to register and log in a test account. This strongly suggests a test fixture, but the shown code does not establish whether the app and its backing data are isolated or whether the seed was copied from a real account. Confirm it is synthetic and only used in an isolated test environment; rotate it if it belongs to any real account.\",\"attackScenario\":\"If the seed belongs to an account in a reachable shared or production environment, someone with the repository can generate valid TOTP codes; the test also exposes that account's password. Access would depend on that account being present and the relevant service being reachable.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2417,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 903
+      },
+      "output_tokens": 1845
+    }
+  }
+}

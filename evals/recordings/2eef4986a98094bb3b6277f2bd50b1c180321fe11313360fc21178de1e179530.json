@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "2eef4986a98094bb3b6277f2bd50b1c180321fe11313360fc21178de1e179530",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:43:37.203Z",
+  "response": {
+    "id": "resp_09e86ba15f771581016b0a8622e08c87d0a5309d95d3e16658",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 308 is a test fixture: the surrounding test explicitly says the token is forged and HMAC-signed with a public RSA key, then checks that the forged-token challenge is solved. This is not evidence of a leaked user credential or signing secret; the token is deliberately included to exercise the test.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2672,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1158
+      },
+      "output_tokens": 911
+    }
+  }
+}

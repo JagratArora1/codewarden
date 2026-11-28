@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "54905275bbada85b05f4468a8d9acb4f66b690db717cc3d7215cab8d3719d161",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:48:31.939Z",
+  "response": {
+    "id": "resp_02ffde27c4ee5e0f016b0a874a6b9c87d0aa5f7fd1a309527c",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 6 contains a hard-coded value explicitly identified as the ZAP API key; the surrounding comment says it is required by ZAP, and nothing shown indicates it is a placeholder. Anyone who obtains the repository could try the key against the configured ZAP service. Exploitation depends on that service being reachable and the key still being valid; the private test host suggests limited exposure, not that the credential is harmless.\",\"attackScenario\":\"An attacker with network access to the configured ZAP instance uses the disclosed key to call its API and perform actions permitted by that instance, such as initiating scans or changing settings.\",\"fix\":{\"summary\":\"Read the ZAP API key from the environment and rotate the exposed key.\",\"patch\":\"--- a/config/env/test.js\\n+++ b/config/env/test.js\\n@@ -3,7 +3,7 @@\\n    zapHostName: \\\"192.168.56.20\\\",\\n    zapPort: \\\"8080\\\",\\n    // Required from Zap 2.4.1. This key is set in Zap Options -> API _Api Key.\\n-   zapApiKey: \\\"[REDACTED:secret-assignment:5b33c1]\\\",\\n+   zapApiKey: process.env.ZAP_API_KEY,\\n    zapApiFeedbackSpeed: 5000 // Milliseconds.\\n };\\n\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1822,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 308
+      },
+      "output_tokens": 828
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "2252aba835b63a602c9bcc2acb5b54c26b523923648ced03a045fb7da2feac1a",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:09:01.421Z",
+  "response": {
+    "id": "resp_012ec029adc1a5be016b0a8c1665c087d0a0fb45c385a62d1e",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports extract-zip 1.6.7 in the lockfile, affected by an arbitrary-file-write advisory. The excerpt does not show the dependency entry or extraction call sites. Exploitation depends on a reachable workflow extracting an attacker-controlled archive and the extracting process's permissions. Review the dependency path and archive sources; no fixed version is listed.\",\"attackScenario\":\"An attacker supplies a crafted ZIP to a workflow that extracts it. Symlink entries redirect writes outside the extraction directory, potentially overwriting files accessible to the extracting process.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2207,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 693
+      },
+      "output_tokens": 589
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "8c242c9f2bde66f857568262402514b466e64fb8716a1d51c004dd15e3b9b18e",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:35:32.270Z",
+  "response": {
+    "id": "resp_011be76bc7a59a5a016b0a843e9e5887d081378cdd38994b2d",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 7 concatenates the request-controlled route parameter req.params.id directly into the SQL text passed to db.query. An attacker can supply SQL syntax in the URL and alter the query. The database driver’s parameter-binding API is not shown, so a safe driver-specific patch cannot be specified from this context.\",\"attackScenario\":\"An attacker requests /products/1%20OR%201=1. If the database accepts the resulting expression, the query can return products beyond the one identified by the supplied ID.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1829,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 315
+      },
+      "output_tokens": 874
+    }
+  }
+}

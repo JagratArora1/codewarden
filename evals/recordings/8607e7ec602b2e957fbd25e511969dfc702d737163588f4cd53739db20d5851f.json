@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "8607e7ec602b2e957fbd25e511969dfc702d737163588f4cd53739db20d5851f",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:34:47.547Z",
+  "response": {
+    "id": "resp_0cde7ce0f0b60c71016b0a8417586c87d0a1c3effcd3b31d43",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 6 defines TABLE as the fixed string 'monthly_reports'; no attacker-controlled data reaches the concatenated SQL text. The only request-derived value, req.query.year, is passed separately as a parameter at line 9, so it cannot alter the query structure.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1842,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 328
+      },
+      "output_tokens": 150
+    }
+  }
+}

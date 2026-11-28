@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "30f50b4b46711b8e315945db4f8f3bd29040b7fa356b5e793f0e16d775152ae2",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:13:21.637Z",
+  "response": {
+    "id": "resp_0969a649d78d3b7b016b0a8d1b596887d0911f466b706b5a58",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 9, the ORDER BY value comes from a fixed set of column names, with unknown keys falling back to created_at; user input selects a map entry but is not inserted into SQL as arbitrary text. Because SORT_COLUMNS is a plain object, inherited keys such as toString can yield built-in values and make the query fail, but they do not let the request supply SQL syntax. This is not SQL injection.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1865,
+      "input_tokens_details": {
+        "cached_tokens": 1862,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 904
+    }
+  }
+}

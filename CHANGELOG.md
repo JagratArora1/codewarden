@@ -154,13 +154,12 @@ The security properties codewarden claims, and how to report a vulnerability pri
 
 ### Not in this release
 
-- **No eval numbers.** The harness is built and tested, but none of its 348 candidate findings is
-  labelled yet (labelling is Jagrat's) and live runs need an Anthropic API key (D38). Until then
-  `npm run eval` reports "nothing to score". No precision, recall, F1, fix acceptability, cost or
-  latency figure has been measured, so none is published.
-- **No live triage.** Without an API key, the CLI and the App run scan-only: reviews post
-  normalised, redacted scanner findings without verdicts (D38). The live run on the fixture
-  project (task 2.9) and the model comparisons (3.9) wait for a key.
+- **Only first eval numbers, k = 1.** 182 human labels (59 in the test split) and one live run per
+  model through OpenAI within the US$1 cap (D78): `gpt-6-luna` F1 90.5% on all 59 test cases;
+  a two-model comparison only on a 35-case common subset. No Claude numbers yet (no Anthropic
+  key), no k = 3, no effort or prompt variants.
+- **Live triage through OpenAI only**, capped at US$1 for the project (D77); Claude triage is
+  built and tested with a mocked client and runs once `ANTHROPIC_API_KEY` is set.
 - The dashboard (M7, optional) is not built.
 - No hosted worker: reviews happen while Jagrat's PC runs the receiver, the relay and the worker
   (D37). The Vercel receiver serves only its health check until a hosted deployment (task 8.2a).

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "5b821b1a97841c5c2c223f4c78b4f95cf414ac94edb8a63531d4d1302fff95b5",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:43:10.904Z",
+  "response": {
+    "id": "resp_055e354a3c646c81016b0a8603da6487d08a569bc3f68b31e1",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 56 contains the seed for a P-256 private key: lines 60–69 derive the key, and lines 72–74 verify its public key matches the passkey registered for passkeyUser in static user data. Anyone with the repository can derive the credential and forge assertions. This is usable authentication material, not merely an API-key-shaped test value. Exploitation depends on whether that seeded account and credential are present and reachable in a deployment; that is not shown.\",\"attackScenario\":\"If a deployment includes the seeded passkeyUser credential, an attacker who reads the repository derives the private key from line 56, signs a valid WebAuthn assertion, and authenticates as that user.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2572,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1058
+      },
+      "output_tokens": 1519
+    }
+  }
+}

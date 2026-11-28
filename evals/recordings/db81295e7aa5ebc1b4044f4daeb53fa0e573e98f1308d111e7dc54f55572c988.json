@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "db81295e7aa5ebc1b4044f4daeb53fa0e573e98f1308d111e7dc54f55572c988",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:15:56.393Z",
+  "response": {
+    "id": "resp_00150e506f932568016b0a8db1df0087d08a7e4bc38cef6992",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 412 assigns the redacted value to totpSecret in a test that creates a token for ID 998 and nonexistent-disable@bar.com, suggesting synthetic test data rather than an API key. But the actual value is hidden, so the code shown cannot establish whether it is a dummy TOTP seed or a real seed reused for an active account. Confirm its origin and whether it is used anywhere outside this test; rotate it if real.\",\"attackScenario\":\"If the seed is real and reused for an active account, an attacker with access to that account’s other authentication factors could generate valid TOTP codes. The shown test account itself appears synthetic.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2214,
+      "input_tokens_details": {
+        "cached_tokens": 2211,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1577
+    }
+  }
+}

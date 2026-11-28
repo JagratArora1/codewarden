@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "095feb35693c11c1900907fe5289d89291e3a85bd5bc42e398a1918a70318820",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:21:20.112Z",
+  "response": {
+    "id": "resp_0f8e10f41fcb4ee3016b0a8eeddcfc87d0bc0ad53a88636499",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"Line 24 contains a cookie-signing secret in a static code-fix example, not a complete application module: the snippet references app and middleware that are not defined or imported here. The finding does not establish that this example is executed or that the live application uses this secret for signed cookies.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2146,
+      "input_tokens_details": {
+        "cached_tokens": 2143,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1305
+    }
+  }
+}

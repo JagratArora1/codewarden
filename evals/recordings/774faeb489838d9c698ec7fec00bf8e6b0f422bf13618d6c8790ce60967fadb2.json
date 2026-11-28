@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "774faeb489838d9c698ec7fec00bf8e6b0f422bf13618d6c8790ce60967fadb2",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:08:20.251Z",
+  "response": {
+    "id": "resp_0b7f6da5d7d5ed43016b0a8bee144087d0a077f3db8f027fd8",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner reports adm-zip 0.4.4 in package-lock.json, a version affected by the decompression-bomb advisory. Exploitation depends on whether the application or a dependency decompresses attacker-controlled ZIP files; the provided excerpt does not show those call sites.\",\"attackScenario\":\"If an attacker can cause the application to decompress a crafted ZIP, they can declare an uncompressed entry size of zero and trigger excessive resource consumption, potentially denying service.\",\"fix\":{\"summary\":\"Upgrade adm-zip to 0.6.1 or later through its parent dependency or a compatible override, and regenerate the lockfile.\" \t, \"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2245,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 731
+      },
+      "output_tokens": 551
+    }
+  }
+}

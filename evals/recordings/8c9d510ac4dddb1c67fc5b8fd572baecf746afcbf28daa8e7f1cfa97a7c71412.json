@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "8c9d510ac4dddb1c67fc5b8fd572baecf746afcbf28daa8e7f1cfa97a7c71412",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:42:48.016Z",
+  "response": {
+    "id": "resp_01db310bc464be9f016b0a85f4755487d0a86d636acfdb8712",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 317 defines a test-only TOTP secret, not a service API key. It is used at lines 337–341 to construct a setup token and initial TOTP for a request testing a nonexistent user (line 315); the test expects the request to be rejected with 401. No usable external credential or access to a real account is indicated.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2350,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 836
+      },
+      "output_tokens": 525
+    }
+  }
+}

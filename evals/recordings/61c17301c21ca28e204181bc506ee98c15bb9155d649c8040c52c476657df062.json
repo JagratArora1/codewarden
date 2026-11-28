@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "61c17301c21ca28e204181bc506ee98c15bb9155d649c8040c52c476657df062",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:48:33.420Z",
+  "response": {
+    "id": "resp_0052d6232038d35e016b0a874e60d087d09775e1c5825c81be",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports adm-zip@0.4.4 as installed in package-lock.json, and that version is affected by the arbitrary file write advisory; the shown root dependency list does not include it, so it is likely transitive. The excerpt does not show whether the application invokes vulnerable extraction behavior or accepts attacker-controlled archives, so exploitation depends on those conditions.\",\"attackScenario\":\"If the application extracts an attacker-supplied ZIP using this vulnerable adm-zip version, a crafted archive may write files outside the intended extraction directory, potentially overwriting application files.\",\"fix\":{\"summary\":\"Upgrade the resolved adm-zip dependency to version 0.4.11 or later.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2203,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 689
+      },
+      "output_tokens": 461
+    }
+  }
+}

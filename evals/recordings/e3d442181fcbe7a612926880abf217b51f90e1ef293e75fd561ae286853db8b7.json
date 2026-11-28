@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "e3d442181fcbe7a612926880abf217b51f90e1ef293e75fd561ae286853db8b7",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:09:20.160Z",
+  "response": {
+    "id": "resp_0bf5fce8340e8b73016b0a8c23bd6c87d0a7062015a33b8849",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner reports that the lockfile includes form-data 2.3.3, which is affected by multipart CRLF injection. The supplied excerpt does not show the package entry or call sites, so exploitation depends on whether attacker-controlled field names or filenames reach form-data and how the receiving service handles the resulting multipart data. Upgrade to a fixed version, such as 2.5.6 for the 2.x line, and regenerate the lockfile.\",\"attackScenario\":\"If the application forwards an attacker-controlled filename to form-data, the attacker can include CRLF characters to inject multipart headers and potentially alter how the receiving service interprets the upload.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2242,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 728
+      },
+      "output_tokens": 955
+    }
+  }
+}

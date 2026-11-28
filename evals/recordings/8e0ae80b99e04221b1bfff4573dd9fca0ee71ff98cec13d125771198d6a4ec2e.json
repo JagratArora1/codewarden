@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "8e0ae80b99e04221b1bfff4573dd9fca0ee71ff98cec13d125771198d6a4ec2e",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:48:45.495Z",
+  "response": {
+    "id": "resp_04f15e1663e1a068016b0a875a258c87d0bff95512ad065838",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports that the lockfile resolves adm-zip 0.4.4, which is affected by the crafted-ZIP memory-allocation vulnerability. The shown root dependencies at lines 11–27 do not list adm-zip directly, and no call sites are provided, so whether attacker-controlled ZIP files reach it cannot be confirmed. Treat the installed vulnerable version as a real finding; exploitability depends on the application processing attacker-controlled ZIPs.\",\"attackScenario\":\"If the application processes an attacker-supplied ZIP using adm-zip 0.4.4, the crafted archive can trigger a 4 GB allocation and exhaust memory, potentially crashing the process.\",\"fix\":{\"summary\":\"Upgrade adm-zip to 0.6.0 or later.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2215,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 701
+      },
+      "output_tokens": 564
+    }
+  }
+}

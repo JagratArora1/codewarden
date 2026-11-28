@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "552a3f8f6c98313d0f08479698918be6e77bb7bd2014820b28e54993220c76e0",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:15:56.805Z",
+  "response": {
+    "id": "resp_0bcec6c391360b8f016b0a8dbb1fc887d0850976069269d94b",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 57 uses the same value flagged by gitleaks in a test explicitly named for rejecting a wallet address; line 62 confirms the expected response is that the value is the public Ethereum wallet address. A public wallet address is not a credential or secret.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2532,
+      "input_tokens_details": {
+        "cached_tokens": 2529,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 300
+    }
+  }
+}

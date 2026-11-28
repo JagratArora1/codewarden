@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "c7dd808729a097c122d1288a1affa748b72ed926b34d46e4269b13d128aad067",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:41:22.929Z",
+  "response": {
+    "id": "resp_0932e366eb4eaa2d016b0a859fb9c887d0a16975acac7b153a",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 29, the only value derived from request input that reaches the path is ext. Line 28 restricts it to jpg, jpeg, png, svg, gif, or the fixed fallback jpg, so it cannot contain traversal components or path separators. The other path component, loggedInUser.data.id, comes from the authenticated-user record, not directly from the request. The reported path traversal is not reachable through this input.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2468,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 954
+      },
+      "output_tokens": 494
+    }
+  }
+}

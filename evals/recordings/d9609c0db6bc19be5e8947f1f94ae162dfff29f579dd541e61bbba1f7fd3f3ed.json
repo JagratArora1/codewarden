@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "d9609c0db6bc19be5e8947f1f94ae162dfff29f579dd541e61bbba1f7fd3f3ed",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:15:59.842Z",
+  "response": {
+    "id": "resp_0df65a75a5fb0a3f016b0a8dbe5e6887d08ff15876643245f2",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 291 is in a unit test for jwtUnsignedChallenge. The test passes a deliberately forged unsigned JWT to verify.jwtChallenges() and asserts that the challenge is solved (lines 290–295); it is test input, not an application credential or usable signed token. Gitleaks is detecting the JWT-shaped fixture rather than a leaked secret.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2583,
+      "input_tokens_details": {
+        "cached_tokens": 2580,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 304
+    }
+  }
+}

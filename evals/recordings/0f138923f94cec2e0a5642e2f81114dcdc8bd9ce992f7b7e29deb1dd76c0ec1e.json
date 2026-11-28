@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "0f138923f94cec2e0a5642e2f81114dcdc8bd9ce992f7b7e29deb1dd76c0ec1e",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:15:19.651Z",
+  "response": {
+    "id": "resp_090aa7d3ce5517a9016b0a8d9057ac87d0883910c217e2c984",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"Line 46 is a fixed token used only by a unit test that verifies decoding. The expected claims at lines 47–50 (sub 1234567890, John Doe, and iat 1516239022) match the widely used public JWT example, not evidence of a real user's credential. The token is redacted here, so its exact signature cannot be independently checked, but the shown context supports a test fixture rather than an exposed production credential.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2363,
+      "input_tokens_details": {
+        "cached_tokens": 2360,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1021
+    }
+  }
+}

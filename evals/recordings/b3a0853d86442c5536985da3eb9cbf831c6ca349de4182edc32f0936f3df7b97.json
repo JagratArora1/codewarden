@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "b3a0853d86442c5536985da3eb9cbf831c6ca349de4182edc32f0936f3df7b97",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:43:10.717Z",
+  "response": {
+    "id": "resp_07ffbbd4cdefef75016b0a860d1cb087d0b0ec7c59d9debd38",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 7 is a deliberately supplied JWT in a Cypress end-to-end test named for the unsigned-JWT challenge. The test stores it in localStorage to exercise the application’s challenge behavior; it is not evidence of a usable, leaked credential or signing secret.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2139,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 625
+      },
+      "output_tokens": 256
+    }
+  }
+}

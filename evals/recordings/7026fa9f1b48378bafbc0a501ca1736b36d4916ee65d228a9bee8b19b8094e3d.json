@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "7026fa9f1b48378bafbc0a501ca1736b36d4916ee65d228a9bee8b19b8094e3d",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:35:34.420Z",
+  "response": {
+    "id": "resp_0dd185a605fc9215016b0a843e8f5c87d088dd2069bc8ebac4",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 7, the URL path parameter req.params.id is concatenated directly into SQL without validation or parameterization. An attacker can supply SQL syntax in the path, altering the query and potentially exposing or modifying database data. The query uses an unquoted id value, so requiring decimal digits prevents SQL syntax from being injected; the database wrapper’s parameter syntax is not shown.\",\"attackScenario\":\"An attacker requests /products/1%20OR%201=1. The decoded path parameter is inserted into the SQL, potentially changing the WHERE clause and returning products beyond the requested ID.\",\"fix\":{\"summary\":\"Reject non-decimal product IDs before interpolating them into the query.\",\"patch\":\"--- a/src/products.js\\n+++ b/src/products.js\\n@@ -4,7 +4,10 @@ const app = express();\\n \\n app.get('/products/:id', async (req, res) => {\\n+  if (!/^\\\\d+$/.test(req.params.id)) {\\n+    return res.status(400).send('Invalid product id');\\n+  }\\n   const product = await db.query('SELECT * FROM products WHERE id = ' + req.params.id);\\n   res.json(product);\\n });\\n\"} }"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1829,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 315
+      },
+      "output_tokens": 1121
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "8f2284c82bb657c6b68d956ea349fcc6571f8a046244a5a2a51913216f405be7",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:40:36.837Z",
+  "response": {
+    "id": "resp_0d521f8fdb7401cb016b0a857327ec87d0a9f28d489a81206e",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Lines 11–12 contain UUID-formatted AAGUIDs that identify passkey authenticator providers (“Google Password Manager” and “Chrome on Mac”). The file documents them as a subset of a public provider list; they are identifiers, not API credentials or secrets, and disclose no access.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2467,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 953
+      },
+      "output_tokens": 168
+    }
+  }
+}

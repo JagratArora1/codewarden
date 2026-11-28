@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "cddf1aef487858c6c289019545f405d26bb39757021fc09fe8c9016904ef155a",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:34:42.678Z",
+  "response": {
+    "id": "resp_011cecbd840561d1016b0a840eb10087d0a8bae7006f2af55d",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"package-lock.json lines 11–18 show lodash 4.17.20 is installed, below the fixed 4.17.21 version. The vulnerable dependency is present; denial of service depends on application code reaching the affected lodash functionality with attacker-controlled input. package.json is not shown, so its version constraint should also be checked when updating.\",\"attackScenario\":\"If the application passes attacker-controlled input to affected lodash functionality, an attacker can submit a crafted value that triggers excessive regular-expression processing and consumes server resources.\",\"fix\":{\"summary\":\"Upgrade lodash to 4.17.21 or later and keep package.json and package-lock.json in sync.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2031,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 517
+      },
+      "output_tokens": 634
+    }
+  }
+}

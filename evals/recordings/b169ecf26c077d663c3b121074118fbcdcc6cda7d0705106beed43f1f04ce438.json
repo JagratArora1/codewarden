@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "b169ecf26c077d663c3b121074118fbcdcc6cda7d0705106beed43f1f04ce438",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:21:37.472Z",
+  "response": {
+    "id": "resp_09b259019dc14399016b0a8f004eac87d0a0df0b3770efae3c",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"high\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Lines 3–6 interpolate req.query.q into SQL. The replace call does not modify criteria, so it provides no filtering. However, the file is under data/static/codefixes and may be a training example rather than an executable route. Check its consumers and whether searchProducts is registered in a deployed application.\",\"attackScenario\":\"If this handler is registered, an attacker can supply SQL in q to alter the WHERE clause and potentially retrieve deleted products or other database data.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2044,
+      "input_tokens_details": {
+        "cached_tokens": 2041,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1169
+    }
+  }
+}

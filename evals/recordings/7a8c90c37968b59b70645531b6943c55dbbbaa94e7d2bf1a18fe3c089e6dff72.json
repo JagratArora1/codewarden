@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "7a8c90c37968b59b70645531b6943c55dbbbaa94e7d2bf1a18fe3c089e6dff72",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:13:12.866Z",
+  "response": {
+    "id": "resp_0aadd0263c5e3767016b0a8d1646c087d0b2b810288c0c4278",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 9, the request parameter only selects a value from the fixed COMMANDS map. The only shell commands passed to execSync at line 11 are the hard-coded strings 'uptime' and 'df -h'; an unknown name returns 404. Request input cannot add shell syntax to either command, so the reported command injection is not present.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1876,
+      "input_tokens_details": {
+        "cached_tokens": 1873,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 392
+    }
+  }
+}

@@ -1928,3 +1928,35 @@ info`.
 - **Verify with the first live call:** that `gpt-6-luna` accepts the strict schema with nullable
   fields and the mapped effort; whether it reports cache writes; that the ledger matches
   OpenAI's billing.
+
+## D78. The first published eval: the test split, k = 1, a common-subset model comparison
+
+- **Date:** 2026-11-28
+- **Decision:**
+  - **Labels:** 182 cases labelled by Jagrat with `npm run eval:label` (D72), frozen in commit
+    70b42c2 before the published runs: 153 from Juice Shop and NodeGoat, 29 from hand-made diffs
+    (11 prompt-injection twins). 59 are in the test split. False positives are 23.5% of the
+    pinned apps' labels, short of PLAN 3.3b's 30%: the added NodeGoat dependency findings are all
+    real runtime dependencies.
+  - **Runs:** live, OpenAI (D77), effort `high`, one run per model (k = 1, not PLAN 8.4's k = 3:
+    the US$1 lifetime cap), on the test split only (new `--split test` option of `npm run eval`).
+    `gpt-6-luna` triaged all 59 (US$0.0397). `gpt-6.1-terra` triaged 35: the lifetime cap's
+    worst-case reservation (about US$0.09 per call at its prices) refused the other 24 before
+    any call, so they became `needs-human`.
+  - **What is published:** `evals/results/published/2026-11-28/`: both runs' JSON and Markdown,
+    and a README with the comparison computed on the 35 cases both models triaged (from each
+    run's per-case `results`), because terra's own report counts its 24 refused cases against
+    it. Luna's full 59-case run is the headline; the two-model table is the common subset.
+  - **How it's presented:** the README states the sizes, split, date, model IDs, effort, k = 1, that
+    the differences are within noise, that secrets are never dismissable by design (so their
+    precision is the real share of detected secrets), and the class-balance shortfall.
+  - **Earlier runs the same day** (all 128 labels, and two test-split runs while labelling was
+    still going on) are not published: their case sets differ.
+- **Why:** honest numbers on a frozen, held-out set, traceable to raw files, within the budget
+  Jagrat set. Publishing terra's own 59-case score would have measured the cap, not the model.
+- **Also:** `npm run eval` reports round latency to whole milliseconds. The live runs' recordings
+  (`evals/recordings/`, 200 files, D61) are committed so the published runs replay offline for
+  free. gitleaks' `generic-api-key` rule flags each file's `key` field: it is the SHA-256 of the
+  canonical request (D61), not a secret; the harness recordings (D64) have the same field.
+- **Next:** with more budget or an Anthropic key, k = 3 runs, Claude models, effort levels and a
+  prompt variant (PLAN 3.9, 8.4); more false-positive labels to reach the 30% balance.

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "3c3108c1b24432070fd1335b86a15c08215f96ddb5e2294a78ab41d3f8350e81",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:40:41.236Z",
+  "response": {
+    "id": "resp_0599fa0690991632016b0a855eb66887d0b57c554e3c7e82e5",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 151 is explicitly a TOTP secret and has the form of a usable Base32 seed. It belongs to the user assigned the admin role at line 153. If this static record is loaded and the account uses this seed, anyone who obtains the account’s first-factor credentials can generate valid TOTP codes and bypass its second factor. The code shown does not establish whether this seed is active in a deployed instance, so exploitability is conditional.\",\"attackScenario\":\"If the seeded admin account is active and an attacker obtains its password, they can use the published TOTP seed to generate current verification codes and log in as that admin.\",\"fix\":{\"summary\":\"Rotate this TOTP seed, remove it from the checked-in record, and provision a replacement securely or require the admin to enroll again.\",\"patch\":\"--- a/data/static/users.yml\\n+++ b/data/static/users.yml\\n@@ -148,7 +148,6 @@\\n   email: wurstbrot\\n   username: wurstbrot\\n   password: '[REDACTED:secret-assignment:fbc7f4]'\\n-  totpSecret: IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH\\n   key: timo\\n   role: 'admin'\\n   securityQuestion:\\n\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2438,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 924
+      },
+      "output_tokens": 3096
+    }
+  }
+}

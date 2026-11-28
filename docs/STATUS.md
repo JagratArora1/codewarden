@@ -19,7 +19,7 @@ Keep the trial running to 12-01 (`npm run trial:health`, `npm run trial:run` aft
 
 ## Open issues and blockers
 
-- Eval numbers need labels (Jagrat, D38) and, for live runs, an API key: `npm run eval` reports "nothing to score" until then. 348 candidates wait (`npm run eval:validate` lists them; D71).
+- First eval numbers are published (D78; README "Results"): 182 human labels, test split 59, k = 1, OpenAI. US$0.33 of the US$1 OpenAI cap is left (`~/.codewarden/spend-ledger.jsonl`); triage runs live on trial PRs while it lasts. False positives are 23.5% of pinned-app labels (target 30%).
 - Sandboxed reviews take about 5 minutes on the PC; refresh the OSV database weekly (`npm run osv-db:refresh -- .codewarden/osv-db npm`; `trial:health` flags archives older than 7 days). Abandoned checkout workspaces older than a day are swept at worker start (D68).
 - Verify on a fork PR that the compare API's merge base resolves (D53). Scan reports pass between activities through the workspace, so one review runs on one worker (D52); fine for the single-PC trial.
 - MCP (D66, D69, verify): whether Claude Code passes `ANTHROPIC_API_KEY` to stdio servers and sends progress tokens; Cursor untried.

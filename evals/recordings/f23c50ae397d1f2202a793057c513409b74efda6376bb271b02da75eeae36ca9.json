@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "f23c50ae397d1f2202a793057c513409b74efda6376bb271b02da75eeae36ca9",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:40:44.962Z",
+  "response": {
+    "id": "resp_06e62c1716cbcdf6016b0a85773d2887d09db4030d6405fe85",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 91 is a test assertion for a mocked OAuth flow, not a credential used to access an external service. The test title says the expected password is derived from the test email, and the surrounding test uses a mocked UserService; line 98 repeats the same test value. This is predictable test data, not evidence of a usable API key.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2399,
+      "input_tokens_details": {
+        "cached_tokens": 2396,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 775
+    }
+  }
+}

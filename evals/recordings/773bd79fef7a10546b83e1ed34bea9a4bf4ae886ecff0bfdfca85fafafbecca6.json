@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "773bd79fef7a10546b83e1ed34bea9a4bf4ae886ecff0bfdfca85fafafbecca6",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:48:40.140Z",
+  "response": {
+    "id": "resp_0fd8e64e16bd4f24016b0a8754967087d0bd185b01a872ebdf",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports installed adm-zip 0.4.4, which is vulnerable because getDataAsync() bypasses the output-size guard present in getData(). The excerpt only shows package-lock.json lines 1–31 and does not establish whether attacker-controlled archives reach that async API, so exploitability depends on the application’s archive-processing paths. Upgrade to 0.6.1 or later.\",\"attackScenario\":\"If the application processes attacker-supplied ZIP files with getDataAsync(), an attacker can provide an archive that expands to a very large output and exhaust the process’s memory, causing denial of service.\",\"fix\":{\"summary\":\"Upgrade adm-zip to 0.6.1 or later to restore the output-size protection in the asynchronous extraction path.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2228,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 714
+      },
+      "output_tokens": 561
+    }
+  }
+}

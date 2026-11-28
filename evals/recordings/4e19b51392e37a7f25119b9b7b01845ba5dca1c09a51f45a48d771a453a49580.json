@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "4e19b51392e37a7f25119b9b7b01845ba5dca1c09a51f45a48d771a453a49580",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:21:39.271Z",
+  "response": {
+    "id": "resp_000c67b811c2411e016b0a8f0d222487d097ae8e0be6e6d077",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 72 supplies a JWT to a unit test that checks for the illustrative IP address 1.2.3.4. This suggests a test fixture, but the redacted token prevents verification of its claims, signature, expiration, and origin. A reviewer should check whether it is a fabricated token or a credential accepted by any deployed service.\",\"attackScenario\":\"If the token is still valid for a deployed service, an attacker with repository access could present it as a bearer credential and gain the associated account's access.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2179,
+      "input_tokens_details": {
+        "cached_tokens": 2176,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 519
+    }
+  }
+}

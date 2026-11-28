@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "5ad8aacdfe0ed82fb6da3c50e501e492f462116d2929b2a684f10ec9dae1485d",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:42:42.143Z",
+  "response": {
+    "id": "resp_0ff36efd83d5e668016b0a85eb0a3887d085743649c6f932d9",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"Line 240 is in a test that registers a local test user and submits this value as a TOTP secret to the 2FA setup endpoint; the same test fixture appears at lines 214 and 266. It is not used as an API credential for an external service, and the shown test flow does not expose access to a real account or service. The underlying value is redacted, so its contents cannot be independently checked, but the usage indicates a test-only fixture rather than a leaked API key.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2405,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 891
+      },
+      "output_tokens": 1011
+    }
+  }
+}

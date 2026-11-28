@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "7b497034c881d659fb952a32743a62150464372fb102c71138d7e4d5ffd3c48b",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:08:12.062Z",
+  "response": {
+    "id": "resp_02303411beb38eb4016b0a8be7f8e087d0a5b79a947e6f37c2",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports adm-zip 0.4.4 in the lockfile, a version affected by uncontrolled memory allocation. The excerpt does not show the dependency entry or its callers, so a reviewer should check whether untrusted ZIP files can reach it. Upgrade to adm-zip 0.6.1 or later, updating the parent dependency and lockfile as needed.\",\"attackScenario\":\"If the application processes attacker-supplied ZIP files with the vulnerable dependency, an attacker can provide an archive with a large declared uncompressed size, causing excessive memory allocation and a denial of service.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2213,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 699
+      },
+      "output_tokens": 419
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "c9c6cb87498ef2be92580976b3f71acc95f2fdff7813893a96225cd53102ab8a",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:18:27.389Z",
+  "response": {
+    "id": "resp_0f2c7575bca9e21d016b0a8e503c0887d0931a75eae376687f",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports adm-zip@0.4.4 as installed, and the advisory describes uncontrolled allocation based on an archive’s declared uncompressed size. The shown lockfile excerpt does not establish whether the application processes attacker-supplied archives, so exploitation depends on that usage; no evidence here rules it out.\",\"attackScenario\":\"If an application path passes an attacker-supplied ZIP archive to adm-zip, the attacker can declare an excessively large uncompressed size and trigger memory exhaustion when the archive is processed.\",\"fix\":{\"summary\":\"Upgrade adm-zip to the fixed version 0.6.1 or later.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2213,
+      "input_tokens_details": {
+        "cached_tokens": 2210,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 579
+    }
+  }
+}

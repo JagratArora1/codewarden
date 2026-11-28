@@ -23,7 +23,7 @@ import {
   openAITriageClient,
   type TriageClient,
 } from '@codewarden/core';
-import { isPublishable } from './dataset.js';
+import { isPublishable, SPLITS } from './dataset.js';
 import { DEFAULT_DATASET_DIR, loadDataset } from './load-dataset.js';
 import {
   createRecordingStore,
@@ -42,6 +42,8 @@ const { values } = parseArgs({
     model: { type: 'string' },
     effort: { type: 'string' },
     label: { type: 'string', default: 'run' },
+    // Score only one split, for example the held-out `test` split for published numbers.
+    split: { type: 'string' },
   },
   strict: true,
 });
@@ -73,7 +75,11 @@ async function main(): Promise<number> {
     );
     return 1;
   }
-  const cases = dataset.cases.filter((evalCase) => isPublishable(evalCase.label));
+  const split = values.split === undefined ? undefined : z.enum(SPLITS).parse(values.split);
+  const cases = dataset.cases.filter(
+    (evalCase) =>
+      isPublishable(evalCase.label) && (split === undefined || evalCase.split === split),
+  );
   if (cases.length === 0) {
     print(
       `No labelled cases yet (${String(dataset.unlabelled.length)} captured findings wait for labels; D38; ` +

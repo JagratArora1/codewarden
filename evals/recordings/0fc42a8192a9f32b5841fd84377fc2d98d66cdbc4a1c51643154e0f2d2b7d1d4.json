@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "0fc42a8192a9f32b5841fd84377fc2d98d66cdbc4a1c51643154e0f2d2b7d1d4",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:34:43.824Z",
+  "response": {
+    "id": "resp_0b87a8c1aade17ed016b0a840ebb9c87d09a6719a38e9f96a4",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"package-lock.json lines 12 and 16 pin and install lodash 4.17.20, which is affected by GHSA-35jh-r3h4-6jhm; the fixed version is 4.17.21. The code shown does not include call sites, so exploitability depends on whether the application passes attacker-controlled template input to the vulnerable lodash functionality. The vulnerable dependency itself is confirmed.\",\"attackScenario\":\"If the application uses lodash’s template functionality with attacker-controlled template input, an attacker could craft a template that triggers command injection and executes commands in the application’s environment.\",\"fix\":{\"summary\":\"Upgrade lodash to 4.17.21 in package.json and package-lock.json.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2018,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 504
+      },
+      "output_tokens": 822
+    }
+  }
+}

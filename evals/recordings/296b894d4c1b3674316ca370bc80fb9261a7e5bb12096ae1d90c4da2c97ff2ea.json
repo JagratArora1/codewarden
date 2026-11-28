@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "296b894d4c1b3674316ca370bc80fb9261a7e5bb12096ae1d90c4da2c97ff2ea",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:19:03.415Z",
+  "response": {
+    "id": "resp_0f51323ebd705af2016b0a8e71543887d0b4718dac1964a4ee",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports that the installed dependency is form-data 1.0.1, which is affected by the cited CRLF-injection advisory. The shown package-lock excerpt does not include the dependency entry or application call sites, so exploitability depends on whether the application uses form-data with attacker-controlled field names or filenames. No shown code establishes that the vulnerable functionality is unreachable.\",\"attackScenario\":\"If an application path passes attacker-controlled names or filenames to form-data 1.0.1, an attacker could include CRLF characters that are emitted unescaped in multipart headers, potentially injecting headers or altering the multipart request.\",\"fix\":{\"summary\":\"Upgrade form-data to a fixed release, such as 2.5.6, subject to compatibility; regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2242,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 728
+      },
+      "output_tokens": 1074
+    }
+  }
+}

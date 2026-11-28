@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "0ac9da3f2488e2d0e91efe8c9bdd05739b8f867fa3a04c28bf612fe3d7880c50",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:20:22.574Z",
+  "response": {
+    "id": "resp_06a316a3c1cb06af016b0a8eb1ef4c87d09b3d9eb4b61103e1",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"high\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"Lines 7–8 compile and execute req.body.template using Lodash, then send the result as HTML. If an attacker can supply that field, this permits server-side JavaScript execution as well as reflected XSS. However, the shown app installs no body parser, so request reachability depends on how it is mounted or invoked. Check whether the parent application parses request bodies before passing requests to this app.\",\"attackScenario\":\"If a parent application parses request bodies first, an attacker posts a template containing Lodash evaluation syntax to execute JavaScript on the server. A template containing attacker-controlled HTML can also be reflected in the response.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1846,
+      "input_tokens_details": {
+        "cached_tokens": 1843,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1448
+    }
+  }
+}

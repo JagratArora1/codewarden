@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "6a4edd9bd4d6540ed61500da51415b9dee0125eb7d0cf8dc986110e3b65b9df5",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:40:11.121Z",
+  "response": {
+    "id": "resp_05197658f4517f7a016b0a854a115c87d09ad16070c1efa2c8",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"unknown\",\"confidence\":\"medium\",\"reasoning\":\"Line 26 passes the hardcoded, weak value 'kekse' to cookie-parser as its signed-cookie verification secret. If this code runs and the application trusts req.signedCookies, an attacker who knows the source can forge signed cookies. However, the file is under data/static/codefixes and the snippet does not show whether it is executed or whether signed cookies affect sensitive decisions. Check those two points before treating this as exploitable.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2166,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 652
+      },
+      "output_tokens": 2205
+    }
+  }
+}

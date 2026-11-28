@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "e3f220706dbee8bc55c5b6c92a6a31d28aac8b3947eb027db4a9a7649247d54f",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:19:05.716Z",
+  "response": {
+    "id": "resp_0ecbf15614ee5705016b0a8e75c1f087d0917f4e98b4314bf7",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner identifies installed form-data@2.3.3, which is affected by GHSA-hmw2-7cc7-3qxx; the provided context does not show whether multipart field names or filenames are attacker-controlled or reach this package. Treat the vulnerable dependency as a true positive, with exploitation conditional on that data flow. Upgrade to a fixed version; for the 2.x line, 2.5.6 is listed as fixed.\",\"attackScenario\":\"If an attacker can supply a multipart field name or filename that the application passes to form-data@2.3.3, CRLF characters may inject multipart headers or otherwise manipulate the generated outbound request.\",\"fix\":{\"summary\":\"Upgrade form-data to the fixed 2.5.6 release for the 2.x line and regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2242,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 728
+      },
+      "output_tokens": 703
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "73ebb8c1978dab8c3ede7be89f583aa58515553577f05312e08c3ea99e0b5006",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:21:17.827Z",
+  "response": {
+    "id": "resp_0cf99f99a8b28b71016b0a8eee66a087d0981bcd36eed55c64",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 27 supplies a hardcoded key to cookieParser, but the file is under data/static/codefixes and appears to be a code snippet with no app definition or imports shown. The context does not establish that it executes, that a live application uses the same key, or that signed cookies protect security-sensitive state. Check the runtime cookie-parser configuration and how signed cookies are used.\",\"attackScenario\":\"If a live application uses this key to verify security-sensitive signed cookies, an attacker who knows it could forge a cookie and potentially impersonate a user or alter protected state.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2192,
+      "input_tokens_details": {
+        "cached_tokens": 2189,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1057
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "41ec7244976da063bcdbe5315c3574be70ea144269667e1dfd2caa98e9f8d996",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:18:32.832Z",
+  "response": {
+    "id": "resp_0e8fcadc59b0ac4e016b0a8e52b29887d0ab59eaaaf631a33f",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The finding identifies Ajv 6.10.0 in package-lock.json, below the fixed version 6.12.3. The excerpt at lines 1–31 does not show Ajv’s lock entry or how the application uses it, so reachability cannot be confirmed; there is also no evidence here that the vulnerable code path is unreachable. Treat the installed vulnerable dependency as a real issue, conditional on the application invoking the affected Ajv functionality with suitable input.\",\"attackScenario\":\"If the application invokes the affected Ajv functionality with attacker-controlled input, a crafted schema or value could trigger prototype pollution. Whether an attacker can reach that path depends on the application’s use of Ajv.\",\"fix\":{\"summary\":\"Update Ajv to 6.12.3 or later; no manifest line is shown to safely patch here.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2192,
+      "input_tokens_details": {
+        "cached_tokens": 2189,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1081
+    }
+  }
+}

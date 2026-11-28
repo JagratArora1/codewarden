@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "d8beba12e31e4c15d2a05d5e4be73e5cf2e68d552930d90eeb17589a5a6108c8",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:48:55.711Z",
+  "response": {
+    "id": "resp_094dbb06e487e097016b0a8763bd9c87d09ac3e71cbfd81be5",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner identifies body-parser@1.18.3 as installed, and that version is affected by GHSA-27r3-jxmh-p828. The shown lockfile declares body-parser as a dependency; the vulnerable behavior is reachable if the application parses attacker-supplied compressed request bodies with this package. Exploitation depends on that request handling being enabled, so this is a conditional denial-of-service risk.\",\"attackScenario\":\"An attacker sends crafted compressed requests with trailing bytes to a route parsed by body-parser. Repeated requests may trigger the vulnerable behavior and cause denial of service.\",\"fix\":{\"summary\":\"Upgrade body-parser to 1.20.9 or later in the 1.x line and regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2220,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 706
+      },
+      "output_tokens": 596
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "c91cdd6d74a49ec3db8e6f8293244d1e2c184b005d2d4293bf43183a0d3a315d",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:42:43.555Z",
+  "response": {
+    "id": "resp_0361acbebec39387016b0a85f01e5c87d082fc141f23a71b33",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 257 is a hard-coded TOTP secret used only in a test. The test sets up 2FA using the different secret declared at line 240, then generates an initial token from this value to verify that an incorrect token is rejected. It is not an API key or credential for an external service.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2360,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 846
+      },
+      "output_tokens": 380
+    }
+  }
+}

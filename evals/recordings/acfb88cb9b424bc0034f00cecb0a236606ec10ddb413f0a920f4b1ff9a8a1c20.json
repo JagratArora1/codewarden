@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "acfb88cb9b424bc0034f00cecb0a236606ec10ddb413f0a920f4b1ff9a8a1c20",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:24:18.222Z",
+  "response": {
+    "id": "resp_0b7b02ac1417e7c3016b0a8f9a8c8887d0bb34c67cfb0b3ca0",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 6 hard-codes a ZAP API key, and line 5 describes setting it in ZAP. However, the configuration is for development regression tests and points to a private address. The redacted value and missing ZAP configuration make it unclear whether this is a usable credential or a deliberately non-sensitive fixture. Check the unredacted value, whether it is reused, and whether the ZAP API is accessible to untrusted users.\",\"attackScenario\":\"If a reachable ZAP instance uses this key, an attacker with the repository value and network access could authenticate to its API, control scans, or access data available through ZAP.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1932,
+      "input_tokens_details": {
+        "cached_tokens": 1929,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 1710
+    }
+  }
+}

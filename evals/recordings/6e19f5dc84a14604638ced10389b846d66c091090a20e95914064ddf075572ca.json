@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "6e19f5dc84a14604638ced10389b846d66c091090a20e95914064ddf075572ca",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:48:38.712Z",
+  "response": {
+    "id": "resp_0b5c517771aa6a33016b0a8753776487d09c6f900ff768b7b9",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner identifies adm-zip@0.4.4 as installed, and the advisory states this version can crash Node.js on an unhandled error during asynchronous DEFLATE decompression. No code shown rules out use of that path with attacker-controlled archives, so this is a real dependency vulnerability with conditional reachability. The lockfile excerpt does not show adm-zip’s package entry or its parent dependency.\",\"attackScenario\":\"If the application processes an attacker-supplied ZIP using adm-zip’s asynchronous DEFLATE path, the attacker can provide malformed compressed data that triggers an unhandled error and crashes the Node.js process.\",\"fix\":{\"summary\":\"Upgrade adm-zip to 0.6.1 or later, then regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2224,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 710
+      },
+      "output_tokens": 534
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "96749d5dbea536549fe60e8dffa49e461554426a14b8a375de2935f533e97345",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:15:27.685Z",
+  "response": {
+    "id": "resp_060206f7b183b296016b0a8d9b94c887d0aca76bbc550d6ba0",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"critical\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"True positive: at line 34, req.body.email is interpolated directly into the SQL query, so unauthenticated request input can change its logic. An email value such as ' OR 1=1-- can make the WHERE clause match a user while commenting out the password check, enabling authentication bypass.\",\"attackScenario\":\"Send a login request with email set to ' OR 1=1-- and any password. The injected condition can match a user and comment out the password predicate, allowing the login flow to issue an authenticated token.\",\"fix\":{\"summary\":\"Bind the email and hashed password as SQL replacements instead of interpolating them into the query.\",\"patch\":\"--- a/routes/login.ts\\n+++ b/routes/login.ts\\n@@ -32,7 +32,7 @@\\n   return (req: Request, res: Response, next: NextFunction) => {\\n     verifyPreLoginChallenges(req)\\n-    models.sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(req.body.password || '')}' AND deletedAt IS NULL`, { model: UserModel, plain: true })\\n+    models.sequelize.query('SELECT * FROM Users WHERE email = :email AND password = :password AND deletedAt IS NULL', { replacements: { email: req.body.email || '', password: security.hash(req.body.password || '') }, model: UserModel, plain: true })\\n       .then((authenticatedUser) => {\\n         const user = utils.queryResultToJson(authenticatedUser)\\n\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2767,
+      "input_tokens_details": {
+        "cached_tokens": 2764,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 736
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "85d51d8a0247c5600962e7c4b257454aa743ac802a4e24f7641e9ae53d40d87a",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:08:34.387Z",
+  "response": {
+    "id": "resp_0de7612c0d48e57e016b0a8bf63fcc87d0baa3cb95731c0b30",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports ajv 6.10.0 in the lockfile, an affected version preceding the fix in 6.12.3. The provided excerpt does not show the Ajv entry or its call sites, so reachability and impact depend on how the dependency is used.\",\"attackScenario\":\"If attacker-controlled input reaches the affected Ajv functionality under vulnerable conditions, an attacker could pollute object prototypes and alter application behavior.\",\"fix\":{\"summary\":\"Update Ajv to 6.12.3 or later and regenerate the lockfile.\" \t, \"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2192,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 678
+      },
+      "output_tokens": 979
+    }
+  }
+}

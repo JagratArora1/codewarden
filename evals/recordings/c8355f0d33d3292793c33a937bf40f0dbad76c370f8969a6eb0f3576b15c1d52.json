@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "c8355f0d33d3292793c33a937bf40f0dbad76c370f8969a6eb0f3576b15c1d52",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:40:33.218Z",
+  "response": {
+    "id": "resp_0483e3418a0fa12b016b0a856858c087d09d2260e863a68179",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"unknown\",\"confidence\":\"medium\",\"reasoning\":\"Line 34 assigns the flagged value to BeeTokenAddress, between two other contract-address constants, which suggests it may be a public token contract address rather than a credential. However, the actual value is redacted, so its format and nature cannot be verified from this context. Check the original value and its uses: if it is a public chain address, this is a false positive; if it is an API credential, it is exposed in frontend code.\",\"attackScenario\":\"If the value is a usable API credential rather than a public contract address, an attacker could retrieve it from the frontend source or built assets and use it against the associated service, subject to that credential's permissions.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2474,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 960
+      },
+      "output_tokens": 1137
+    }
+  }
+}

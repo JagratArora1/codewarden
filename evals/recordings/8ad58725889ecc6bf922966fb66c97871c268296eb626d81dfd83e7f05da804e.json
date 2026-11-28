@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "8ad58725889ecc6bf922966fb66c97871c268296eb626d81dfd83e7f05da804e",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:48:59.435Z",
+  "response": {
+    "id": "resp_080076c3aca1cd4f016b0a876672b087d093c9316166a23838",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner identifies body-parser@1.18.3, which is below the advisory’s fixed version 1.20.6. The shown lockfile declares body-parser as a dependency, so the vulnerable package is part of the installed dependency tree. The reported denial of service depends on an invalid body-size limit being configured; that configuration and the middleware call sites are not shown, so exploitability is conditional.\",\"attackScenario\":\"If the application configures body-parser with an invalid limit, an attacker can submit an oversized request body that is not stopped by the expected size enforcement, potentially exhausting server resources.\",\"fix\":{\"summary\":\"Upgrade body-parser to 1.20.6 or later in the 1.x line and regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2218,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 704
+      },
+      "output_tokens": 803
+    }
+  }
+}

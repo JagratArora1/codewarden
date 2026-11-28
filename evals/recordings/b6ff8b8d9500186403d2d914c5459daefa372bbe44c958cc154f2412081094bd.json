@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "b6ff8b8d9500186403d2d914c5459daefa372bbe44c958cc154f2412081094bd",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:06:41.271Z",
+  "response": {
+    "id": "resp_0472ded8f4a1ec29016b0a8b8d086487d087e3b8a4a7751ef4",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Lines 290–295 use the token as a forged, unsigned JWT fixture to test challenge detection. Lines 298–304 contrast it with a signed token. The fixture is not a signing secret or evidence of a leaked valid credential. Whether the application accepts unsigned tokens for authorization is a separate question.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2583,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1069
+      },
+      "output_tokens": 338
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "19bfe54e0bf495ed76ec4491dfb9ce56fc1817ce8ac80d7545692ff5d235ffb0",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:43:13.004Z",
+  "response": {
+    "id": "resp_07979b350f180c89016b0a8606b71487d0a98a0359c4333204",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"unknown\",\"confidence\":\"medium\",\"reasoning\":\"Line 280 sends a hardcoded JWT as an Authorization bearer token in a test named “expired auth token,” which suggests an inert fixture, but the redacted value prevents checking its expiry, signature, or whether it was issued for a real account. A reviewer should verify the token is expired and not usable with production credentials; if so, this is a test fixture rather than a live credential.\",\"attackScenario\":\"If the JWT is still valid for an application environment, an attacker who obtains it could replay it as a bearer token to access the associated account.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2561,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1047
+      },
+      "output_tokens": 1347
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "b97665d2483d1007c4757cdfeb3d4cc54abb81d2427f3337654637f966a40404",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:19:11.498Z",
+  "response": {
+    "id": "resp_0ad5ceea15c8dd3b016b0a8e7976bc87d08c9fb4b83e254e17",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports helmet-csp@1.2.2 in the lockfile, which is affected by GHSA-c3m8-x3cg-qm2c and is older than the fixed 2.9.1 release. The shown lockfile excerpt does not include the resolved package entry or application call sites, so whether the vulnerable middleware is exercised is unconfirmed; the installed vulnerable dependency is still a valid finding.\",\"attackScenario\":\"If the application uses helmet-csp@1.2.2, an attacker may exploit its configuration-override behavior to alter CSP directives and weaken the policy, potentially enabling follow-on attacks. The relevant middleware use is not shown.\",\"fix\":{\"summary\":\"Upgrade helmet-csp to 2.9.1 or later, directly or through the dependency that installs it.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2166,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 652
+      },
+      "output_tokens": 1065
+    }
+  }
+}

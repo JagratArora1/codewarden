@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "d05764351f4418812900d246a8c3269c9b7104266358a7249af325ff4ea8b0f3",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:48:52.467Z",
+  "response": {
+    "id": "resp_0b1f2ba4fe8ecaa0016b0a875fadc887d0b03d489acdb94c2e",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"True positive: the scanner identifies installed bl@1.0.3, which is affected by GHSA-pp7h-53gx-mx7r and predates the patched 1.2.3 release. The shown package-lock excerpt only lists root dependencies (lines 1–31), so it does not independently show the transitive bl entry or its usage. Exploitation depends on the application reaching vulnerable bl functionality with attacker-influenced data.\",\"attackScenario\":\"If a reachable code path uses bl@1.0.3 to process attacker-controlled input, the attacker may trigger the vulnerable buffer handling and expose process memory.\",\"fix\":{\"summary\":\"Upgrade bl to 1.2.3 or later; update the dependency that brings it in and regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2234,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 720
+      },
+      "output_tokens": 683
+    }
+  }
+}

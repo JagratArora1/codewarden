@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "5652d5d48c1d2e1372cbd7abf3c18fba447b062cd5e99b8cc0c438148ae677e9",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:08:56.944Z",
+  "response": {
+    "id": "resp_0d84deb0b8958208016b0a8c0f0ba087d09b026d93e2221c39",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The lockfile scan reports debug 2.2.0, an installed version affected by the advisory. The provided code does not show whether attacker-controlled strings reach the vulnerable debug functionality or whether debug logging is enabled. Update the dependency chain to debug 2.6.9 or 3.1.0 and regenerate the lockfile.\",\"attackScenario\":\"If attacker-controlled input reaches vulnerable debug logging, an attacker could submit a crafted string that consumes excessive CPU and disrupts service.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2207,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 693
+      },
+      "output_tokens": 736
+    }
+  }
+}

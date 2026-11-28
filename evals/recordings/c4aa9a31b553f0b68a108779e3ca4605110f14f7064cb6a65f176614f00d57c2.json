@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "c4aa9a31b553f0b68a108779e3ca4605110f14f7064cb6a65f176614f00d57c2",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:48:40.909Z",
+  "response": {
+    "id": "resp_05cbe955de3e1cc7016b0a8754f55487d0aa68c6b0c5d0a493",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports installed adm-zip@0.4.4, which is affected by GHSA-j5f4-cc29-5x44; the shown lockfile excerpt does not include its transitive package entry, but nothing provided rules out use of the vulnerable extraction behavior. Exploitation depends on the application extracting an attacker-controlled ZIP with sufficient privileges for preserved SUID/SGID bits to matter.\",\"attackScenario\":\"An attacker supplies a ZIP containing files with SUID/SGID mode bits. If the application extracts it as root or another privileged account, adm-zip preserves those bits, potentially creating files that allow local privilege escalation.\",\"fix\":{\"summary\":\"Upgrade adm-zip to 0.6.1 or later and regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2222,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 708
+      },
+      "output_tokens": 594
+    }
+  }
+}

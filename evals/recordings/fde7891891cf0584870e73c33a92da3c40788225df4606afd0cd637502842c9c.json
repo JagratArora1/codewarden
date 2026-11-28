@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "fde7891891cf0584870e73c33a92da3c40788225df4606afd0cd637502842c9c",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:18:33.482Z",
+  "response": {
+    "id": "resp_0f0c31083d6d2941016b0a8e5576c887d0ac0bf820e15fae7f",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports ansi-regex@3.0.0 in the lockfile, a version affected by the cited ReDoS advisory; the shown lines 1–31 contain only the root dependency list, not the transitive package entry. No code here shows that the vulnerable regex is unreachable. Exploitation requires attacker-controlled text to reach ansi-regex, so impact depends on how the application or its dependencies use it.\",\"attackScenario\":\"If attacker-controlled text is passed to ansi-regex@3.0.0, an attacker can supply a crafted ANSI-like string that triggers excessive regex processing and consumes CPU, potentially denying service.\",\"fix\":{\"summary\":\"Upgrade ansi-regex to 3.0.1 or later in the compatible major, or update the dependency that brings in the vulnerable version.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2248,
+      "input_tokens_details": {
+        "cached_tokens": 2245,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 785
+    }
+  }
+}

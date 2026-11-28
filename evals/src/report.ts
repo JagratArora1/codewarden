@@ -141,7 +141,8 @@ export function buildReport(
 const pct = (value: number | null): string =>
   value === null ? 'n/a' : `${(value * 100).toFixed(1)}%`;
 const usd = (value: number | null): string => (value === null ? 'n/a' : `$${value.toFixed(4)}`);
-const ms = (value: number | null): string => (value === null ? 'n/a' : `${String(value)} ms`);
+const ms = (value: number | null): string =>
+  value === null ? 'n/a' : `${String(Math.round(value))} ms`;
 
 /** A table cell for a rule or model name: pipes and backticks can't break the table. */
 const cell = (value: string): string => `\`${value.replace(/[\s`|\\]/gu, '_').slice(0, 120)}\``;

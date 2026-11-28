@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "d5109dd80a1d22fab839b37c7fc584f49f2baa03fd2bbba7668692e26dd4a321",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:48:54.839Z",
+  "response": {
+    "id": "resp_03700dcba74523f6016b0a8763ad2887d0a30920903a2b9e3d",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\n  \"verdict\": \"true_positive\",\n  \"severity\": \"medium\",\n  \"exploitability\": \"conditional\",\n  \"confidence\": \"high\",\n  \"reasoning\": \"The lockfile declares body-parser as a dependency at line 13, and the scanner identifies the installed version as 1.18.3, below the fixed 1.20.3. This version is vulnerable to denial of service when URL-encoded parsing is enabled. The provided context does not show whether the application enables that parser or exposes it to attacker-controlled requests, so exploitability is conditional.\",\n  \"attackScenario\": \"If the application enables body-parser's URL-encoded parser on a remotely reachable route, an attacker can send crafted URL-encoded input to trigger excessive resource consumption and degrade or deny service.\",\n  \"fix\": {\n    \"summary\": \"Upgrade body-parser to 1.20.3 or later and regenerate the lockfile.\",\n    \"patch\": \"\"\n  }\n}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2198,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 684
+      },
+      "output_tokens": 573
+    }
+  }
+}

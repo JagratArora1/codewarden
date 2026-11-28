@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "20c1202b664713deecbcfaa705ffc7de820e919e5e88c3bebff8aa330dcfef6f",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:40:37.300Z",
+  "response": {
+    "id": "resp_07a864bc7f5495fc016b0a856a0cc887d0b05f12519303706b",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Needs human review: line 78 stores a JWT-shaped literal in localStorage in a unit test for the no-IP case. That context makes test data plausible, but the redaction hides its claims and signature, and the shown code does not establish that it is synthetic, expired, or unusable for authentication. Confirm it was created solely for testing and cannot authenticate; if it is a real token, revoke it and replace it with synthetic test data.\",\"attackScenario\":\"If the JWT is a valid, unexpired bearer token accepted by the backend, someone with access to the repository could replay it to access the identity or resources represented by its claims.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2130,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 616
+      },
+      "output_tokens": 1403
+    }
+  }
+}

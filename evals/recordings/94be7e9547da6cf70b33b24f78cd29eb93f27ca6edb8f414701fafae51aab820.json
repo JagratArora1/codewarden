@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "94be7e9547da6cf70b33b24f78cd29eb93f27ca6edb8f414701fafae51aab820",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:43:27.185Z",
+  "response": {
+    "id": "resp_04bd0ca58b52f9a9016b0a8612a9c887d096cec323346b4a0e",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"Lines 40–46 use the JWT only as a unit-test fixture: the test sets it as the request cookie and explicitly inserts the same value into authenticatedUsers to simulate a logged-in user. The shown code does not indicate that this token is a deployed credential or usable outside the test setup.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2672,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1158
+      },
+      "output_tokens": 1659
+    }
+  }
+}

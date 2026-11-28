@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "d2c6a2e9e43bf226052ea271b6fa6a104d581b0c5d150ef689b1efd69f093da2",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:42:37.559Z",
+  "response": {
+    "id": "resp_04cda3ddf8c64a00016b0a85eaea9487d0ace1189270a218b6",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 214 is in a 2FA test that registers a test user, then uses the value only as a TOTP setup secret in security.authorize (lines 227-229) and generateSync (line 231). The surrounding test verifies that setup fails for an incorrect password. This is test data, not a credential for an external service or application API; no usable access to a real service is exposed.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2374,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 860
+      },
+      "output_tokens": 400
+    }
+  }
+}

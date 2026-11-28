@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "7be8da227dd573b5611b9e6a7555338b7ddeef8acc458291e330880282ffa4bf",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:49:01.955Z",
+  "response": {
+    "id": "resp_02cd3ccfe8aa0a29016b0a875fa3f887d09555f0c3b6ff5f7d",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports that async@2.6.1 is installed, which is affected by GHSA-fwr7-v2mv-hh25; the advisory fixes it in 2.6.4. Line 30 shows async is a devDependency, limiting exposure to environments that install or run development dependencies. Exploitation depends on attacker-controlled input reaching the vulnerable async functionality, which the shown context does not establish.\",\"attackScenario\":\"If a development or test process uses the affected async functionality on attacker-controlled data, an attacker could provide crafted input that triggers prototype pollution in that process.\",\"fix\":{\"summary\":\"Upgrade async to 2.6.4 or later and regenerate the lockfile; also update the corresponding package.json dependency if needed.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2195,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 681
+      },
+      "output_tokens": 2032
+    }
+  }
+}

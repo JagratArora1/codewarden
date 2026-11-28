@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "f7673ca6c58491c01877fa01ff796a1a1d6868fec37a3ea9f14ebfcfec9bc9e7",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:21:16.375Z",
+  "response": {
+    "id": "resp_0bb63e75f280863e016b0a8eee6ad487d08ed2a3e285696184",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 27 appears in a static code-fix example, not the application’s runtime setup. The file is an incomplete server fragment with no imports or application initialization, so this string does not establish a live cookie-signing secret in this code.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2178,
+      "input_tokens_details": {
+        "cached_tokens": 2175,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 903
+    }
+  }
+}

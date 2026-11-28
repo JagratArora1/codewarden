@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "10ccb1799465ec513d907ab94320e4c0b03f5ed1828cf1577d234af973251fb3",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:43:28.845Z",
+  "response": {
+    "id": "resp_01637701c46cf742016b0a8610c3c087d0912b6d4e73a65371",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 22 is an intentional Cypress test fixture: lines 16–27 say the token is forged using the public RSA key and use it to exercise the “Forged Signed JWT” challenge. It is not a service-issued credential or a signing secret; exposing this test payload does not disclose a secret. The test demonstrates an application vulnerability, but that is separate from this gitleaks finding.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2220,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 706
+      },
+      "output_tokens": 2197
+    }
+  }
+}

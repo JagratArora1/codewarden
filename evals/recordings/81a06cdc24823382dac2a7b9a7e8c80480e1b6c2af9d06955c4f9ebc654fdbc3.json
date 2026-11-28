@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "81a06cdc24823382dac2a7b9a7e8c80480e1b6c2af9d06955c4f9ebc654fdbc3",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:40:48.823Z",
+  "response": {
+    "id": "resp_0849fe4e99bd40a7016b0a8578028487d0b79df2c0da424ddb",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"Line 98 is a test assertion for the OAuth flow, using the same password value asserted at line 91 for the placeholder email test@test.com. The test name at line 88 says the password is derived from the reversed email and Base64 encoding. This is test data, not evidence of a service API key or an independently usable credential; the redacted value prevents direct confirmation.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2301,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 787
+      },
+      "output_tokens": 989
+    }
+  }
+}

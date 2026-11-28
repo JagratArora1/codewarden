@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "1e60ea19e50aab1b3a399a73edbb4566a154127a50b2854441cd8d16ba8cc236",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:08:36.530Z",
+  "response": {
+    "id": "resp_09440f1d26008f75016b0a8bfdd25887d0bc9c204f6a09c96c",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner identifies brace-expansion 1.1.11 in package-lock.json, which is affected by quadratic-time expansion. The supplied excerpt does not show the dependency entry or its callers, so exposure to attacker-controlled patterns and runtime impact depend on how the package is used.\",\"attackScenario\":\"If a reachable feature passes attacker-controlled patterns to brace-expansion, an attacker sends a crafted brace pattern that consumes excessive CPU and degrades service.\",\"fix\":{\"summary\":\"Upgrade brace-expansion to 1.1.21 or later in the 1.x line and regenerate the lockfile.\" \t, \"patch\": \"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2270,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 756
+      },
+      "output_tokens": 661
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "52a795c8795956498e1ca3a1b34b8e14b4f98b36f264fc6f1f5f66f7ef779aaf",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:18:39.827Z",
+  "response": {
+    "id": "resp_0931fa3c7a147483016b0a8e5c04cc87d09070b40bb55cf2a4",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The finding identifies cross-spawn@5.1.0 in the installed dependency tree, which is below the fixed 6.0.6 release for that major line. The lockfile excerpt does not show the package entry or any call sites, so reachability cannot be confirmed; however, there is no evidence here that the vulnerable code is unreachable. ReDoS impact depends on attacker-controlled input reaching the affected command-resolution logic.\",\"attackScenario\":\"If the application passes attacker-controlled command or argument text to cross-spawn, an attacker could supply input that triggers catastrophic regular-expression processing and consume CPU, degrading or denying service.\",\"fix\":{\"summary\":\"Update cross-spawn to at least 6.0.6, or use a current supported release, and regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2224,
+      "input_tokens_details": {
+        "cached_tokens": 2221,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 712
+    }
+  }
+}

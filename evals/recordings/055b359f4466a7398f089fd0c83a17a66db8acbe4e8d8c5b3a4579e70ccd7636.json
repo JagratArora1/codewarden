@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "055b359f4466a7398f089fd0c83a17a66db8acbe4e8d8c5b3a4579e70ccd7636",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T08:08:52.303Z",
+  "response": {
+    "id": "resp_0203cd1746962cdb016b0a8c0b3fc087d0a1fbc448b0a5272c",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports cross-spawn 6.0.5 in the lockfile, a version affected by the ReDoS advisory. Exploitation depends on the dependency being used on Windows with attacker-controlled command arguments. The shown excerpt does not establish the dependency path or call sites; reviewers should check both.\",\"attackScenario\":\"On a Windows deployment, an attacker supplies a long, crafted argument to an application feature that passes it to the affected cross-spawn code, causing excessive CPU use and delaying service.\",\"fix\":{\"summary\":\"Upgrade cross-spawn to 6.0.6 or later in the 6.x line and regenerate the lockfile.\" \t,\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2224,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 710
+      },
+      "output_tokens": 689
+    }
+  }
+}

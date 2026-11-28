@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "134c99f3d994bb543a861a9a35d98f54246f35ad61c071311e21385a6f330895",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T08:15:19.321Z",
+  "response": {
+    "id": "resp_0212f68ebca62eef016b0a8d91498887d09b87fae80bf36c9c",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"high\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 72 stores the detected JWT as test input for parsing, and the assertion at line 74 expects a sample IP, suggesting a fixture rather than a production credential. However, the token value is redacted, so the shown code cannot establish whether it is synthetic, expired, or accepted by a real service. A reviewer should verify its issuer, claims, signature context, and validity; revoke it if it is or was a real credential.\",\"attackScenario\":\"If this is a valid token accepted by an application, an attacker who obtains it could replay it as a bearer credential and access the identity or privileges encoded in its claims.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2179,
+      "input_tokens_details": {
+        "cached_tokens": 2176,
+        "cache_write_tokens": 0
+      },
+      "output_tokens": 976
+    }
+  }
+}

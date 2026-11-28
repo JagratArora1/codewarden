@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "5c41a6ed6924e618cb30ea4d5c52e56bde5ba1593c1b6f550e38223af87c7895",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:40:12.947Z",
+  "response": {
+    "id": "resp_0c4514ec657aa261016b0a8557fda087d097818df776651573",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 6 rejects every string: no string can start with both \\\"apple\\\" and \\\"orange\\\", so at least one negated startsWith check is always true. The handler returns at lines 7–8 before reaching the interpolated SQL at line 10. The query-string value therefore cannot reach the SQL operation through this handler as shown.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2086,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 572
+      },
+      "output_tokens": 612
+    }
+  }
+}

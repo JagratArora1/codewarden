@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "b76b51fe3d1c6958995786bafc11dd99fb82fd8ab3f2203392119ad1612a3f85",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:35:41.554Z",
+  "response": {
+    "id": "resp_0b481196ca77ccf4016b0a84485dec87d0a3f80124f858de44",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 7, req.body.status is interpolated directly into the SQL string passed to db.query at line 8. An attacker who can POST to this route can supply SQL syntax that changes the query's meaning. Bind the value as a query parameter instead.\",\"attackScenario\":\"POST to /orders/search with a status value containing SQL such as ' OR 1=1 -- to alter the WHERE clause and potentially return orders beyond the intended status.\",\"fix\":{\"summary\":\"Use a bound parameter for the request-supplied status.\",\"patch\":\"--- a/src/orders.js\\n+++ b/src/orders.js\\n@@ -4,7 +4,7 @@\\n const app = express();\\n \\n app.post('/orders/search', async (req, res) => {\\n-  const sql = `SELECT * FROM orders WHERE status = '${req.body.status}' ORDER BY created_at`;\\n-  res.json(await db.query(sql));\\n+  const sql = 'SELECT * FROM orders WHERE status = ? ORDER BY created_at';\\n+  res.json(await db.query(sql, [req.body.status]));\\n });\\n \\n module.exports = app;\\n\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1832,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 318
+      },
+      "output_tokens": 795
+    }
+  }
+}

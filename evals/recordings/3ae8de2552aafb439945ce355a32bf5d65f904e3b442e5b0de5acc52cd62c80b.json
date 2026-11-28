@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "3ae8de2552aafb439945ce355a32bf5d65f904e3b442e5b0de5acc52cd62c80b",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T07:48:45.438Z",
+  "response": {
+    "id": "resp_061eca59363951a4016b0a875758a887d0bd86a066920a658a",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports adm-zip 0.4.4 in the installed dependency tree, and this version is affected; the fix is 0.6.1. The provided excerpt does not show the dependency entry or any call sites, so it does not establish whether the application processes attacker-controlled ZIP files or relies on getEntry() and extractAllTo() results. Treat the vulnerable dependency as present, with exploitation dependent on those uses.\",\"attackScenario\":\"If the application processes an attacker-supplied ZIP, duplicate entry names could make getEntry() inspect one entry while extractAllTo() extracts another, potentially bypassing checks or causing unexpected file contents to be written.\",\"fix\":{\"summary\":\"Upgrade adm-zip to 0.6.1 or later.\",\"patch\":\":null\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2222,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 708
+      },
+      "output_tokens": 983
+    }
+  }
+}
