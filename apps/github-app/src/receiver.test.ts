@@ -405,7 +405,13 @@ describe('POST /webhooks: dedupe and failures', () => {
 describe('POST /webhooks: feedback replies (task 7.1)', () => {
   const REASON_MARKER = 'reason-marker-never-logged';
   const replyPayload = (
-    options: { body?: string; inReplyTo?: number | null; action?: string; type?: string } = {},
+    options: {
+      body?: string;
+      inReplyTo?: number | null;
+      action?: string;
+      type?: string;
+      association?: string;
+    } = {},
   ): string =>
     JSON.stringify({
       action: options.action ?? 'created',
@@ -417,6 +423,7 @@ describe('POST /webhooks: feedback replies (task 7.1)', () => {
         ...(options.inReplyTo === null ? {} : { in_reply_to_id: options.inReplyTo ?? 4001 }),
         body: options.body ?? `/codewarden fp: ${REASON_MARKER}`,
         user: { id: 77, login: 'reviewer-1', type: options.type ?? 'User' },
+        author_association: options.association ?? 'OWNER',
       },
     });
 
@@ -481,6 +488,9 @@ describe('POST /webhooks: feedback replies (task 7.1)', () => {
       replyPayload({ body: `/codewarden tp ${'x'.repeat(401)}` }),
       replyPayload({ action: 'edited' }),
       replyPayload({ type: 'Bot' }),
+      // Not someone with access to the repository: ignored before any run starts (D83).
+      replyPayload({ association: 'NONE' }),
+      replyPayload({ association: 'CONTRIBUTOR' }),
     ];
     for (const [index, body] of bodies.entries()) {
       const res = await deliver(app, {

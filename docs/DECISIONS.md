@@ -2043,3 +2043,37 @@ info`.
 - **Why:** the first evals (D78) and the trial's live triage used about US$0.67; the extra dollar
   pays for k = 3 runs, a full second-model run and effort variants (PLAN 3.9, 8.4), and leaves
   room for live triage on real PRs.
+
+## D83. Hosted reviewer feedback: `feedback.yml` per reply and a 6-hourly `reactions.yml`
+
+- **Date:** 2026-11-28 (Jagrat asked for everything to run without the PC)
+- **Context:** D80 left M7's feedback on Temporal: in actions mode the receiver answered
+  `/codewarden fp|tp` replies with 503, and the reaction poll (a Temporal cron) didn't run.
+- **Decision:**
+  - **Replies:** in actions mode the receiver keeps its path (verify, dedupe, audit
+    `feedback.requested`) and dispatches `.github/workflows/feedback.yml` with the same token,
+    through the dispatcher it shares with `review.yml` (`createWorkflowDispatcher`). Ten string
+    inputs (the user as `<id>:<login>`), validated on both sides by
+    `FeedbackDispatchInputsSchema`. `npm run feedback:once` runs the unchanged `recordFeedback`
+    activity (the parent must be the App's finding comment; the user needs write, maintain or
+    admin access; then store, react, audit) against Neon with the workflow's retry policy.
+  - **Pre-filter:** the receiver forwards a reply only when GitHub's `comment.author_association`
+    is `OWNER`, `MEMBER` or `COLLABORATOR` (a missing field is refused). In hosted mode every
+    forwarded reply costs a runner minute, and on a public repository such as meetai anyone can
+    comment; the worker's permission check stays the real gate.
+  - **Reactions:** `.github/workflows/reactions.yml` runs `npm run reactions:once` (the unchanged
+    poll, once) every 6 hours (`17 */6 * * *`) and on demand. The worker, with
+    `CODEWARDEN_REVIEW_BACKEND=actions`, neither starts nor runs the Temporal cron.
+  - **Workflows:** contents read only, the same pinned action SHAs as `review.yml`, inputs only
+    through `env:` (a test checks every `inputs` expression), no Docker, per-reply and single
+    concurrency groups, timeouts of 10 and 20 minutes. Shared runner code is in `one-shot.ts`.
+- **Why:** the same activities, checks and idempotent keys as the Temporal path, on free
+  services, with no new secret, variable or App permission.
+- **Costs:** GitHub bills each job as at least a minute, so the poll costs about 120 minutes a
+  month (6-hourly instead of hourly: about 720) of the private repository's included Actions
+  usage; each forwarded reply about a minute. The redacted reason is visible as a run input to
+  readers of the codewarden repository.
+- **Alternatives:** one JSON input (the run name and concurrency group would need `fromJSON`); a
+  Vercel cron (Hobby allows daily only); Temporal Cloud (a sign-up); polling inside each review
+  run (reactions arrive after the review).
+- **Verify:** a live reply and a scheduled poll on the hosted path.

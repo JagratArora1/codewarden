@@ -1,4 +1,4 @@
-# Hosted mode (D83): the hourly reaction poll, which the Temporal worker runs as a cron workflow
+# Hosted mode (D83): the reaction poll (every 6 hours), which the Temporal worker runs as a cron workflow
 # on the PC. GitHub sends no webhook for reactions, so this reads 👍 and 👎 on codewarden's
 # finding comments in PRs it reviewed in the last 14 days (from the audit log in Neon) and stores
 # those from people with write access. It runs `npm run reactions:once` and writes nothing to
@@ -17,7 +17,9 @@ name: Reactions
 on:
   schedule:
     # Hourly, at a minute away from the hour (busy minutes are delayed more often).
-    - cron: '17 * * * *'
+    # Every 6 hours, not hourly: each run bills at least a minute of the private repo's free
+    # Actions allowance (D83).
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:

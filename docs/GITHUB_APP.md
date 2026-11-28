@@ -355,7 +355,7 @@ GitHub sends no webhook for reactions (the webhook events reference has no react
 (`feedback-reactions`, task 7.2) that reads 👍 and 👎 on codewarden's inline comments in PRs
 it reviewed in the last 14 days and stores those from people with write access as `up` or
 `down`. It writes nothing to GitHub. Only `fp`/`tp` replies become eval candidates for now. In
-hosted mode `reactions.yml` runs the same poll hourly against Neon, and a worker with
+hosted mode `reactions.yml` runs the same poll every 6 hours against Neon, and a worker with
 `CODEWARDEN_REVIEW_BACKEND=actions` doesn't start the cron (D83).
 
 ## If something leaks
@@ -390,7 +390,7 @@ Reviewer feedback works the same way (D83):
   or admin access), then it stores the verdict in Neon, reacts 👍 and writes audit rows. A
   rejected reply is audited and gets no answer. The reason (already redacted) is visible as a run
   input in the codewarden repository's Actions tab, to people who can read that repository.
-- **Reactions:** `.github/workflows/reactions.yml` runs `npm run reactions:once` hourly (minute
+- **Reactions:** `.github/workflows/reactions.yml` runs `npm run reactions:once` every 6 hours (minute
   17, UTC) and on demand (**Actions → Reactions → Run workflow**, or
   `gh workflow run reactions.yml --repo JagratArora1/codewarden`). It reads 👍 and 👎 on
   codewarden's comments in PRs with a hosted review in the last 14 days (the `review.posted` audit
@@ -504,8 +504,8 @@ reviews, so it soon finds nothing; to stop it,
 - **Run time and minutes:** each review installs dependencies, pulls a 1.9 GB image and scans;
   **measure** the first runs. A private repository on GitHub Free has a monthly quota (an included
   amount of US$12 a month on the current plan, about 2,000 Linux minutes at US$0.006 a minute;
-  **verify** on the billing page). GitHub rounds each job up to a whole minute, so the hourly
-  reaction poll alone costs at least 24 minutes a day (about 720 a month) even when it finds
+  **verify** on the billing page). GitHub rounds each job up to a whole minute, so the reaction
+  poll (every 6 hours) costs at least 4 minutes a day (about 120 a month) even when it finds
   nothing (a 2026-11-28 review run spent 5 s on `npm ci`, so a poll should take well under a
   minute; **measure**). Each feedback reply costs about one minute. To poll less often, change the
   `cron` line in `reactions.yml` (for example `17 */3 * * *`).

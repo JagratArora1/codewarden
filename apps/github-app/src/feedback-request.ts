@@ -78,6 +78,8 @@ export const PullRequestReviewCommentEventSchema = z.object({
     in_reply_to_id: GITHUB_ID.optional(),
     body: z.string().max(65_536),
     user: z.object({ id: GITHUB_ID, login: LOGIN, type: z.string().max(32) }),
+    /** GitHub's relation of the author to the repository (OWNER, MEMBER, COLLABORATOR, NONE, ...). */
+    author_association: z.string().max(32).optional(),
   }),
 });
 export type PullRequestReviewCommentEvent = z.infer<typeof PullRequestReviewCommentEventSchema>;
@@ -107,7 +109,19 @@ export type FeedbackRequest = z.infer<typeof FeedbackRequestSchema>;
 
 /** Why a review comment event is not a feedback command; logged as a fixed label. */
 export type FeedbackIgnoredReason =
-  'not-created' | 'not-a-reply' | 'from-a-bot' | 'not-a-command' | 'invalid-command';
+  | 'not-created'
+  | 'not-a-reply'
+  | 'from-a-bot'
+  | 'not-a-collaborator'
+  | 'not-a-command'
+  | 'invalid-command';
+
+/**
+ * Only these authors' replies are forwarded (D83). In hosted mode every forwarded reply starts a
+ * GitHub Actions run, and on a public repository anyone may comment; the worker still checks the
+ * user's real permission, so this pre-filter only saves runs. A missing field is refused.
+ */
+export const FEEDBACK_AUTHOR_ASSOCIATIONS = ['OWNER', 'MEMBER', 'COLLABORATOR'] as const;
 
 /** Turns a parsed review-comment event into a feedback request, or says why it isn't one. */
 export function feedbackRequestFrom(
@@ -121,6 +135,11 @@ export function feedbackRequestFrom(
   if (comment.in_reply_to_id === undefined) return { kind: 'ignored', reason: 'not-a-reply' };
   if (comment.user.type === 'Bot' || comment.user.login.endsWith('[bot]')) {
     return { kind: 'ignored', reason: 'from-a-bot' };
+  }
+  if (
+    !(FEEDBACK_AUTHOR_ASSOCIATIONS as readonly string[]).includes(comment.author_association ?? '')
+  ) {
+    return { kind: 'ignored', reason: 'not-a-collaborator' };
   }
   const parsed = parseFeedbackCommand(comment.body);
   if (parsed.kind === 'not-a-command') return { kind: 'ignored', reason: 'not-a-command' };

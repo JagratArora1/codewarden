@@ -453,6 +453,7 @@ describe('the receiver with the Actions backend: feedback replies (D83)', () => 
       in_reply_to_id: 4001,
       body: `/codewarden fp: ${REASON}`,
       user: { id: 77, login: 'reviewer-1', type: 'User' },
+      author_association: 'COLLABORATOR',
     },
   });
   const deliver = (app: ReturnType<typeof createReceiver>, id: string) =>
