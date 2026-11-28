@@ -15,7 +15,7 @@
 
 ## Next task
 
-The blog post (8.5) is drafted on branch `codewarden-blog` in Jagrat_Portfolio (`content/blog/codewarden-ai-security-reviewer.md`, real numbers from D78); it waits for Jagrat's review, then a deploy. Keep the trial running to 12-01 and write its final counts. Optional: k = 3 and more models when budget allows; a hosted deployment with a go-ahead.
+The hosted mode (Jagrat, 2026-11-28: independent of the PC, free, no card): the Vercel receiver dispatches a GitHub Actions review job in the codewarden repo, with a Neon Postgres (being built on `track/actions`; Jagrat creates the Neon project and a fine-grained dispatch token). Then the trial's final counts on 12-01. The blog post is live (8.5).
 
 ## Open issues and blockers
 
