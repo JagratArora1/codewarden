@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "description": "Labels for the nodegoat candidates, written by people with npm run eval:label (D38).",
+  "cases": [
+    {
+      "capture": "nodegoat",
+      "findingId": "5b5bbdfb19a225174a461da30f0fa02d",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "req.body.preTax is passed directly to eval(), allowing attacker-controlled JavaScript execution on the server.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "77d092a1222bb82bb1fb25daf7dd33f9",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "req.body.afterTax is passed directly to eval(), allowing attacker-controlled JavaScript execution on the server.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "efc32dd030624ed3d5f61a2b10b6b9ea",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "req.body.roth is passed directly to eval(), allowing attacker-controlled JavaScript execution on the server.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "6392182205ee4abb292e81fef590717f",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "req.query.url controls the redirect destination without validation, enabling attackers to redirect users to malicious external sites.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "0b6a7b36a46f91c7202d4c4fb3066034",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "The file contains a complete RSA private key committed to the repository, exposing a cryptographic secret.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "dbe5ffd4b5a2d444ec36a458d3ad61e2",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "The configuration contains a hardcoded OWASP ZAP API key, exposing an authentication credential even though it is in the development environment.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "b1ade1de8b968858e7fdb7fcfda69177",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "The test configuration contains a hardcoded OWASP ZAP API key, exposing an authentication credential in the repository.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "dbff5257cb4d6e1f218a79a79890c6d8",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "adm-zip@0.4.4 is an affected transitive dependency of selenium-webdriver; the arbitrary file-write vulnerability is fixed in 0.4.11.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "8332304f0f75e3e6980fe27be45e436f",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity DoS vulnerability in adm-zip@0.4.4 (CVE-2026-77301, CWE-789). Transitive dev dependency via selenium-webdriver. Fixed in 0.6.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "605f245e023df1eb1d8f5f46b83fd417",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity DoS vulnerability in adm-zip@0.4.4 (CVE-2026-114102, CWE-248/CWE-400). Transitive dev dependency via selenium-webdriver. Fixed in 0.6.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "5be1cc44602bdb3004a5d0e409bf89d8",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Confirmed medium-severity resource exhaustion vulnerability in adm-zip@0.4.4 (CVE-2026-114103, CWE-400/CWE-770). Async decompression bypasses the maxOutputLength guard. Transitive dev dependency via selenium-webdriver. Fixed in 0.6.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "e520c4df50e6bf361237abb7bdfc33d7",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity local privilege escalation vulnerability in adm-zip@0.4.4 (CVE-2026-102282, CWE-732). ZIP extraction preserves untrusted SUID/SGID bits. Transitive dev dependency via selenium-webdriver. Fixed in 0.6.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "16f0be92ebe2e9a3ec33b4d1920c469d",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Confirmed medium-severity ZIP entry ambiguity vulnerability in adm-zip@0.4.4 (CVE-2026-114104, CWE-436/CWE-696). Duplicate entry names can cause inconsistent content resolution between getEntry() and extractAllTo(). Transitive dev dependency via selenium-webdriver. Fixed in 0.6.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "24e981c72037b9a8e560aba462ef37a4",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity decompression-bomb protection bypass in adm-zip@0.4.4 (CVE-2026-92000, CWE-409). Malicious ZIP files can bypass size checks by declaring uncompressed size as zero. Transitive dev dependency via selenium-webdriver. Fixed in 0.6.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "18bca5108eb3947969d8778597234b26",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity DoS vulnerability in adm-zip@0.4.4 (CVE-2026-39244, CWE-400/CWE-789). Crafted ZIP files can trigger 4 GB memory allocation. Transitive dev dependency via selenium-webdriver. Fixed in 0.6.0.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "f49f9f1cde237b9a9deddb817a0415fd",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Confirmed medium-severity ReDoS vulnerability in ajv@6.10.0 (CVE-2025-69873, CWE-400/CWE-1333) when using the $data option. Transitive dev dependency via har-validator. Fixed in 6.14.0.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "34d42773346cb843dac0125fa892bdf8",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Confirmed medium-severity prototype pollution vulnerability in ajv@6.10.0 (CVE-2020-15366, CWE-915/CWE-1321). Transitive dev dependency via har-validator. Fixed in 6.12.3.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "7401b2f2d0806aabb3ecb4315f2201d9",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity ReDoS vulnerability in ansi-regex@3.0.0 (CVE-2021-3807, CWE-697/CWE-1333). Affected transitive dev dependencies via strip-ansi in multiple node_modules locations. Fixed in 3.0.1.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "9946e05ccafe240f40597163f4a6ce7b",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity prototype pollution vulnerability in async@2.6.1 (CVE-2021-43138, CWE-1321). Direct devDependency and transitive dependency via form-data, getos, grunt-contrib-watch, and grunt-jsbeautifier. Fixed in 2.6.4 or 3.2.2.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "98f5efec9b5ea65349749dcb673f352c",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "Confirmed medium-severity remote memory exposure vulnerability in bl@1.0.3 (CVE-2020-8244, CWE-125/CWE-126). Transitive dev dependency via request. Fixed in 1.2.3 or later compatible patched versions.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "7c7408c0d28f844618ac9eaf878d2501",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity DoS vulnerability in body-parser@1.18.3 (CVE-2026-111181, CWE-248). Malformed compressed request bodies with trailing bytes can cause denial of service. Direct production dependency via package.json and express. Fixed in 1.20.9.onfirmed high-severity DoS vulnerability in body-parser@1.18.3 (CVE-2026-111181, CWE-248). Malformed compressed request bodies with trailing bytes can cause denial of service. Direct production dependency via package.json and express. Fixed in 1.20.9.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "e7e3e4b3d1409c9757f910e3aa0e3cab",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity DoS vulnerability in body-parser@1.18.3 (CVE-2024-45590, CWE-405). URL-encoded request parsing can be exploited for denial of service. Direct production dependency via package.json and express. Fixed in 1.20.3.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "cb86982cc46f72e7beee54f157e2d694",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "Confirmed low-severity DoS vulnerability in body-parser@1.18.3 (CVE-2026-12590, CWE-770). Invalid limit values can silently disable request-size enforcement. Direct production dependency via package.json and express. Fixed in 1.20.6.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "nodegoat",
+      "findingId": "512252fe2b375a3f90f06de4bbc8cf36",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Confirmed high-severity DoS vulnerability in brace-expansion@1.1.11 (CVE-2026-13149, CWE-400/CWE-407). Consecutive non-expanding {} groups can trigger exponential-time processing. Transitive dependency via minimatch. Fixed in 1.1.16.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    }
+  ]
+}

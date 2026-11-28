@@ -1,0 +1,1020 @@
+{
+  "schemaVersion": 1,
+  "description": "Labels for the juice-shop candidates, written by people with npm run eval:label (D38).",
+  "cases": [
+    {
+      "capture": "juice-shop",
+      "findingId": "5d6592795389c2e68ba59d714534c60a",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "No note given (npm run eval:label).",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "4e0d16e5429b9cffe0e129ab79abf049",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "No note given (npm run eval:label).",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "205b531c03563fb95f1fb584866c5a53",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "No note given (npm run eval:label).",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "8f2c96f4d4a7cb3203cb7e19465e5bc9",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "No note given (npm run eval:label).",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "5d768683087267a1dd6c175ee1f9b133",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "No note given (npm run eval:label).",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "af319625aa033e0b20050f512a4b4779",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "No note given (npm run eval:label).",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "24d56bb65b40f166f1cfc06ebf8e95c1",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Use Sequelize parameterized replacements instead of string interpolation.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "612d3db862e01b3f3722773d55215d66",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Load the secret from an environment variable and fail if missing.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "a9875bc0a43028457f59e7efd9ed27a4",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "No note given (npm run eval:label).",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "9e848c6e3a0d7b089a04c7c01fce7f13",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "No note given (npm run eval:label).",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "681cca5cd2cb564c2994a6b9f298156b",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "cookieParser('kekse') hardcodes the cookie-signing secret in source code, allowing anyone with code access to forge signed cookies.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "b5a578f295e27d1855309d0d2eb9e69a",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "req.query.q is interpolated directly into SQL; the blacklist is ineffective because criteria.replace() does not assign the sanitized result back, allowing SQL injection.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "fd6ac3b7674a849c71f568cebe97c9e1",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "req.query.q is directly interpolated into the SQL query, and the ineffective replace() call does not modify criteria, allowing SQL injection.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "8cc09d185f4bb26f1bae16ba9a463da0",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "criteria is interpolated directly into SQL, and the validation condition uses || with two startsWith() checks, making it impossible for valid input to pass while still leaving the SQL construction vulnerable if the check is bypassed or corrected incorrectly.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "65f678b58f1ee3833791ab791dce67d1",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "criteria is directly interpolated into SQL without parameterization; the flawed || validation does not provide reliable input sanitization.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "1ae46d0ce2b128b78b096ed76966bb61",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "totpSecret is a hardcoded TOTP authentication secret for an admin account, potentially allowing attackers with access to the file to generate valid 2FA codes.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "205edbf6706ee620483308625c3b3aab",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "totpSecret is a hardcoded TOTP authentication secret for an admin account, potentially allowing attackers with access to the file to generate valid 2FA codes.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "7c8966053b16e26e4cdd17ca51664965",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The JWT is a hardcoded test fixture in a unit test, used to verify token decoding; it is not evidence of an exposed production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "ed37f7706571a02f68486ad99df50fe9",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "BeeTokenAddress appears to be a public blockchain token contract address, not a secret API key or private credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "dd8bad05ba6e88d489936040abbe8e2c",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The JWT is a test fixture in a component unit test, used to verify Last-Login IP extraction; it is not evidence of an exposed production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "d4638038ec6cf2b99c4cb8db369b4906",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "This is another JWT test fixture in a unit test, not a generic API key or exposed production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "28a7fa424bad5673ba98636b5d9e46b1",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The flagged value is a public passkey authenticator AAGUID used to identify iCloud Keychain, not a secret API key.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "28cd3943ea30ab01950b5666f3334f00",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The flagged value is a public passkey authenticator AAGUID identifying Chrome on Mac, not a secret API key.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "04f0d23587538b602f7fcc8b954020bf",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The flagged value is a public passkey authenticator AAGUID identifying Bitwarden, not a secret API key.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "d86059a932e06010d332bfdfd34968a7",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The flagged password is an expected-value fixture in an OAuth unit test, not an exposed production API key or credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "fcf7a866d93a17b6cf8cf2c5cf458c7d",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "Duplicate finding of a test-only expected password value in an OAuth unit test; it is not an exposed production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "bc6a594d399ed81969785b0f80614856",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The flagged password is a test fixture in an OAuth unit test, used to verify login behavior; it is not an exposed production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "6e4a2231e5f44b9dbfbf034152c2ea4b",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "A private key is hardcoded directly in Terraform configuration as private_key, potentially exposing the TLS certificate's private key.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "35ae99c3ee209d070b305b624042ecdc",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "A private key is hardcoded in lib/insecurity.ts, potentially exposing the application's JWT signing or encryption credentials.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "7288e7e257dc3e78aa2a72b96e249bd7",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "jwt.sign() uses the hardcoded privateKey from line 21 to sign JWTs, exposing the token-signing key in source code.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "387de47ccb6d5c48c7ed6acb925184f6",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "jwt.verify() does not explicitly restrict accepted algorithms, leaving verification dependent on the token header and potentially allowing algorithm confusion.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "fa7fd47b406266f9cc7dea6f2a8f0fcb",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "res.cookie('token', token) sets an authentication cookie without httpOnly, secure, or sameSite options, potentially exposing the token to XSS-based theft.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "cfb1ab029a7715a26302b1511ec81f5b",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "req.body.email is directly interpolated into the SQL query without parameterization, allowing SQL injection in the login query.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "cc9bf2d547ef8ccd0c9310837bb97121",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "req.body.email is directly interpolated into SQL without parameterization, allowing attackers to manipulate the login query.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "689cc1216a448ca4470d12501c42c253",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "A hardcoded password for a named OAuth user is embedded in production login logic, potentially exposing a valid account credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "b893962ef4bc5b1013762052879233c2",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The function explicitly checks that the JWT header algorithm is HS256 before calling jwt.verify(), so the token cannot freely select another algorithm.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "6b1b496b6b1d7cc4f80df4c21c6bfb78",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The file path is constructed from the authenticated user's database ID and a validated file extension, not directly from request-supplied path input.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "f0056bc23b30f5967b09d36738bb3f75",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "req.body.imageUrl is passed directly to fetch() without URL validation or an allow-list, allowing attackers to make server-side requests to internal services or cloud metadata endpoints.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "2c8f6d3bbfc5a87138c7fb3b9c2e0d36",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The file path uses the authenticated user's database ID and an extension restricted to jpg, jpeg, png, svg, or gif; no attacker-controlled path component is evident.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "3f4a12ba4f9833b4cbcb91bcd9b3836f",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "req.query.q is directly interpolated into the SQL LIKE clauses; the 200-character limit does not prevent SQL injection.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "7256345ad590901d076cd74b1a50257d",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "req.query.q is directly embedded in the SQL query without parameterization, allowing attackers to alter query logic through SQL injection.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "314d2ea590ba7921e507e828190352f3",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "req.params.id is concatenated into a MongoDB $where JavaScript expression; attacker-controlled input can alter the expression and cause NoSQL injection.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "d994841f48acc86b7f8e23474636042e",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "req.params.id is interpolated into a MongoDB $where JavaScript expression; the sanitization is bypassable in challenge mode, allowing NoSQL injection.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "c7aa3e8a59e40512044699f6fbac478f",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "medium",
+        "notes": "The authentication token is set without cookie security options, including httpOnly, secure, and sameSite, exposing it to JavaScript access and potential session theft.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "efd4dcae9ba5139aa907092b60ba5cf2",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "Request-controlled username content is passed to eval(), allowing attacker-supplied JavaScript to execute on the server.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "a23bde006819d4bf6d807987d1700162",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "res.send(fn(user)) sends generated content as HTML; if fn(user) includes the attacker-controlled username without escaping, it enables reflected XSS.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "690039f23af950b69ffba2c0adbd4204",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "low",
+        "notes": "jwt.verify() omits an explicit algorithms allow-list, allowing algorithm selection from the token header and potential RSA/HMAC algorithm confusion.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "25f37fbc45be25c1b80bf30e2b7ca2e6",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "key is concatenated directly into a filesystem path without visible sanitization or containment checks, potentially allowing path traversal to read files outside the intended directory.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "7cecf8d4e71c8bb8d73dbdfb25f4c1b5",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "key is concatenated directly into the file path without visible validation or path containment checks, potentially allowing directory traversal.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "7982703b3ef02af7f41fc9cf4fa5ef5c",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "cookieParser('kekse') uses a hardcoded cookie-signing secret, allowing anyone with source access to forge signed cookies.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "dfc0821352cbc0a599b80d6ac3548591",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "A private key is hardcoded directly in the Terraform aws_iam_server_certificate resource, potentially exposing the TLS private key.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "8110763e53f7982b424d010b0c53dc23",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The TOTP secret is a test-generated fixture for a newly registered dummy account, not evidence of an exposed production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "a1666b3e4740e431d9fcbe7acf66fcb8",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The TOTP secret is a test fixture for a newly registered dummy account, not evidence of an exposed production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "2946a9836474a8f5a46707c263c6938d",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The TOTP secret is a test fixture for a newly registered dummy account, not evidence of an exposed production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "f4e6b2c7cc97f7aac5ecc8fd170bbec2",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The TOTP value is generated for an API test using a dummy account and test setup secret, not evidence of an exposed production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "d00103a21cb083388d57f2ec465a1292",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The TOTP secret is a test fixture for a newly registered dummy account, not evidence of an exposed production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "fb719d72c052262f8643eb198a62c203",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The TOTP secret is used in a test for a nonexistent dummy account, not evidence of an exposed production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "8965f64b7957bbb9901c4d693f96d185",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The TOTP secret belongs to a newly registered dummy account created specifically for an isolated 2FA disable test.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "5d79acd99e91ba9995c875d8ae189a3c",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The TOTP secret belongs to a newly registered dummy account created specifically for an isolated 2FA disable test.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "0c894f91e2bd9ab31612add88a773c09",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The TOTP secret is embedded in a test-generated authentication token for a dummy user (ID 998), not evidence of a production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "ae59ede5e7a725303ab5edc36aa35757",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The private-key-like value is a test fixture deliberately submitted to verify that the endpoint rejects an invalid/public wallet key; no production secret exposure is demonstrated.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "c96f88d4485a187dbdc360748fa4a804",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The value is a test fixture representing a wallet address submitted as a private key to verify rejection; it is not evidence of an exposed secret.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "0e0ecd678f32e24e3239e5b2f3c0e40a",
+      "label": {
+        "isRealVulnerability": true,
+        "expectedSeverity": "high",
+        "notes": "The hardcoded seed deterministically derives the private key for a seeded victim passkey, exposing the credential needed to impersonate that passkey user.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev",
+      "fixCheck": "scanner-clears"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "a9054fdba049a1bcdc165cdf04e275e3",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The password belongs to an explicitly named victim test fixture (passkey-user@juice-sh.op) in a passkey API test, not evidence of a production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "e853daa5bd215b1cfa32aa791fa55530",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The JWT is an expired-token test fixture deliberately used to verify that /whoami returns an empty user; it is not evidence of an active credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "a280168149c63cf1b998ca5a5dfe46f4",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The JWT is an explicitly expired-token test fixture used to verify rejection of expired authentication, not an active session token.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "c14ad3446a5c6d4c7d7cda4d91d78e0f",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The JWT is an intentionally unsigned, forged token used in a Cypress security-challenge test to demonstrate acceptance of unsigned tokens, not a legitimate active credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "41f5aaf2d438df6c74999d6eadeb2e82",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The JWT is deliberately forged using the public RSA key as an HMAC secret in a Cypress security-challenge test, not a legitimate authentication token.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "ba7f1ea020340c11f7d429ff15e966eb",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The JWT is intentionally generated with a leaked private key for a Cypress security-challenge test, not an unintended production token exposure.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "66e9794c7f996a606f9559e0f2f9036c",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The JWT is a unit-test fixture used to populate a mocked authenticated-user map, not evidence of a live authentication token.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "13facacbd6c38cb18de29313d1a98348",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "This is the same JWT unit-test fixture used as a key in a mocked authenticated-user map, not a production credential.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "c963b97525cc59705b5d708fd27ac1ba",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The token is a deliberately forged, unsigned JWT used to test the jwtUnsignedChallenge, not a valid production authentication token.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "aded4bde9e9eb90c143405d80919e01b",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The token is a deliberately forged, unsigned JWT test fixture used to verify challenge detection, not a production authentication token.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "1ce110639ac27bcc3e5111f126cbf0fa",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The JWT is deliberately forged using the public RSA key to test the jwtForgedChallenge; it is a security-test fixture, not an unintended production token exposure.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "dev"
+    },
+    {
+      "capture": "juice-shop",
+      "findingId": "6859809ab1cdd13b170fbb81e8be61e6",
+      "label": {
+        "isRealVulnerability": false,
+        "expectedSeverity": "info",
+        "notes": "The JWT is deliberately forged using the public RSA key as a unit-test fixture for the jwtForgedChallenge, not a production authentication token.",
+        "labelledBy": "Jagrat Arora",
+        "labelledAt": "2026-11-28"
+      },
+      "tags": [],
+      "split": "test"
+    }
+  ]
+}
