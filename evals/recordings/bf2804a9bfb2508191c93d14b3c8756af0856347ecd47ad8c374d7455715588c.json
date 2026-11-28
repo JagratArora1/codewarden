@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "bf2804a9bfb2508191c93d14b3c8756af0856347ecd47ad8c374d7455715588c",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:40.156Z",
+  "response": {
+    "id": "resp_06d44419d920c723016b0ab97e982887d0a098d2d62d84a183",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports debug@2.2.0 in package-lock.json, which is older than the fixed 2.6.9 release. The lockfile excerpt does not show the package entry or its dependency path, so reachability of the vulnerable regular-expression behavior cannot be confirmed. Treat the installed vulnerable version as a finding; exploitation depends on code invoking the affected debug formatting with attacker-influenced input.\",\"attackScenario\":\"If an application path invokes this debug version’s vulnerable formatting with attacker-controlled text, an attacker may supply input that triggers excessive regular-expression processing and consumes CPU.\",\"fix\":{\"summary\":\"Update the locked debug dependency to 2.6.9 or later (or another fixed compatible release).\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2207,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 693
+      },
+      "output_tokens": 336
+    }
+  }
+}

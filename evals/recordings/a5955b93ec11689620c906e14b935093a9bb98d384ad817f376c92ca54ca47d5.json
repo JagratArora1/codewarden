@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "a5955b93ec11689620c906e14b935093a9bb98d384ad817f376c92ca54ca47d5",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:43.436Z",
+  "response": {
+    "id": "resp_01cb929cfa96ecf1016b0ab983459887d09db4e605023a4086",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner reports form-data@2.3.3 in package-lock.json, which is older than the fixed 2.5.6 release. The lockfile excerpt does not show how form-data is used, so exploitability depends on whether the application passes attacker-controlled multipart field names or filenames to this dependency. Upgrade to a fixed compatible release and regenerate the lockfile.\",\"attackScenario\":\"If an attacker can influence a field name or filename passed to form-data, they may inject CRLF characters into multipart headers and alter the constructed request.\",\"fix\":{\"summary\":\"Update the dependency resolution to form-data 2.5.6 or later within the compatible major version, then regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2242,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 728
+      },
+      "output_tokens": 177
+    }
+  }
+}

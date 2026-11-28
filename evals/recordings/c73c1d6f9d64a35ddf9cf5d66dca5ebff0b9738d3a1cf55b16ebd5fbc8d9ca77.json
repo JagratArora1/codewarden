@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "c73c1d6f9d64a35ddf9cf5d66dca5ebff0b9738d3a1cf55b16ebd5fbc8d9ca77",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:21:09.361Z",
+  "response": {
+    "id": "resp_0d87ba0ef6cb8d8f016b0ab925932887d0926493653b1f9f70",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 291 uses the JWT as a hard-coded Bearer value in a unit test for the jwtUnsignedChallenge behavior; the adjacent test assertion confirms the purpose is to exercise recognition of an unsigned forged token, not authenticate to a live service. This test fixture token is not evidence of a usable credential or exposed production access.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2583,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1069
+      },
+      "output_tokens": 110
+    }
+  }
+}

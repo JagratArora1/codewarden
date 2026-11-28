@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "d77e2873c783ede5d3d8b722117dbe3f3a3d62d3f7f01e04c8e6f124da3c5be9",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:20:59.311Z",
+  "response": {
+    "id": "resp_0b8633efeadf5a61016b0ab917e2e887d0a3ae33ca51c80301",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 21 assigns a scanner-detected private key to a module-level constant. The file also loads a JWT public key at line 20 and imports JWT libraries, so this appears to be signing-key material that may enable token forgery if the key is used for signing and the corresponding service is deployed. The value is redacted, so its validity and use cannot be confirmed from the excerpt; rotate it if it is or was active.\",\"attackScenario\":\"If the key is used to sign JWTs, an attacker who obtains this source can create tokens with forged claims and access accounts or privileges accepted by the service.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2358,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 844
+      },
+      "output_tokens": 639
+    }
+  }
+}

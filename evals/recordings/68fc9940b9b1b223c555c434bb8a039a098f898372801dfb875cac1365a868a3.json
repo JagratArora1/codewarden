@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "68fc9940b9b1b223c555c434bb8a039a098f898372801dfb875cac1365a868a3",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:19:08.071Z",
+  "response": {
+    "id": "resp_0a0c6aa6eb6c1c4a016b0ab8a7672c87d09044afdb618a2f43",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner identifies form-data@0.1.4 as installed, which is below the fixed versions and affected by the unsafe boundary-randomness advisory. The provided lockfile excerpt does not show how it is used, so reachability and impact depend on whether the application exercises the vulnerable multipart boundary generation. Updating the dependency is warranted.\",\"attackScenario\":\"If an application path uses this version to construct multipart requests containing attacker-influenced data, an attacker who can predict the weakly generated boundary may be able to craft content that interferes with multipart parsing or changes the intended parts.\",\"fix\":{\"summary\":\"Update the installed form-data dependency to a fixed compatible release, such as 2.5.4 or later in the 2.x line.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2232,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 718
+      },
+      "output_tokens": 649
+    }
+  }
+}

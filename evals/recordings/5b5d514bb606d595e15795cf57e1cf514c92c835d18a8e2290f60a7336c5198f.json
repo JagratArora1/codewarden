@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "5b5d514bb606d595e15795cf57e1cf514c92c835d18a8e2290f60a7336c5198f",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:16:46.717Z",
+  "response": {
+    "id": "resp_09d80ac49b1b4e5e016b0ab819331087d09a796cf90f1a7134",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"Line 46 stores the JWT only as input to a unit test in app.guard.spec.ts. The test checks decoding a generic payload (sub 1234567890, name John Doe, and an old iat), matching a commonly used illustrative JWT example; the shown code does not use it as an application credential. The token is redacted, so its signature cannot be independently checked, but this context indicates a test fixture rather than a usable secret.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2363,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 849
+      },
+      "output_tokens": 711
+    }
+  }
+}

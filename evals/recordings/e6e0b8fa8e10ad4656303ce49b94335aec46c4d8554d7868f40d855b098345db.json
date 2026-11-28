@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "e6e0b8fa8e10ad4656303ce49b94335aec46c4d8554d7868f40d855b098345db",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:16:42.450Z",
+  "response": {
+    "id": "resp_0b32ceed0b410d15016b0ab815e73087d0a585cca76e274dad",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 3, the request parameter req.query.q is assigned to criteria, and line 6 interpolates it directly into raw SQL. The length limit at line 4 does not prevent SQL syntax, and line 5's replace result is discarded, so it does not sanitize criteria. An attacker can alter the query's meaning.\",\"attackScenario\":\"An attacker sends a q value such as %' OR 1=1 -- to change the WHERE condition and retrieve products beyond the intended search results.\",\"fix\":{\"summary\":\"Pass the search pattern as a Sequelize replacement instead of interpolating request input into SQL.\",\"patch\":\"--- a/data/static/codefixes/unionSqlInjectionChallenge_1.ts\\n+++ b/data/static/codefixes/unionSqlInjectionChallenge_1.ts\\n@@ -6 +6 @@\\n-    models.sequelize.query(`SELECT * FROM Products WHERE ((name LIKE '%${criteria}%' OR description LIKE '%${criteria}%') AND deletedAt IS NULL) ORDER BY name`)\\n+    models.sequelize.query(`SELECT * FROM Products WHERE ((name LIKE :criteria OR description LIKE :criteria) AND deletedAt IS NULL) ORDER BY name`, { replacements: { criteria: `%${criteria}%` } })\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2044,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 530
+      },
+      "output_tokens": 772
+    }
+  }
+}

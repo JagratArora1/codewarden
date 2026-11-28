@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "371ec8a38cbd27d598c59c0d43b021c3187731f3fce6acfaa8bc589245884af6",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:19:06.303Z",
+  "response": {
+    "id": "resp_0843db4490f5ed6d016b0ab8a6e2a487d0b50c7af91e57b681",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\n  \"verdict\": \"true_positive\",\n  \"severity\": \"medium\",\n  \"exploitability\": \"conditional\",\n  \"confidence\": \"medium\",\n  \"reasoning\": \"The scanner reports extract-zip@1.6.7, which is affected by GHSA-7pqw-9j4j-h8q3. The displayed package-lock excerpt does not include that dependency’s entry or any extraction call sites, so whether an attacker can supply an archive is not established. If the application extracts attacker-controlled archives, the reported symlink handling can permit writes outside the intended extraction directory.\",\n  \"attackScenario\": \"If the application extracts an archive supplied or influenced by an attacker, the attacker can include a symlink entry and a subsequent file entry targeting a path outside the extraction directory, potentially overwriting files accessible to the application process.\",\n  \"fix\": null\n}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2207,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 693
+      },
+      "output_tokens": 671
+    }
+  }
+}

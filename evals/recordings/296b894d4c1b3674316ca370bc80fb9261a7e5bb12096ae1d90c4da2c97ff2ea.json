@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "296b894d4c1b3674316ca370bc80fb9261a7e5bb12096ae1d90c4da2c97ff2ea",
   "model": "gpt-6-luna",
-  "recordedAt": "2026-11-28T08:19:03.415Z",
+  "recordedAt": "2026-11-28T11:28:32.126Z",
   "response": {
-    "id": "resp_0f51323ebd705af2016b0a8e71543887d0b4718dac1964a4ee",
+    "id": "resp_0b356fba04b24cd9016b0abad6ca5487d09472c2e5361c9f14",
     "model": "gpt-6-luna",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports that the installed dependency is form-data 1.0.1, which is affected by the cited CRLF-injection advisory. The shown package-lock excerpt does not include the dependency entry or application call sites, so exploitability depends on whether the application uses form-data with attacker-controlled field names or filenames. No shown code establishes that the vulnerable functionality is unreachable.\",\"attackScenario\":\"If an application path passes attacker-controlled names or filenames to form-data 1.0.1, an attacker could include CRLF characters that are emitted unescaped in multipart headers, potentially injecting headers or altering the multipart request.\",\"fix\":{\"summary\":\"Upgrade form-data to a fixed release, such as 2.5.6, subject to compatibility; regenerate the lockfile.\",\"patch\":\"\"}}"
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner identifies installed form-data@1.0.1 as vulnerable to CRLF injection in multipart field names and filenames. The shown package-lock excerpt does not include the resolved package entry or application call sites, so whether attacker-controlled names or filenames reach it cannot be established; per dependency triage, the vulnerable installed version is a true positive with conditional exploitability. Upgrade to a patched release: 2.5.6, 3.0.5, or 4.0.6, choosing a compatible version.\",\"attackScenario\":\"If an application path passes attacker-controlled multipart field names or filenames to this dependency, the attacker can inject CRLF into generated multipart headers and alter the outgoing request.\",\"fix\":null}"
           }
         ]
       }
@@ -22,10 +22,10 @@
     "usage": {
       "input_tokens": 2242,
       "input_tokens_details": {
-        "cached_tokens": 1511,
-        "cache_write_tokens": 728
+        "cached_tokens": 2239,
+        "cache_write_tokens": 0
       },
-      "output_tokens": 1074
+      "output_tokens": 1616
     }
   }
 }

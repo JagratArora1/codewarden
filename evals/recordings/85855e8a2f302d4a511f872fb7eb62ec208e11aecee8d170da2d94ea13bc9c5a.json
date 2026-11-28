@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "85855e8a2f302d4a511f872fb7eb62ec208e11aecee8d170da2d94ea13bc9c5a",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:20:56.241Z",
+  "response": {
+    "id": "resp_0c99001fe1c5f9e2016b0ab9159cd487d09566d0c0cf25e592",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"Line 46 uses the token only as input to a unit test of JWT decoding; lines 47–51 assert the canonical RFC-style example payload (sub 1234567890, John Doe, and iat 1516239022). The shown context gives no indication this is a credential issued by or accepted by the application. The redacted token cannot be independently checked, so confirm it is not a real, accepted token before dismissing the alert.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2363,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 849
+      },
+      "output_tokens": 476
+    }
+  }
+}

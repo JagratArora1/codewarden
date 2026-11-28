@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "ef5c4e71b88574c8fbc0b769e75373a4312b01cbd4a4fc009b31066a8c92e25d",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:16:35.134Z",
+  "response": {
+    "id": "resp_0deba77770b302b5016b0ab80e078887d0b6d9e1094293d00c",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"unknown\",\"confidence\":\"medium\",\"reasoning\":\"Line 27 passes the fixed string 'kekse' to cookieParser, which uses it to verify signed cookies; anyone who knows the source can therefore forge them. The impact depends on whether this file is loaded by a running application and whether it trusts req.signedCookies. Its location under data/static/codefixes suggests it may instead be inert sample data. Check whether the application loads this file and whether signed cookies are used for authentication or other trusted state.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2192,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 678
+      },
+      "output_tokens": 836
+    }
+  }
+}

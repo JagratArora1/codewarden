@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "bc16ef87c89833ef8c92b7bac272d4d8aeed49020da0c213f13e564824d12ce8",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:20:53.782Z",
+  "response": {
+    "id": "resp_0529870555eed4e7016b0ab914f50c87d092ab22a0b2fb2475",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 6, the request is rejected unless criteria starts with both \\\"apple\\\" and \\\"orange\\\". No string can satisfy both, so this condition is always true and the function returns at lines 7–9 before reaching the interpolated SQL query at line 10. Non-string query values may error earlier, but do not make the query reachable.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2086,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 572
+      },
+      "output_tokens": 256
+    }
+  }
+}

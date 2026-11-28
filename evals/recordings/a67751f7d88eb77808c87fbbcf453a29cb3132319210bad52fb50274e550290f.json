@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "a67751f7d88eb77808c87fbbcf453a29cb3132319210bad52fb50274e550290f",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:31.939Z",
+  "response": {
+    "id": "resp_0b2f2daeb3f0043b016b0ab976c0d887d0a3b559044d111800",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner identifies ansi-regex@3.0.0 in the installed dependency tree, and that version is affected by GHSA-93q8-gq69-wqmw; the root dependencies shown do not establish whether attacker-controlled text reaches it. Exploitation depends on the application passing attacker-controlled strings to the vulnerable regex, potentially causing excessive CPU use. Update to ansi-regex 3.0.1 or later in the applicable major version.\",\"attackScenario\":\"If attacker-controlled text is processed by ansi-regex@3.0.0, an attacker can submit a crafted string that triggers excessive regex backtracking and consumes CPU, potentially degrading service availability.\",\"fix\":{\"summary\":\"Update ansi-regex to 3.0.1 or later in its applicable major version.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2248,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 734
+      },
+      "output_tokens": 300
+    }
+  }
+}

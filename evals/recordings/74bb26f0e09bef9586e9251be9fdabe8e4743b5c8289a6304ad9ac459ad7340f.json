@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "74bb26f0e09bef9586e9251be9fdabe8e4743b5c8289a6304ad9ac459ad7340f",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:19:12.918Z",
+  "response": {
+    "id": "resp_0020f945e1682fd4016b0ab8ae374487d0bb65d57a858784a7",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports Hawk 3.1.3 in the installed dependency graph, and that version is affected by GHSA-44pw-h2cw-w3vq. The provided lockfile excerpt does not show Hawk’s package entry or its parent dependency, so reachability cannot be confirmed. The resource-consumption impact depends on whether attacker-controlled input reaches Hawk’s vulnerable processing path.\",\"attackScenario\":\"If the application uses Hawk to authenticate requests, an attacker could send crafted authentication data that triggers the vulnerable processing and consumes excessive resources, causing degraded service or denial of service.\",\"fix\":{\"summary\":\"Update Hawk to 9.0.1 or later and refresh the dependency lockfile; verify compatibility with the package that depends on Hawk.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2191,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 677
+      },
+      "output_tokens": 481
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "c41fd96381ce212c2c11f6c9a9b4dd8c086c151d59c4ab422240d228dcd933ba",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:27.842Z",
+  "response": {
+    "id": "resp_0ff0cbbb73eccd40016b0ab9722f3087d093f70f2e5b0b726b",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"high\",\"exploitability\":\"unknown\",\"confidence\":\"low\",\"reasoning\":\"The finding is in artifacts/cert/server.key, a path consistent with a server TLS private key, but the entire value is redacted, so its format, validity, and whether it is a test key cannot be verified from the supplied code. A reviewer should determine whether it is a usable key and whether it has been deployed or otherwise trusted; if so, treat it as compromised and rotate it.\",\"attackScenario\":\"If this is a deployed server key, an attacker who obtains it may impersonate the server or, depending on the TLS configuration, decrypt captured traffic.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1774,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 260
+      },
+      "output_tokens": 348
+    }
+  }
+}

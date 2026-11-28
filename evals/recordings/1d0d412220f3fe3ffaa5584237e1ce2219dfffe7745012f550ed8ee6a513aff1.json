@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "1d0d412220f3fe3ffaa5584237e1ce2219dfffe7745012f550ed8ee6a513aff1",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T11:13:46.331Z",
+  "response": {
+    "id": "resp_05b4e4493dc85b2f016b0ab759f39887d0931f60da49f725a3",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The lockfile scan identifies hawk@3.1.3, which is affected by a resource-consumption vulnerability fixed in 9.0.1. The excerpt does not show Hawk’s call sites, so exploitation depends on whether attacker-controlled input reaches the affected functionality.\",\"attackScenario\":\"An attacker sends a crafted HTTP header to an endpoint that passes it to vulnerable Hawk parsing, consuming resources and degrading service availability.\",\"fix\":{\"summary\":\"Upgrade the dependency chain to use Hawk 9.0.1 or later and regenerate the lockfile, checking compatibility with the major-version change.\" \t\t\t\t\t\t\t\t\t\t, \"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2191,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 677
+      },
+      "output_tokens": 1192
+    }
+  }
+}

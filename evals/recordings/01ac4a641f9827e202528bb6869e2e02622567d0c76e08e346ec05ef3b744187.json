@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "01ac4a641f9827e202528bb6869e2e02622567d0c76e08e346ec05ef3b744187",
   "model": "gpt-6-luna",
-  "recordedAt": "2026-11-28T08:15:13.301Z",
+  "recordedAt": "2026-11-28T11:25:53.966Z",
   "response": {
-    "id": "resp_0a24229f6ed2f089016b0a8d8c26a887d09c75b3e6655ef117",
+    "id": "resp_0c26093842606187016b0aba27081c87d0a5429947f002ad89",
     "model": "gpt-6-luna",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 3, the request-controlled q parameter flows into the SQL template at line 6, allowing an attacker to alter the query. The length limit at line 4 does not prevent SQL injection, and line 5 discards the result of replace(), so it does not sanitize criteria.\",\"attackScenario\":\"An attacker sends a q value containing SQL syntax, such as a quote followed by an injected condition or comment. Because criteria is interpolated directly into the query, the injected syntax can change the WHERE clause and expose products that should not match the search.\",\"fix\":{\"summary\":\"Use a named SQL replacement for the LIKE pattern instead of interpolating request input into the query text.\",\"patch\":\"--- a/data/static/codefixes/unionSqlInjectionChallenge_1.ts\\n+++ b/data/static/codefixes/unionSqlInjectionChallenge_1.ts\\n@@ -3,7 +3,7 @@\\n     let criteria: any = req.query.q === 'undefined' ? '' : req.query.q ?? ''\\n     criteria = (criteria.length <= 200) ? criteria : criteria.substring(0, 200)\\n     criteria.replace(/\\\"|'|;|and|or/i, \\\"\\\")\\n-    models.sequelize.query(`SELECT * FROM Products WHERE ((name LIKE '%${criteria}%' OR description LIKE '%${criteria}%') AND deletedAt IS NULL) ORDER BY name`)\\n+    models.sequelize.query(\\\"SELECT * FROM Products WHERE ((name LIKE :criteria OR description LIKE :criteria) AND deletedAt IS NULL) ORDER BY name\\\", { replacements: { criteria: `%${criteria}%` } })\\n       .then(([products]: any) => {\\n         const dataString = JSON.stringify(products)\\n\"}}"
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"high\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 3 takes q from the request, and line 6 interpolates it directly into SQL. The attempted filtering at line 5 has no effect because replace returns a new string that is discarded; the length limit does not prevent SQL injection. If this handler is mounted, the vulnerability is real. However, the file is under data/static/codefixes and appears to be a code-fix sample; the supplied context does not establish whether it is compiled or mounted as a route, or merely served as static content. Check build inclusion and route registration. If it is sample-only, this is not a runtime vulnerability.\",\"attackScenario\":\"If the handler is mounted, an attacker can send a crafted q value containing SQL syntax to alter the SELECT query; the discarded replace result and 200-character limit do not prevent this.\",\"fix\":null}"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "cached_tokens": 2041,
         "cache_write_tokens": 0
       },
-      "output_tokens": 909
+      "output_tokens": 3975
     }
   }
 }

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "311fdd4de2177ba67b48ce7d9d59ac426cedfd6e23f6a0e46645c47bb4fd0439",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:30.911Z",
+  "response": {
+    "id": "resp_060a3dea4de56631016b0ab9762f5087d0a82f7113e092f448",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner identifies adm-zip@0.4.4 as installed and affected, while the advisory fixes the decompression-bomb protection bypass in 0.6.1. A crafted ZIP can declare an uncompressed size of zero and evade the protection when the application extracts or reads attacker-supplied archives. The shown lockfile excerpt does not reveal how adm-zip is used, so exploitation depends on whether untrusted archives reach it.\",\"attackScenario\":\"If the application processes an attacker-controlled ZIP with adm-zip, the attacker can set the declared uncompressed size to zero and provide highly compressible data, potentially consuming excessive memory or CPU during extraction.\",\"fix\":{\"summary\":\"Upgrade adm-zip to 0.6.1 or later and regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2245,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 731
+      },
+      "output_tokens": 257
+    }
+  }
+}

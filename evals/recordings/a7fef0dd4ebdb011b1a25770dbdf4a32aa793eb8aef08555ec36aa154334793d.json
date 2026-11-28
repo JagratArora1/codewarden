@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "a7fef0dd4ebdb011b1a25770dbdf4a32aa793eb8aef08555ec36aa154334793d",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:18:49.982Z",
+  "response": {
+    "id": "resp_087a4ed5aa0116ef016b0ab8985e2887d08154431f0ac56b6d",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner identifies ansi-regex@3.0.0 as installed in package-lock.json, and that version is affected by the inefficient-regex vulnerability; 3.0.1 is a fixed version on the 3.x line. The provided context does not show whether application code invokes ansi-regex on attacker-controlled strings, so exploitation depends on reachability and input flow.\",\"attackScenario\":\"If a reachable code path applies ansi-regex to attacker-controlled text, an attacker can submit crafted ANSI escape sequences that trigger excessive regex processing and consume CPU, potentially causing denial of service.\",\"fix\":{\"summary\":\"Update ansi-regex to at least 3.0.1 (or another compatible fixed version) and regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2248,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 734
+      },
+      "output_tokens": 362
+    }
+  }
+}

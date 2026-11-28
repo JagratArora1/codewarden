@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "8f2602cc8e012d29c52465ccf974d6e59969b6707eadce50583b3a1b0a4d9965",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:16:56.123Z",
+  "response": {
+    "id": "resp_0dd20c407a6c2a62016b0ab820d6c887d09800134e11bf4d99",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"At line 187, the token comes from a cookie or request JWT source, and line 189 verifies it with publicKey without an algorithms allowlist. The scanner’s reported algorithm-confusion risk depends on the installed jsonwebtoken version and key handling, neither of which is shown. Check the resolved version in the lockfile and confirm the key type and legitimate signing algorithm. If an affected version accepts a forged token, the callback stores its decoded data in authenticatedUsers.\",\"attackScenario\":\"If the resolved jsonwebtoken version is vulnerable, an attacker may submit a token using an algorithm-confusion attack against publicKey. If verification succeeds, line 191 caches the attacker-controlled decoded data as authenticated user data.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2236,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 722
+      },
+      "output_tokens": 1052
+    }
+  }
+}

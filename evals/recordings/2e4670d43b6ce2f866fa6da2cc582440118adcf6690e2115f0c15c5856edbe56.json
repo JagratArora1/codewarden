@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "2e4670d43b6ce2f866fa6da2cc582440118adcf6690e2115f0c15c5856edbe56",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:17:10.446Z",
+  "response": {
+    "id": "resp_0429fef85363f73e016b0ab831a8dc87d08e54366c1bb2ba31",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"At line 280, a hard-coded value is sent as the Authorization header in a test specifically named for an expired auth token. That suggests test data, but the redacted value prevents verifying whether it is actually expired, whether the application accepts it, or whether it was copied from a real credential. A reviewer should check the original token’s provenance and confirm it cannot authenticate; revoke it if it is or was valid.\",\"attackScenario\":\"If the token is still accepted by an application using the corresponding signing or verification setup, an attacker who obtains the repository could replay it to access the identity or permissions associated with that token.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2563,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1049
+      },
+      "output_tokens": 741
+    }
+  }
+}

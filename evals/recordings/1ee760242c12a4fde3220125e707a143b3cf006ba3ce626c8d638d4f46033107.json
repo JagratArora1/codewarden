@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "1ee760242c12a4fde3220125e707a143b3cf006ba3ce626c8d638d4f46033107",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:34.082Z",
+  "response": {
+    "id": "resp_0c1c5d412f6f9a81016b0ab9790fec87d0b451ebbc9b99925d",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"package-lock.json identifies brace-expansion@1.1.11 as an installed dependency, which is below the fixed 1.1.21 release. The affected version has the reported quadratic-time expansion behavior. The shown context does not establish whether application code invokes it with attacker-controlled brace expressions, so exploitation depends on reachability and input control.\",\"attackScenario\":\"If an attacker can supply a brace expression that reaches this dependency, they can submit a sufficiently large `{a},b}`-style pattern and consume excessive CPU during expansion, potentially degrading or denying service.\",\"fix\":{\"summary\":\"Update brace-expansion to a fixed compatible release, at least 1.1.21, and refresh the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2270,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 756
+      },
+      "output_tokens": 273
+    }
+  }
+}

@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "9c0f4d8be44cd8071edd8e7bdef87d61e18575cf6fdb82e9c51254c5c6bae83e",
   "model": "gpt-6.1-terra",
-  "recordedAt": "2026-11-28T08:22:19.602Z",
+  "recordedAt": "2026-11-28T11:09:04.896Z",
   "response": {
-    "id": "resp_0b8fe3468c2630c8016b0a8f3807f887d08a37e2534a858efa",
+    "id": "resp_0cc4cfea3f7ecaed016b0ab64e784887d0bb6f673434302f28",
     "model": "gpt-6.1-terra",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 412 supplies a TOTP secret in a fabricated user payload for a test of a nonexistent account. The test signs its own token and expects the disable request to fail with 401. The value is a test fixture, not an API key, and there is no indication that it belongs to a real account.\",\"attackScenario\":null,\"fix\":null}"
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"Line 412 supplies a TOTP secret in a test token for an explicitly nonexistent user, alongside a test password. Lines 417–425 verify that the request is rejected. The value is a test fixture, not an API key; there is no evidence it protects a real account. Confirm it was not copied from a real account.\",\"attackScenario\":null,\"fix\":null}"
           }
         ]
       }
@@ -22,10 +22,10 @@
     "usage": {
       "input_tokens": 2214,
       "input_tokens_details": {
-        "cached_tokens": 2211,
-        "cache_write_tokens": 0
+        "cached_tokens": 1511,
+        "cache_write_tokens": 700
       },
-      "output_tokens": 329
+      "output_tokens": 299
     }
   }
 }

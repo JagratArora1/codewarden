@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "c6414fb01a76d7c6c6e7cfd7e4e21a58ff08c344d224bd3ebf7d25ffac63304e",
+  "model": "gpt-6.1-terra",
+  "recordedAt": "2026-11-28T11:13:52.248Z",
+  "response": {
+    "id": "resp_0f0d7793f1905ce9016b0ab7631f8487d08c8713d8ca97d337",
+    "model": "gpt-6.1-terra",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports helmet-csp 1.2.2 in the lockfile, below the fixed version 2.9.1. Line 20 lists helmet as a direct dependency, but the excerpt does not show the resolved helmet-csp entry or how CSP is configured. Exploitation depends on use of the affected middleware and configuration. Upgrade to a compatible dependency chain using helmet-csp 2.9.1 or later and regenerate the lockfile.\",\"attackScenario\":\"If the application uses an affected CSP configuration, an attacker who can inject content may execute a script that the intended policy would otherwise have blocked.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2166,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 652
+      },
+      "output_tokens": 1083
+    }
+  }
+}

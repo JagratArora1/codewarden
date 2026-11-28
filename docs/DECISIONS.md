@@ -2077,3 +2077,23 @@ info`.
   Vercel cron (Hobby allows daily only); Temporal Cloud (a sign-up); polling inside each review
   run (reactions arrive after the review).
 - **Verify:** a live reply and a scheduled poll on the hosted path.
+
+## D84. k = 3, effort levels and a full second-model run on the test split
+
+- **Date:** 2026-11-28
+- **Decision:** with the cap at US$2 (D82), the frozen 59-case test split got: two more
+  `gpt-6-luna` runs at high effort (k = 3), luna at medium and low effort, and `gpt-6.1-terra` on
+  all 59 (the D78 run had 24 of its calls refused by the old cap). All are published in
+  `evals/results/published/2026-11-28/` with a per-run table; the README shows the summary.
+- **Results:** luna's true/false-positive verdicts were identical across the three runs and the
+  three effort levels (F1 90.5%); severity and fix acceptability varied between runs. Low effort
+  cost about 40% of high and halved latency. Terra scored F1 88.2%, missed two more of the 44
+  real findings, followed one of the three injected comments, and cost about eight times as much.
+- **Not done:** a prompt variant (PLAN 3.9) and Claude models (no Anthropic key).
+- **Recordings:** `evals/recordings/` keeps the latest response per request, so the repeated
+  luna runs overwrite one another; each run's own JSON in the published folder is its record.
+- **Ledgers:** the runs' spend was copied into Neon with `npm run ledger:import-file` (D82):
+  US$1.19 committed of US$2, including four open reservations left by a run that crashed on a
+  Windows file lock (they count at their worst-case estimate).
+- **Why:** variance (k = 3) and cost/effort trade-offs were PLAN 8.4 and 3.9's open items, and
+  the raised cap paid for them while leaving about US$0.8 for live triage.

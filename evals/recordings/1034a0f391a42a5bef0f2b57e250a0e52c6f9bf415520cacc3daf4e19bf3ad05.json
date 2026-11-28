@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "1034a0f391a42a5bef0f2b57e250a0e52c6f9bf415520cacc3daf4e19bf3ad05",
   "model": "gpt-6-luna",
-  "recordedAt": "2026-11-28T08:15:26.572Z",
+  "recordedAt": "2026-11-28T11:25:54.700Z",
   "response": {
-    "id": "resp_0e2d6213b5607625016b0a8d9998ec87d0aa4b5330948d8a6f",
+    "id": "resp_073fb3d1b2b5cc4c016b0aba3d7f7487d0a7297f71edd0fd57",
     "model": "gpt-6-luna",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"true_positive\",\"severity\":\"critical\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 34 interpolates req.body.email directly into SQL, so an attacker can alter the WHERE clause. For example, supplying a known account email followed by a quote and SQL comment can remove the password and deletedAt checks, potentially bypassing authentication. Hashing the password does not protect the directly interpolated email.\",\"attackScenario\":\"Submit an email such as admin@example.com' --  (using the target account’s email) with any password. The comment can discard the remaining password and deletedAt conditions, allowing the login query to return that account.\",\"fix\":{\"summary\":\"Bind the email and hashed password as query replacements instead of interpolating them into SQL.\",\"patch\":\"--- a/routes/login.ts\\n+++ b/routes/login.ts\\n@@ -32,7 +32,7 @@\\n   return (req: Request, res: Response, next: NextFunction) => {\\n     verifyPreLoginChallenges(req)\\n-    models.sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(req.body.password || '')}' AND deletedAt IS NULL`, { model: UserModel, plain: true })\\n+    models.sequelize.query('SELECT * FROM Users WHERE email = :email AND password = :password AND deletedAt IS NULL', { model: UserModel, plain: true, replacements: { email: req.body.email || '', password: security.hash(req.body.password || '') } })\\n       .then((authenticatedUser) => {\\n         const user = utils.queryResultToJson(authenticatedUser)\\n         if (user.data?.id && user.data.totpSecret !== '') {\"}}"
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"critical\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 34, attacker-controlled req.body.email is interpolated directly into a raw SQL query passed to Sequelize. An email value such as x' OR 1=1 -- can alter the WHERE clause and comment out the password check, potentially returning a user and bypassing login. Hashing the password does not protect the separately interpolated email.\",\"attackScenario\":\"Submit a login request with email set to x' OR 1=1 -- and any password. The SQL condition can become true for a user row while the remainder of the query, including the password check, is commented out.\",\"fix\":{\"summary\":\"Use Sequelize replacements to pass the email and hashed password as SQL parameters instead of interpolating them.\",\"patch\":\"--- a/routes/login.ts\\n+++ b/routes/login.ts\\n@@ -34,1 +34,8 @@\\n-    models.sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(req.body.password || '')}' AND deletedAt IS NULL`, { model: UserModel, plain: true })\\n+    models.sequelize.query('SELECT * FROM Users WHERE email = :email AND password = :password AND deletedAt IS NULL', {\\n+      replacements: {\\n+        email: req.body.email || '',\\n+        password: security.hash(req.body.password || '')\\n+      },\\n+      model: UserModel,\\n+      plain: true\\n+    })\"}}"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "cached_tokens": 2764,
         "cache_write_tokens": 0
       },
-      "output_tokens": 831
+      "output_tokens": 796
     }
   }
 }

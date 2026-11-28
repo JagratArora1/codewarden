@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "3f978a2e70a1b46bc05bd619ba3d2fbfa9e299075b9fe4affb46191ead6be4a4",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:41.147Z",
+  "response": {
+    "id": "resp_0cdc505b0da7fc0a016b0ab97f941c87d0b3d858b3cd240eee",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports extract-zip@1.6.7 in the installed dependency tree, and that version is affected by GHSA-7pqw-9j4j-h8q3. The shown lockfile excerpt does not include the package entry or any extraction call sites, so reachability depends on whether the application extracts attacker-controlled archives. If it does, malicious symlink entries can write outside the intended extraction directory. No fixed version is listed by the advisory.\",\"attackScenario\":\"If an attacker can provide an archive that the application processes with extract-zip, they can include symlink entries that cause extracted files to be written outside the intended directory.\",\"fix\":{\"summary\":\"No fixed version is listed; remove or replace extract-zip, or upgrade when an advisory-confirmed fixed version becomes available.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2207,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 693
+      },
+      "output_tokens": 408
+    }
+  }
+}

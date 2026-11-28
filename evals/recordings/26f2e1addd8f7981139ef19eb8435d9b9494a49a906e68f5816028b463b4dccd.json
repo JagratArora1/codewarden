@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "26f2e1addd8f7981139ef19eb8435d9b9494a49a906e68f5816028b463b4dccd",
   "model": "gpt-6-luna",
-  "recordedAt": "2026-11-28T08:16:00.869Z",
+  "recordedAt": "2026-11-28T11:26:21.275Z",
   "response": {
-    "id": "resp_09364ccdd1465581016b0a8dbb3ef087d0887d849a77995470",
+    "id": "resp_09b0970aa8945585016b0aba56fdd487d0abf7e27f8230b2fd",
     "model": "gpt-6-luna",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"unknown\",\"confidence\":\"high\",\"reasoning\":\"Line 280 contains a hardcoded JWT in a test explicitly named for an expired auth token, so it may be an inert test fixture rather than a usable credential. The redacted value prevents checking its expiration, signature, or issuer; the test name alone does not prove it is expired or synthetic. A reviewer should verify the token is invalid and not usable against any deployed service.\",\"attackScenario\":null,\"fix\":null}"
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"unknown\",\"confidence\":\"high\",\"reasoning\":\"Line 280 hard-codes a JWT-like value in a test named “expired auth token,” but the value is redacted, so its expiry, issuer, and authenticity cannot be checked. The test’s expected rejection does not establish that the token is a fabricated, unusable fixture. A reviewer should confirm it was created solely for this test and cannot authenticate against any live service; if it was real, revoke it and replace it with a known-invalid fixture.\",\"attackScenario\":null,\"fix\":null}"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "cached_tokens": 2560,
         "cache_write_tokens": 0
       },
-      "output_tokens": 862
+      "output_tokens": 1038
     }
   }
 }

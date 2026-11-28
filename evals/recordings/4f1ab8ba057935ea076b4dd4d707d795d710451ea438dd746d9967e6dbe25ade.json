@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "4f1ab8ba057935ea076b4dd4d707d795d710451ea438dd746d9967e6dbe25ade",
   "model": "gpt-6-luna",
-  "recordedAt": "2026-11-28T08:19:12.512Z",
+  "recordedAt": "2026-11-28T11:28:35.399Z",
   "response": {
-    "id": "resp_0bede8ee4f64a214016b0a8e76c15487d0b2e739fd94fc1ecf",
+    "id": "resp_0879982c2a5840d9016b0abadc4c8087d085cd1965ef418eb4",
     "model": "gpt-6-luna",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner identifies Hawk 3.1.3 as installed, and that version is affected by GHSA-44pw-h2cw-w3vq. The shown lockfile excerpt (lines 1–31) does not establish whether the application invokes Hawk on attacker-controlled input, so exploitation depends on Hawk being used to process attacker-supplied authentication data. Upgrade Hawk to 9.0.1 or later.\",\"attackScenario\":\"If the application uses Hawk to validate attacker-controlled requests, an attacker can send crafted Hawk authentication data that triggers excessive resource consumption and may cause denial of service.\",\"fix\":null}"
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports hawk@3.1.3 in the lockfile, and that version is affected by GHSA-44pw-h2cw-w3vq; the fixed version is 9.0.1. The excerpt does not show Hawk call sites or whether attacker-controlled requests reach it, so exploitability depends on the application using the vulnerable Hawk functionality. Upgrade the dependency that brings in Hawk to 9.0.1 or later.\",\"attackScenario\":\"If the application uses Hawk to authenticate attacker-accessible requests, an attacker may send crafted Hawk authentication data that triggers the resource-intensive behavior and causes denial of service.\",\"fix\":null}"
           }
         ]
       }
@@ -22,10 +22,10 @@
     "usage": {
       "input_tokens": 2191,
       "input_tokens_details": {
-        "cached_tokens": 1511,
-        "cache_write_tokens": 677
+        "cached_tokens": 2188,
+        "cache_write_tokens": 0
       },
-      "output_tokens": 1567
+      "output_tokens": 1249
     }
   }
 }

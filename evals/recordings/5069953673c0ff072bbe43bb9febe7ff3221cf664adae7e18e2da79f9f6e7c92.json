@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "5069953673c0ff072bbe43bb9febe7ff3221cf664adae7e18e2da79f9f6e7c92",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:21:02.788Z",
+  "response": {
+    "id": "resp_053184f68e77305e016b0ab91eae2487d0969cf4cb725aa611",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"The token is verified with the fixed per-process ceremonySecret, and line 50 rejects any token whose decoded header does not name HS256 before verification. The signer at line 46 also explicitly uses HS256. This makes the reported asymmetric-key/HMAC confusion scenario inapplicable: no public key is being used as the verification secret. Pinning algorithms in verify would be explicit defense in depth, but the shown call does not expose the described algorithm-confusion vulnerability.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2725,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1211
+      },
+      "output_tokens": 139
+    }
+  }
+}

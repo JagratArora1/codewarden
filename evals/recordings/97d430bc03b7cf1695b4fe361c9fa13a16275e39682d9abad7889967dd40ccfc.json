@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "97d430bc03b7cf1695b4fe361c9fa13a16275e39682d9abad7889967dd40ccfc",
   "model": "gpt-6.1-terra",
-  "recordedAt": "2026-11-28T08:21:35.114Z",
+  "recordedAt": "2026-11-28T11:08:34.007Z",
   "response": {
-    "id": "resp_032c45bf38ea067e016b0a8f0a83b487d0ae7fb8c0da394ab0",
+    "id": "resp_08d13b9e5a9a93e2016b0ab62d1be487d09350d1af219c239d",
     "model": "gpt-6.1-terra",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"Line 46 uses the token in a unit test for decoding, and lines 47–50 expect the familiar example payload for a fictitious John Doe. This indicates a test fixture rather than an application credential. The redacted token prevents independently checking its signature, but there is no evidence here that it grants real access.\",\"attackScenario\":null,\"fix\":null}"
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"The token at line 46 is a unit-test fixture used to test decoding. Lines 47–50 assert the well-known example payload for John Doe, rather than claims associated with a real account. Nothing shown indicates this token is a usable credential.\",\"attackScenario\":null,\"fix\":null}"
           }
         ]
       }
@@ -22,10 +22,10 @@
     "usage": {
       "input_tokens": 2363,
       "input_tokens_details": {
-        "cached_tokens": 2360,
-        "cache_write_tokens": 0
+        "cached_tokens": 1511,
+        "cache_write_tokens": 849
       },
-      "output_tokens": 392
+      "output_tokens": 404
     }
   }
 }

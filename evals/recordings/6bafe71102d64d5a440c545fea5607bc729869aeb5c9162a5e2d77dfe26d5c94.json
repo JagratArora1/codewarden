@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "6bafe71102d64d5a440c545fea5607bc729869aeb5c9162a5e2d77dfe26d5c94",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:19:06.555Z",
+  "response": {
+    "id": "resp_079c3a0f34c81d32016b0ab8a293e887d082d38d27b213c8ec",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner reports vulnerable debug@3.2.6 in the installed dependency tree; the advisory fixes this issue in 3.2.7. The shown lockfile excerpt does not include the package entry or application call sites, so it does not establish whether attacker-controlled input reaches the vulnerable regular expression. Treat the vulnerable dependency as real, with exploitation conditional on such input being processed.\",\"attackScenario\":\"If an attacker can supply a crafted string that reaches the vulnerable debug regular-expression processing, repeated or sufficiently long input could consume CPU and degrade or block the Node.js process.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2233,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 719
+      },
+      "output_tokens": 1284
+    }
+  }
+}

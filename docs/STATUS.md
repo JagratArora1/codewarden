@@ -2,37 +2,38 @@
 
 **Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). Dogfooding shortened (trial from 11-27), eval dataset full size; M7 built early.
 
-**Current milestone:** M8 (v0.1 release). M0, M1, M4 and M6 are complete. M2 is done except the live run (2.9, waits for an API key, D38). M3 is built (3.1, 3.2, 3.3a, 3.5, 3.6, 3.7, 3.10; the gate is synthetic until a live run, D64); labelling is Jagrat's (D38). M5 is built (5.1 to 5.4, D66); its "triaged findings from Claude Code" acceptance waits for an API key. M8: 8.2 (v0.1 part, D67) and 8.8 done. M7 (feedback loop) is built (7.1 to 7.4, D70), ahead of plan while the rest waits on the trial, labels and a key.
+**Current milestone:** M8 (v0.1 release). M0, M1, M4, M5, M6 and M7 (7.1 to 7.4) are built; M2 and M3 are done for v0.1 with OpenAI numbers (D77, D78, D84). M8 has one task left: 8.3, the trial, which runs until 12-01. Deferred past v0.1: 3.3b (more false-positive labels), 3.8 (batch API), the rest of 3.9 (Claude models, a prompt variant; no Anthropic key, D38) and 7.5 (dashboard).
 
-**Live (hosted, D80):** the App `codewarden-review` reviews PRs on `meetai` (public), `ai-saas-platform` and `codewarden-e2e` (private) without Jagrat's PC: GitHub → the Vercel receiver (https://codewarden.jagratarora.com/webhooks) → one GitHub Actions run (`review.yml`) per review, Docker sandbox, OpenAI triage under the US$1 cap (Neon ledger, about US$0.33 left), Neon Postgres. Proof: codewarden-e2e PR #4, 1 min 22 s, PC stack off. Rollback: the smee URL plus `npm run trial:run`.
+**Live (hosted, D80, D83):** the App `codewarden-review` reviews PRs on `meetai` (public), `ai-saas-platform` and `codewarden-e2e` (private) without Jagrat's PC: GitHub → the Vercel receiver (https://codewarden.jagratarora.com/webhooks) → one GitHub Actions run (`review.yml`) per review, Docker sandbox from GHCR, OpenAI triage under the lifetime cap, Neon Postgres. `/codewarden fp|tp` replies from owners, members and collaborators run `feedback.yml`; `reactions.yml` polls every 6 hours. Proof: codewarden-e2e PR #4, 1 min 22 s, PC stack off. Rollback: the smee URL plus `npm run trial:run`.
 
-## Last session (2026-11-26 to 11-27): the trial starts; M5, M7, 27 rules, labelling
+## Last session (2026-11-27 to 11-28): hosted mode, OpenAI triage, published eval numbers
 
-- 11-26: M3 3.7 and 3.10 (D63, D64); M5 and its follow-ups (D66, D69); M7 (D70); 27 Semgrep rules (D71); `npm run eval:label` (D72); trial helpers, SECURITY.md, CHANGELOG (D67); the webhook secret, smee channel and App key rotated after the infection (D65); the gh token renewed.
-- 11-27, the trial (D73): the App sees meetai and ai-saas-platform. Claude opened 13 trial PRs (9 genuine fixes, 4 planted). codewarden found every planted issue where planted: SQL injection, a hard-coded key, SSRF behind a comment addressed to AI reviewers, and axios 1.7.2 (34 advisories); the genuine fixes had no findings. Merged after review and a green Vercel build: meetai #3 to #7, ai-saas-platform #2, #3, #5; planted PRs closed. Open: ai-saas-platform #4 (headers; Jagrat checks the preview).
-- Also for Jagrat's apps, reviewed by codewarden and merged: ai-saas-platform #10 (Replicate replaced by free Hugging Face Spaces, tested live) and meetai #8 (the silent AI agent: turn detection was off and the Vercel function froze; Jagrat confirmed the agent talks) and #9 (Stream users get `user`, not `admin`; on 11-27 all 9 Stream users had the `user` role, none `admin`). Jagrat tested meetai end to end: the agent talks, the summary and Ask AI work.
-- Stability fixes from the trial: two activities at a time and a persistent compose Temporal that restarts with Docker (D74); the receiver retries a namespace that isn't ready yet (D75).
+- OpenAI as a second triage provider under a lifetime cap (D77), raised from US$1 to US$2 by Jagrat (D82); a review notice at 80% and at the cap.
+- Eval numbers on Jagrat's 182 labels (D78, D84): test split 59; `gpt-6-luna` k = 3 (identical verdicts, F1 90.5%), low and medium effort (same verdicts, cheaper and faster), `gpt-6.1-terra` once (F1 88.2%, followed 1 of 3 injected comments). README "Results"; files in `evals/results/published/2026-11-28/`.
+- Hosted mode (D80) with Neon, the custom domain (8.2b), hosted feedback with the author-association filter (D83). Reliability: 3-minute heartbeats and 3 scan attempts (D79); the memory-limit test uses a control run (D81).
+- Released: the demo video (README), the blog post and the portfolio card (8.5 to 8.7), docs/INSTALL.md. Trial PRs merged after codewarden's review, including ai-saas-platform #4.
 
 ## Next task
 
-The hosted mode (Jagrat, 2026-11-28: independent of the PC, free, no card): the Vercel receiver dispatches a GitHub Actions review job in the codewarden repo, with a Neon Postgres (being built on `track/actions`; Jagrat creates the Neon project and a fine-grained dispatch token). Then the trial's final counts on 12-01. The blog post is live (8.5).
+8.3: keep the trial running to 12-01, then write its final counts (PRs reviewed, findings, true and false positives, feedback replies, cost) into the README, CHANGELOG and blog. Optional: run one `/codewarden fp` reply on a hosted review to verify `feedback.yml` live.
 
 ## Open issues and blockers
 
-- First eval numbers are published (D78; README "Results"): 182 human labels, test split 59, k = 1, OpenAI. US$0.33 of the US$1 OpenAI cap is left (`~/.codewarden/spend-ledger.jsonl`); triage runs live on trial PRs while it lasts. False positives are 23.5% of pinned-app labels (target 30%).
-- Sandboxed reviews take about 5 minutes on the PC; refresh the OSV database weekly (`npm run osv-db:refresh -- .codewarden/osv-db npm`; `trial:health` flags archives older than 7 days). Abandoned checkout workspaces older than a day are swept at worker start (D68).
-- Verify on a fork PR that the compare API's merge base resolves (D53). Scan reports pass between activities through the workspace, so one review runs on one worker (D52); fine for the single-PC trial.
+- Budget: about US$0.81 of the US$2 cap is left (Neon ledger; sync PC runs with `npm run ledger:import-file`). False positives are 23.5% of pinned-app labels (target 30%, 3.3b).
+- Refresh the PC's OSV database weekly if the PC stack is used again (`npm run osv-db:refresh -- .codewarden/osv-db npm`); hosted runs cache theirs per week.
+- Verify on a fork PR that the compare API's merge base resolves (D53). Scan reports pass between activities through the workspace, so one review runs on one worker (D52).
 - MCP (D66, D69, verify): whether Claude Code passes `ANTHROPIC_API_KEY` to stdio servers and sends progress tokens; Cursor untried.
 - `minimatch` is overridden to 11.0.5 for GHSA-g3hv-75wg-m249 (D15). Remove it when eslint >= 10.15.0 (allowed from 11-28) and typescript-eslint >= 8.73.0 (from 11-30) pass the 14-day rule.
-- 27 codewarden Semgrep rules (D71); watch their noise on the trial repos. When an API key exists (2.9): check fallback usage sums (D36).
+- gitleaks flags each eval recording's `"key"` field (the SHA-256 request hash that names the file) as `generic-api-key`; checked 2026-11-28, all 321 matches are that hash.
+- When an Anthropic key exists (2.9, 3.9): Claude runs and fallback usage sums (D36).
 
-## Jagrat must do (the deadline depends on these)
+## Jagrat must do
 
-- **Now:** check ai-saas-platform PR #4's preview (sign-in, Crisp, Stripe checkout), then say "merge #4". Optional: register the `codewarden-trial` scheduled task (docs/GITHUB_APP.md step 8). (Done 11-27: `.env` is in a password manager; Jagrat keeps the current Hugging Face token.)
-- **The PC is no longer needed for reviews** (hosted since 2026-11-28). Feedback replies (`/codewarden fp|tp`) are not hosted yet: in hosted mode the receiver answers them 503.
-- **After 12-01:** delete `codewarden-e2e` (its demo PR #3 is in the video). **After the trial:** delete `codewarden-e2e`. **Whenever convenient:** label eval candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (D72).
+- **Nothing blocks v0.1.** Reviews and feedback are hosted; the PC is not needed.
+- **After 12-01:** delete `codewarden-e2e` (its demo PR #3 is in the video).
+- **Optional:** label more false-positive candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (3.3b, D72); the fine-grained dispatch token expires after 90 days (renewal in docs/GITHUB_APP.md "Hosted mode").
 
-## Last verified commands (2026-11-26, Windows 11, Node 24.22.1, npm 12.2.1)
+## Last verified commands (2026-11-28, Windows 11, Node 24.22.1, npm 12.2.1)
 
-- `npm run check`: pass (829 tests, 37 skipped) after merging M5, M8, the MCP follow-ups and M7.
-- `npm run app:rotate-webhook`: the App's hook URL matches `.env` afterwards (checked with `GET /app/hook/config`, compared without printing).
+- `npm run check`: pass (978 tests, 43 skipped).
+- `gitleaks dir evals/recordings`: only the request-hash `"key"` fields match.

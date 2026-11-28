@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "b8d6a568d4a599c0c8c470fdb7f9113afd3e4f8865b259faa7ce7fe6cd6a2b8b",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:17:09.925Z",
+  "response": {
+    "id": "resp_006d383ebe3637fd016b0ab835566087d0b37b0c81be01f97c",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 291 is in a unit test for jwtChallenges. The test explicitly supplies a forged unsigned JWT to verify that a payload containing \\\"jwtn3d@\\\" solves the challenge; nearby tests similarly use forged tokens as test inputs. This is a deliberately crafted test fixture, not evidence of a usable application credential.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2583,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1069
+      },
+      "output_tokens": 225
+    }
+  }
+}

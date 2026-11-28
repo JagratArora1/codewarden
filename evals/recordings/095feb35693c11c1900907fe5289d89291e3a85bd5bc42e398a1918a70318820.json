@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "095feb35693c11c1900907fe5289d89291e3a85bd5bc42e398a1918a70318820",
   "model": "gpt-6.1-terra",
-  "recordedAt": "2026-11-28T08:21:20.112Z",
+  "recordedAt": "2026-11-28T11:08:11.508Z",
   "response": {
-    "id": "resp_0f8e10f41fcb4ee3016b0a8eeddcfc87d0bc0ad53a88636499",
+    "id": "resp_0e35f035980f86ff016b0ab60ff7a887d0810298a67f06aeca",
     "model": "gpt-6.1-terra",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"medium\",\"reasoning\":\"Line 24 contains a cookie-signing secret in a static code-fix example, not a complete application module: the snippet references app and middleware that are not defined or imported here. The finding does not establish that this example is executed or that the live application uses this secret for signed cookies.\",\"attackScenario\":null,\"fix\":null}"
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 24 configures cookie-parser with a known signing secret, which would allow signed cookies to be forged if an application relies on them. However, this file is under data/static/codefixes and appears to be a code fragment; the provided context does not show it being executed or show any security-sensitive signed cookies. Check how this file is loaded and whether the running application trusts cookies verified with this secret.\",\"attackScenario\":\"If the fragment runs and the application trusts a signed cookie for authorization, an attacker could alter its value and sign it using the known secret.\",\"fix\":null}"
           }
         ]
       }
@@ -22,10 +22,10 @@
     "usage": {
       "input_tokens": 2146,
       "input_tokens_details": {
-        "cached_tokens": 2143,
-        "cache_write_tokens": 0
+        "cached_tokens": 1511,
+        "cache_write_tokens": 632
       },
-      "output_tokens": 1305
+      "output_tokens": 877
     }
   }
 }

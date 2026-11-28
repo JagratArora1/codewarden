@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "bd9262c3d6bbf5f535ef6136be67dba7df94eaa62041faae76b727f646a353ce",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:19:10.460Z",
+  "response": {
+    "id": "resp_0ac7e000deab6d9a016b0ab8ac6b2c87d09462e18737d8b7ff",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner reports an installed form-data@2.3.3, which is below the fixed versions listed in the advisory. The shown root dependencies do not declare form-data directly, so it is likely transitive; the excerpt does not show its dependency path or call sites. If the application uses this package to build multipart requests with attacker-controlled field names or filenames, unescaped CRLF can inject multipart headers. No evidence shown rules out that use.\",\"attackScenario\":\"If a reachable application path passes attacker-controlled field names or filenames to form-data@2.3.3 while constructing an outbound multipart request, the attacker can include CRLF characters to inject multipart headers. Confirm whether such inputs reach the package in this application.\",\"fix\":{\"summary\":\"Upgrade the resolved form-data dependency to a fixed release: 2.5.6, 3.0.5, or 4.0.6, as compatible with its dependency range.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2242,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 728
+      },
+      "output_tokens": 422
+    }
+  }
+}

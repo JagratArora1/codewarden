@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "4d81e37dc3ae30bc99390ace722250a5b87cdbac1d303071081f4ba44128a441",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:40.231Z",
+  "response": {
+    "id": "resp_0ee0e8bb70bc887f016b0ab97f470c87d0a4fe6763343e6bf0",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports decode-uri-component@0.2.0 in the installed dependency tree, and the advisory identifies it as vulnerable; the shown lockfile excerpt does not include the package’s resolved entry or its dependency path. Exploitation depends on whether attacker-controlled input reaches the vulnerable decoder in this application. Upgrade the dependency to 0.2.1 or later and verify the lockfile resolves the fixed version.\",\"attackScenario\":\"If a reachable code path passes attacker-controlled URI data to decode-uri-component@0.2.0, a crafted input could trigger excessive processing and cause denial of service.\",\"fix\":{\"summary\":\"Upgrade decode-uri-component to 0.2.1 or later; confirm the lockfile resolves the fixed version.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2203,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 689
+      },
+      "output_tokens": 253
+    }
+  }
+}

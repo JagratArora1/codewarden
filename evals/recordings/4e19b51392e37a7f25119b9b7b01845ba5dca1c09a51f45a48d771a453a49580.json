@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "4e19b51392e37a7f25119b9b7b01845ba5dca1c09a51f45a48d771a453a49580",
   "model": "gpt-6.1-terra",
-  "recordedAt": "2026-11-28T08:21:39.271Z",
+  "recordedAt": "2026-11-28T11:08:42.761Z",
   "response": {
-    "id": "resp_000c67b811c2411e016b0a8f0d222487d097ae8e0be6e6d077",
+    "id": "resp_09197b9296469bd1016b0ab62e750c87d0a36c06024d4bc2ef",
     "model": "gpt-6.1-terra",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 72 supplies a JWT to a unit test that checks for the illustrative IP address 1.2.3.4. This suggests a test fixture, but the redacted token prevents verification of its claims, signature, expiration, and origin. A reviewer should check whether it is a fabricated token or a credential accepted by any deployed service.\",\"attackScenario\":\"If the token is still valid for a deployed service, an attacker with repository access could present it as a bearer credential and gain the associated account's access.\",\"fix\":null}"
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"unknown\",\"confidence\":\"medium\",\"reasoning\":\"Line 72 uses a redacted JWT in a unit test, and the expected IP at line 74 looks like example data. That suggests a fixture, but the token’s claims, signature and expiry are not visible, so its validity as a credential cannot be determined. A reviewer should inspect the token’s issuer and expiry and check whether its signature is accepted by any deployed service.\",\"attackScenario\":null,\"fix\":null}"
           }
         ]
       }
@@ -22,10 +22,10 @@
     "usage": {
       "input_tokens": 2179,
       "input_tokens_details": {
-        "cached_tokens": 2176,
-        "cache_write_tokens": 0
+        "cached_tokens": 1511,
+        "cache_write_tokens": 665
       },
-      "output_tokens": 519
+      "output_tokens": 900
     }
   }
 }

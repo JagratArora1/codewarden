@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "a381ab7ca31e19a71e10b0b8cad85c4e164248a52c1bc1ca973dc124712b45a4",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:19:35.553Z",
+  "response": {
+    "id": "resp_009cafdaa2cca1a4016b0ab8c7935c87d0b539278ddea93e7d",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 7 converts the route parameter with Number.parseInt and rejects values that are not safe integers before line 9 interpolates the result. The SQL receives only a numeric value, not the original request string, so attacker input cannot alter the query structure.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1860,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 346
+      },
+      "output_tokens": 147
+    }
+  }
+}

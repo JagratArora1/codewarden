@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "81e9b6bf86201861e76dabca5dd4c0cb2e30a2974cbddcf1b4886c2701e828af",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:18:55.594Z",
+  "response": {
+    "id": "resp_00426b8997093e00016b0ab89b7cc087d08d9dfdbf405e0b91",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports brace-expansion@1.1.11 in package-lock.json, which is vulnerable; the shown root lockfile section does not show its package entry or how it is used. The CPU denial of service requires attacker-controlled brace-expansion input to reach this dependency, so exploitability depends on the application’s call paths. Update to a fixed version, such as 1.1.21.\",\"attackScenario\":\"If an application path passes attacker-controlled text to brace-expansion@1.1.11, an attacker can send a crafted `{a},b}`-style input that triggers quadratic processing and consumes CPU.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2270,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 756
+      },
+      "output_tokens": 754
+    }
+  }
+}

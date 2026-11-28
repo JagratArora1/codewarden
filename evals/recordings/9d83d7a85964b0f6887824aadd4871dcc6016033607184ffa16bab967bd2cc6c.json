@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "9d83d7a85964b0f6887824aadd4871dcc6016033607184ffa16bab967bd2cc6c",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:16:52.683Z",
+  "response": {
+    "id": "resp_0c0238c266a3e15a016b0ab821eab487d0bd36068b2e3a67c6",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 34 interpolates req.body.email directly into the SQL string. An attacker can supply SQL syntax that changes the WHERE clause and may authenticate as a returned user without knowing that user's password; hashing the password does not protect the email interpolation. Use query parameters for both values.\",\"attackScenario\":\"An attacker submits an email such as ' OR 1=1 --  and an arbitrary password. The injected condition can make the query return a user despite the attacker not knowing their credentials, after which the login flow issues an authentication token.\",\"fix\":{\"summary\":\"Bind the email and hashed password as query parameters instead of interpolating them into SQL.\",\"patch\":\"--- a/routes/login.ts\\n+++ b/routes/login.ts\\n@@ -32,7 +32,10 @@\\n   return (req: Request, res: Response, next: NextFunction) => {\\n     verifyPreLoginChallenges(req)\\n-    models.sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(req.body.password || '')}' AND deletedAt IS NULL`, { model: UserModel, plain: true })\\n+    models.sequelize.query('SELECT * FROM Users WHERE email = :email AND password = :password AND deletedAt IS NULL', {\\n+      model: UserModel,\\n+      plain: true,\\n+      replacements: { email: req.body.email || '', password: security.hash(req.body.password || '') }\\n+    })\\n       .then((authenticatedUser) => {\\n\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2767,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1253
+      },
+      "output_tokens": 511
+    }
+  }
+}

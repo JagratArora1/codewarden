@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "3776ca8f66df92e48ed06bebfc6be44bf85628deb202846fbaaf858ca6cd9f65",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:19:13.200Z",
+  "response": {
+    "id": "resp_0444456cf1c3a42c016b0ab8accbb087d0ae894d693f812db2",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports grunt@1.0.3 in package-lock.json, below the fixed version 1.5.3, so the project has a vulnerable installed dependency. The shown lockfile excerpt does not establish whether Grunt is used in production or only during development; exploitation also depends on the race condition being reachable in the deployment environment. Upgrade Grunt to at least 1.5.3.\",\"attackScenario\":\"If an attacker can influence the filesystem while a process runs a Grunt task, they may exploit the race condition to cause the task to operate on an unintended file. This is most relevant where Grunt runs with elevated privileges or in an attacker-accessible build environment.\",\"fix\":{\"summary\":\"Upgrade Grunt to 1.5.3 or later and regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2185,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 671
+      },
+      "output_tokens": 734
+    }
+  }
+}

@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "2c895a8315c85aa556615d33be3bfddffb21fcd4ff8dd6cda61c713b5e2b85ce",
   "model": "gpt-6.1-terra",
-  "recordedAt": "2026-11-28T08:22:22.233Z",
+  "recordedAt": "2026-11-28T11:09:08.825Z",
   "response": {
-    "id": "resp_0556902edc9393ee016b0a8f3cfa1487d091fa2caf8914d7ae",
+    "id": "resp_076daeec351d38bb016b0ab653456487d093c8c6257801ded1",
     "model": "gpt-6.1-terra",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"The value at line 57 is a wallet address supplied as negative test input, not an API key. The test at lines 54–62 verifies that the endpoint rejects it as a public address rather than a private key.\",\"attackScenario\":null,\"fix\":null}"
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"The value at line 57 is a public Ethereum wallet address used as a negative test input, not an API credential. The test checks that the endpoint rejects it and identifies it as the wallet's public address at lines 59–62.\",\"attackScenario\":null,\"fix\":null}"
           }
         ]
       }
@@ -22,10 +22,10 @@
     "usage": {
       "input_tokens": 2532,
       "input_tokens_details": {
-        "cached_tokens": 2529,
-        "cache_write_tokens": 0
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1018
       },
-      "output_tokens": 184
+      "output_tokens": 204
     }
   }
 }

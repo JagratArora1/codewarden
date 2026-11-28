@@ -154,10 +154,9 @@ The security properties codewarden claims, and how to report a vulnerability pri
 
 ### Not in this release
 
-- **Only first eval numbers, k = 1.** 182 human labels (59 in the test split) and one live run per
-  model through OpenAI within the US$1 cap (D78): `gpt-6-luna` F1 90.5% on all 59 test cases;
-  a two-model comparison only on a 35-case common subset. No Claude numbers yet (no Anthropic
-  key), no k = 3, no effort or prompt variants.
+- **Eval numbers on 59 test cases only.** 182 human labels; OpenAI only (`gpt-6-luna` k = 3 at
+  high, plus medium and low effort; `gpt-6.1-terra` once), D78 and D84. No Claude numbers yet (no
+  Anthropic key) and no prompt variant.
 - **Live triage through OpenAI only**, capped at US$1 for the project (D77); Claude triage is
   built and tested with a mocked client and runs once `ANTHROPIC_API_KEY` is set.
 - The dashboard (M7, optional) is not built.

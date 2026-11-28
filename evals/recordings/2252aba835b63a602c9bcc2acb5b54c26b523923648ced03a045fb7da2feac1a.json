@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "2252aba835b63a602c9bcc2acb5b54c26b523923648ced03a045fb7da2feac1a",
   "model": "gpt-6.1-terra",
-  "recordedAt": "2026-11-28T08:09:01.421Z",
+  "recordedAt": "2026-11-28T11:13:22.708Z",
   "response": {
-    "id": "resp_012ec029adc1a5be016b0a8c1665c087d0a0fb45c385a62d1e",
+    "id": "resp_0afc396279ed4ebf016b0ab74e8d6c87d0ac3ffba8781110ff",
     "model": "gpt-6.1-terra",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports extract-zip 1.6.7 in the lockfile, affected by an arbitrary-file-write advisory. The excerpt does not show the dependency entry or extraction call sites. Exploitation depends on a reachable workflow extracting an attacker-controlled archive and the extracting process's permissions. Review the dependency path and archive sources; no fixed version is listed.\",\"attackScenario\":\"An attacker supplies a crafted ZIP to a workflow that extracts it. Symlink entries redirect writes outside the extraction directory, potentially overwriting files accessible to the extracting process.\",\"fix\":null}"
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports extract-zip 1.6.7 in the lockfile, a version affected by the arbitrary-file-write advisory. The excerpt does not show the dependency entry or its call sites, so exposure depends on whether a consumer extracts attacker-controlled archives and what files it can write. No fixed version is listed.\",\"attackScenario\":\"An attacker supplies a crafted ZIP containing symlink entries to a component that extracts it. Extraction can write files outside the intended directory, subject to the process's filesystem permissions.\",\"fix\":null}"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "cached_tokens": 1511,
         "cache_write_tokens": 693
       },
-      "output_tokens": 589
+      "output_tokens": 343
     }
   }
 }

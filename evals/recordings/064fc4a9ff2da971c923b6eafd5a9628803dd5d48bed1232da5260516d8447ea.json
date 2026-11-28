@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "064fc4a9ff2da971c923b6eafd5a9628803dd5d48bed1232da5260516d8447ea",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:36.870Z",
+  "response": {
+    "id": "resp_0a0661a696ab5551016b0ab97c217087d086ec2a4b09969e39",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"package-lock.json identifies cross-spawn@5.1.0, which is affected by GHSA-3xgq-45jj-v275. The vulnerable dependency is installed, but the provided context does not show whether attacker-controlled input reaches cross-spawn’s vulnerable regular-expression processing; exploitation therefore depends on its use and input sources.\",\"attackScenario\":\"If the application passes attacker-controlled command or argument strings to cross-spawn, a crafted string could trigger excessive regex processing and consume CPU, causing a denial of service.\",\"fix\":{\"summary\":\"Upgrade cross-spawn to at least 6.0.6 (or 7.0.5); update the dependency manifest and lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2224,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 710
+      },
+      "output_tokens": 262
+    }
+  }
+}

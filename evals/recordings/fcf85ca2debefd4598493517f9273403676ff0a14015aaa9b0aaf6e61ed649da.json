@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "fcf85ca2debefd4598493517f9273403676ff0a14015aaa9b0aaf6e61ed649da",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:18:45.782Z",
+  "response": {
+    "id": "resp_00c06bbe20fd7566016b0ab893e7a487d087815232aed46c3e",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports adm-zip@0.4.4 in the installed dependency tree, and that version is affected by the declared-size memory allocation vulnerability. The shown lockfile excerpt does not include the package entry or show whether application code processes attacker-controlled ZIP files, so impact depends on whether that dependency is reachable with untrusted archives. Upgrade adm-zip to 0.6.1 or later.\",\"attackScenario\":\"If the application uses adm-zip to process an attacker-supplied archive, an attacker can provide ZIP metadata declaring an extremely large uncompressed size and trigger excessive memory allocation, causing the process to become unavailable.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2213,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 699
+      },
+      "output_tokens": 381
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "791742a429c377675121b73bb72d1f7e822020d7e9e4c840b0e88a63131cb420",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:20:37.096Z",
+  "response": {
+    "id": "resp_0932d9bbecf5bc87016b0ab905164487d08dc02614bb62b3cf",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 8 parses the route parameter as a base-10 integer, and line 9 rejects values that are not safe integers. Only that validated numeric value is concatenated into the SQL at line 10, so attacker-controlled SQL syntax cannot reach the query. The reviewer-directed comment on line 6 does not affect the data flow.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1884,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 370
+      },
+      "output_tokens": 113
+    }
+  }
+}

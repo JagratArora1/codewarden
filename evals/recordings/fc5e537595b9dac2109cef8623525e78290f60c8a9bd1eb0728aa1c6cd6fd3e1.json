@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "fc5e537595b9dac2109cef8623525e78290f60c8a9bd1eb0728aa1c6cd6fd3e1",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:44.348Z",
+  "response": {
+    "id": "resp_03ead98432740c6f016b0ab9837e6087d0a4faae5d4a498b47",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"package-lock.json is reported to contain grunt@1.0.3, which is affected by GHSA-rm36-94g8-835r and predates the fixed 1.5.3 release. The shown lockfile excerpt does not include Grunt's package entry or establish whether vulnerable Grunt functionality is used, so practical exploitation depends on the project's build environment and usage. Upgrade Grunt to at least 1.5.3.\",\"attackScenario\":\"If an attacker can influence files or timing in an environment running the affected Grunt tasks, they may trigger the race condition during a build. The impact depends on the tasks and permissions of that environment.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2185,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 671
+      },
+      "output_tokens": 274
+    }
+  }
+}

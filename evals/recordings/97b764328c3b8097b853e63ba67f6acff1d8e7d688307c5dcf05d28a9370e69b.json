@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "97b764328c3b8097b853e63ba67f6acff1d8e7d688307c5dcf05d28a9370e69b",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:16:56.792Z",
+  "response": {
+    "id": "resp_03590cd753751c80016b0ab826463c87d0990555e02cdd5863",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 50, verifyCeremonyToken decodes the token header and returns unless alg is exactly HS256. Thus attacker-controlled headers cannot select another algorithm for the verification at line 53. The token is also verified with the per-process symmetric ceremonySecret. The missing algorithms option is redundant here and does not enable the reported algorithm-confusion path.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2725,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1211
+      },
+      "output_tokens": 464
+    }
+  }
+}

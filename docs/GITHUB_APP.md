@@ -453,6 +453,13 @@ resource owner Jagrat, **Only select repositories:** `codewarden`, repository pe
 **Actions: Read and write** and nothing else. It can start (and cancel) workflow runs in
 codewarden and nothing more.
 
+**Renewal:** the token has an expiry date (90 days was chosen on 2026-11-28). Once it expires, the
+dispatch fails with 401, so the receiver answers webhooks with 500 and no review runs (the log
+shows `status: 401`). Before that date, create a new token with the same settings, replace the
+Vercel variable (`$V env rm CODEWARDEN_DISPATCH_TOKEN production --yes`, then the `env add` line
+below), redeploy (an env change applies only to new deployments) and delete the old token. GitHub
+emails the owner a few days before a token expires.
+
 ### 4. Vercel environment variables (production, project `codewarden`)
 
 ```bash

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "fef08941668a6bc65607d676b677a40adb8aeb8436618e19f123528f0218dcfc",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:15:18.861Z",
+  "response": {
+    "id": "resp_0a07f02d48783e16016b0ab7c52ca487d0b1903a1fcff953ef",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 9, the request value is used only to look up a key in the fixed SORT_COLUMNS map; unknown values fall back to the constant 'created_at'. The concatenated column name at line 10 is therefore limited to the three hard-coded column names (or that fallback), so request input cannot inject SQL syntax.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1865,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 351
+      },
+      "output_tokens": 350
+    }
+  }
+}

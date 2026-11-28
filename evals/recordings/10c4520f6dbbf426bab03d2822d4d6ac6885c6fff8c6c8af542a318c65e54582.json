@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "10c4520f6dbbf426bab03d2822d4d6ac6885c6fff8c6c8af542a318c65e54582",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:31.252Z",
+  "response": {
+    "id": "resp_02157cd6b6244db4016b0ab975e1a087d0a72705f13daf5da2",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports adm-zip@0.4.4 as installed, and that version is affected by GHSA-7q85-xj36-vmfc; the shown package-lock excerpt does not include the transitive package entry or establish whether untrusted archives are processed. Treat the vulnerable dependency as a real risk unless the application cannot reach the affected archive-handling path. Exploitation requires an attacker to supply an archive that the application processes.\",\"attackScenario\":\"If the application processes attacker-supplied ZIP files with this dependency, an attacker can craft an archive with a maliciously large declared uncompressed size to trigger excessive memory allocation and denial of service.\",\"fix\":{\"summary\":\"Upgrade adm-zip to 0.6.1 or later and regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2213,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 699
+      },
+      "output_tokens": 320
+    }
+  }
+}

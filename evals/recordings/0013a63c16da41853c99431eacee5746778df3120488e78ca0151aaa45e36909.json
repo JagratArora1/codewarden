@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "0013a63c16da41853c99431eacee5746778df3120488e78ca0151aaa45e36909",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:18:56.372Z",
+  "response": {
+    "id": "resp_0c5846aa5691b441016b0ab89ca52c87d0a372ed7c80b705fa",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"low\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner identifies cookie@0.3.1 as installed, and that version is affected by GHSA-pxg6-pf52-xh8x; the advisory fixes the validation issue in 0.7.0. The shown lockfile excerpt does not include the transitive package entry or its call sites, so whether attacker-controlled cookie names, paths, or domains reach the vulnerable validation is not established. Treat the vulnerable dependency as real, with exploitation dependent on its use and inputs.\",\"attackScenario\":\"If an attacker can influence a cookie name, path, or domain passed to cookie@0.3.1 for serialization, they may supply characters the library fails to reject, causing malformed or potentially unsafe Set-Cookie output, depending on how the application uses that output.\",\"fix\":{\"summary\":\"Upgrade cookie to 0.7.0 or later and update the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2206,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 692
+      },
+      "output_tokens": 668
+    }
+  }
+}

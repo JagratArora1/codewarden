@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "bbeb9f44fd3e39e2f44904cff10e16d366645d2ea4ff83fc4f0629dea8282fa6",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:17:12.898Z",
+  "response": {
+    "id": "resp_06735a95a0f232d3016b0ab836930087d0b581a9333a5411a7",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 316 contains a hard-coded JWT used as input in a unit test explicitly checking that a forged token signed with the public RSA key solves the jwtForgedChallenge (lines 315–320). It is a test vector, not an exposed application credential or signing secret. Its presence does not indicate a leaked usable secret.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2667,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1153
+      },
+      "output_tokens": 438
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "b7721645519225d74a7480b621df267ef1e02d1a83739356476c1ad875ebb3c8",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:21:00.564Z",
+  "response": {
+    "id": "resp_033c6ca474b6b245016b0ab91ba07487d099d6be16f6080d6d",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 34, req.body.email is interpolated directly into the SQL string used for authentication, without escaping or parameterization. An attacker can provide SQL syntax in the email field to alter the WHERE clause and potentially bypass authentication. Hashing the password does not protect the separately interpolated email value.\",\"attackScenario\":\"Submit a crafted email value such as an SQL tautology with a comment to change the WHERE clause, potentially making the query return a user record without knowing that user's password.\",\"fix\":{\"summary\":\"Bind email and hashed password as replacements instead of interpolating request data into SQL.\",\"patch\":\"--- a/routes/login.ts\\n+++ b/routes/login.ts\\n@@ -32,7 +32,8 @@\\n   return (req: Request, res: Response, next: NextFunction) => {\\n     verifyPreLoginChallenges(req)\\n-    models.sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(req.body.password || '')}' AND deletedAt IS NULL`, { model: UserModel, plain: true })\\n+    models.sequelize.query('SELECT * FROM Users WHERE email = :email AND password = :password AND deletedAt IS NULL', {\\n+      replacements: { email: req.body.email || '', password: security.hash(req.body.password || '') }, model: UserModel, plain: true })\\n       .then((authenticatedUser) => {\\n         const user = utils.queryResultToJson(authenticatedUser)\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2767,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1253
+      },
+      "output_tokens": 343
+    }
+  }
+}

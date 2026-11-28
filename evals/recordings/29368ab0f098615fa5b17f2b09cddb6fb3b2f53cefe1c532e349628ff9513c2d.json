@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "29368ab0f098615fa5b17f2b09cddb6fb3b2f53cefe1c532e349628ff9513c2d",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:28.225Z",
+  "response": {
+    "id": "resp_0cdfb2b6204f91d8016b0ab972406087d0b95330eb4481f79a",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"unknown\",\"confidence\":\"medium\",\"reasoning\":\"Line 6 assigns a value to zapApiKey, and the adjacent comment identifies it as the API key configured in OWASP ZAP. If this is a real key and the corresponding ZAP service is reachable by an attacker, it may authorize sensitive ZAP API operations. The value is redacted, so the supplied context cannot establish whether it is a real credential, a local-only test value, or a placeholder. Confirm its origin and whether it is used outside a developer’s local setup; rotate it if it is real or has been exposed.\",\"attackScenario\":\"If this is a valid key and the configured ZAP instance is reachable, an attacker who obtains the repository value could use it to invoke API operations on that instance.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1932,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 418
+      },
+      "output_tokens": 425
+    }
+  }
+}

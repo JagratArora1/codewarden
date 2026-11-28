@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "501fbfdf931c0d5ba469b24442c7d15a32136ea8fb2b0bd0f80599232afdd9e8",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:18:50.148Z",
+  "response": {
+    "id": "resp_04ed7f52866f1dd6016b0ab8962e1087d09a107a0f157b67ae",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner identifies installed adm-zip 0.4.4, which is affected by GHSA-rcw4-f5rp-g42v; the shown lockfile excerpt does not establish whether the application processes attacker-controlled ZIP files, so exploitability depends on that usage. Upgrade adm-zip to fixed version 0.6.1. The dependency entry is not present in the provided excerpt, so no safe in-file patch can be given.\",\"attackScenario\":\"If the application extracts attacker-supplied ZIP files with adm-zip, an attacker can craft an archive entry declaring an uncompressed size of 0 to bypass decompression-bomb protection and exhaust server resources during extraction.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2245,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 731
+      },
+      "output_tokens": 713
+    }
+  }
+}

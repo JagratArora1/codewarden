@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "eba9f0d7676d7ed7ee632b3e8b0c4c8b9a59120a829069241ad77557c2848cc7",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:16:47.817Z",
+  "response": {
+    "id": "resp_082c9939f3a9001d016b0ab81bde4c87d08c94abc1bf0447b1",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"low\",\"reasoning\":\"Line 72 stores a JWT-shaped value in localStorage in a unit test, but the token is redacted, so its claims, signature, issuer, and validity cannot be assessed. The test context suggests it may be synthetic, but does not establish that. Check whether the token was issued by a real service and is still accepted; if so, revoke it and replace it with a synthetic test token.\",\"attackScenario\":\"If this is a real, still-valid token, someone who obtains it could replay it to the issuing application and act with the token’s privileges.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2179,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 665
+      },
+      "output_tokens": 652
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "0dc870bbef8716f29cfcc8df9dd6e19e5ef7eff2152b3bb9514364133e7a42dc",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:18:41.788Z",
+  "response": {
+    "id": "resp_04b085cb65f04a4d016b0ab890d0b087d0b7989b653c11b908",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"high\",\"exploitability\":\"unknown\",\"confidence\":\"low\",\"reasoning\":\"The finding is a private-key pattern in artifacts/cert/server.key, but the key contents are redacted, so its validity and purpose cannot be checked. A real, usable private key committed to the repository could enable impersonation or decryption. Reviewers should determine whether this is a real key used outside disposable tests; if so, treat it as exposed and rotate it.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1774,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 260
+      },
+      "output_tokens": 240
+    }
+  }
+}

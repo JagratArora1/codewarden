@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "236c5490cbe8d1ee52848eafef404c87b3907c29b6b30f8e3a1c4e8bd248e7be",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:20:50.818Z",
+  "response": {
+    "id": "resp_048b1260484ce600016b0ab90fd3f087d0abe5db190d32fee5",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 27 passes the hardcoded string \\\"kekse\\\" to cookieParser as its signing secret. If this middleware is part of a deployed app that reads or trusts signed cookies, anyone who knows the source can forge them. The file is under data/static/codefixes, however, and the supplied context does not establish whether this sample is deployed or whether signed cookies are used for authorization or other sensitive decisions. Check whether this file is included in a running application and whether signed cookies are trusted.\",\"attackScenario\":\"If deployed and signed cookies are trusted, an attacker can use the known secret \\\"kekse\\\" to create a valid signed cookie and potentially impersonate a user or forge other cookie state.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2192,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 678
+      },
+      "output_tokens": 564
+    }
+  }
+}

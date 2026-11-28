@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "1c54325d5f9433e603e19b270a1365212f0237619f1970a4fd9faf35f38d5978",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:44.584Z",
+  "response": {
+    "id": "resp_0ac6f5e4d3d0c6d6016b0ab982510887d080a219b24a48f973",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports form-data@0.1.4, which is vulnerable to GHSA-fjxv-7rqg-78g4; the shown lockfile confirms this project has dependencies that may use multipart form submission, but does not show the resolved form-data entry or its call sites. The unsafe boundary randomness is a real weakness, though exploitation depends on the vulnerable package being installed and used to construct attacker-influenced multipart requests. Confirm the resolved dependency and runtime use, and upgrade to a fixed release in the applicable major version.\",\"attackScenario\":\"If the vulnerable package is installed and used for multipart uploads, an attacker who can influence submitted content may exploit predictable boundaries to interfere with multipart parsing, subject to the consuming endpoint and parser behavior.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2232,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 718
+      },
+      "output_tokens": 342
+    }
+  }
+}

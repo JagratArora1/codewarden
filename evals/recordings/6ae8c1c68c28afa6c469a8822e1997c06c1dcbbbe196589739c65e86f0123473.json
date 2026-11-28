@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "6ae8c1c68c28afa6c469a8822e1997c06c1dcbbbe196589739c65e86f0123473",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:16:49.699Z",
+  "response": {
+    "id": "resp_061212f18f136c23016b0ab81c6f4087d0b89b57ce8bb2314f",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"high\",\"exploitability\":\"conditional\",\"confidence\":\"low\",\"reasoning\":\"Line 21 assigns a scanner-identified private key to a hard-coded constant, so this may expose a credential. The actual value is redacted, preventing verification that it is a genuine usable key rather than a fixture or placeholder. Check the original value and whether it is used for signing or decrypting; if genuine, treat it as compromised and rotate it. The shown context does not include its uses, so a safe local patch cannot be determined.\",\"attackScenario\":\"If the value is a genuine signing key used by the application, an attacker who obtains this source could use it to forge tokens or signatures accepted by the application.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2358,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 844
+      },
+      "output_tokens": 793
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "bd7d15fd4385e2ef0164c8301e46cfea5a4156e431201e4f1443784f00df1026",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:33.605Z",
+  "response": {
+    "id": "resp_09d7492f247c0e70016b0ab978f3a487d080ac93f75e804a1a",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The lockfile scanner identifies brace-expansion 1.1.11 as installed, below the fixed 1.1.19 release. This is a real vulnerable dependency; the provided context does not show whether application code invokes it with attacker-controlled input, so exploitation depends on dependency usage and reachable input.\",\"attackScenario\":\"If a reachable dependency passes attacker-controlled brace patterns to brace-expansion 1.1.11, an attacker can provide deeply recursive input that exhausts the process stack and causes denial of service.\",\"fix\":{\"summary\":\"Update the lockfile dependency resolution to brace-expansion 1.1.19 or later (within the applicable major version).\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2266,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 752
+      },
+      "output_tokens": 241
+    }
+  }
+}

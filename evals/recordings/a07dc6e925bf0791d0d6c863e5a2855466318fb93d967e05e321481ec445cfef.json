@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "a07dc6e925bf0791d0d6c863e5a2855466318fb93d967e05e321481ec445cfef",
   "model": "gpt-6.1-terra",
-  "recordedAt": "2026-11-28T08:19:59.773Z",
+  "recordedAt": "2026-11-28T11:07:03.431Z",
   "response": {
-    "id": "resp_0c0449d05acc20a5016b0a8ead389c87d0bfe6fb48fe652199",
+    "id": "resp_05d51d590e878df6016b0ab5d575b487d08e390a530333b0f8",
     "model": "gpt-6.1-terra",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 7 converts the route parameter to a JavaScript number, and line 8 rejects values that are not safe integers. The value concatenated into SQL at line 9 therefore cannot contain attacker-supplied SQL syntax. Although parseInt accepts some trailing characters, those characters do not reach the query.\",\"attackScenario\":null,\"fix\":null}"
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 7 converts the route parameter to a number, and line 8 rejects values that are not safe integers. The value concatenated into the query at line 9 therefore cannot contain SQL syntax. Although parseInt accepts numeric prefixes followed by other text, that text is not included in the query.\",\"attackScenario\":null,\"fix\":null}"
           }
         ]
       }
@@ -22,10 +22,10 @@
     "usage": {
       "input_tokens": 1860,
       "input_tokens_details": {
-        "cached_tokens": 1857,
-        "cache_write_tokens": 0
+        "cached_tokens": 1511,
+        "cache_write_tokens": 346
       },
-      "output_tokens": 235
+      "output_tokens": 207
     }
   }
 }

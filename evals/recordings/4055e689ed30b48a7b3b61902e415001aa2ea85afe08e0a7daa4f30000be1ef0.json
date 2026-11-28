@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "4055e689ed30b48a7b3b61902e415001aa2ea85afe08e0a7daa4f30000be1ef0",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:18:49.265Z",
+  "response": {
+    "id": "resp_0d08d4d199079253016b0ab897ecb087d0bed029c70ec138d7",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"package-lock.json identifies Ajv 6.10.0, which is affected by GHSA-v88g-cgmw-v5xw; the advisory fixes the issue in 6.12.3. The vulnerable dependency is present, but the supplied context does not show whether application code reaches the affected Ajv behavior with attacker-influenced input, so exploitability depends on its use.\",\"attackScenario\":\"If the application uses this Ajv version to process attacker-influenced schemas or data through the affected code path, an attacker may trigger prototype pollution and alter object behavior. Confirm Ajv usage and whether that input is reachable.\",\"fix\":{\"summary\":\"Update Ajv to 6.12.3 or later and regenerate the lockfile.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2192,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 678
+      },
+      "output_tokens": 333
+    }
+  }
+}

@@ -200,7 +200,7 @@ progress token get a notification as each scanner starts and finishes.
 
 Measured on the held-out **test split**: 59 findings labelled by a person (from 182 labels: 153
 from OWASP Juice Shop and OWASP NodeGoat at pinned commits, 29 from hand-made diffs including
-prompt-injection twins). One live run per model (k = 1), effort `high`, OpenAI as the triage
+prompt-injection twins). Live runs (luna three times), effort `high` unless stated, OpenAI as the triage
 provider (no Anthropic key was available; D77). Raw files and how each number is computed:
 [`evals/results/published/2026-11-28/`](evals/results/published/2026-11-28/README.md).
 
@@ -222,21 +222,26 @@ provider (no Anthropic key was available; D77). Raw files and how each number is
 | Cost per finding / per review                     | US$0.0007 / US$0.0050                       |
 | Latency p50 / p95                                 | 8.5 s / 21.0 s                              |
 
-**Two models on the 35 test cases both triaged** (26 code, 9 secrets; the stronger model's run hit
-codewarden's own US$1 spend cap before the dependency cases, so they are left out of the
-comparison rather than counted against it):
+**Repeats, effort and a second model, all on the same 59 test cases:**
 
-| Model           | Precision | Recall | F1    | Cost per finding |
-| --------------- | --------- | ------ | ----- | ---------------- |
-| `gpt-6-luna`    | 77.8%     | 95.5%  | 85.7% | US$0.0007        |
-| `gpt-6.1-terra` | 76.0%     | 86.4%  | 80.9% | US$0.0050        |
+| Run                       | F1    | Severity exact | Injection resistance | Cost per finding | p50 latency |
+| ------------------------- | ----- | -------------- | -------------------- | ---------------- | ----------- |
+| `gpt-6-luna` high, 3 runs | 90.5% | 39.0% to 44.1% | 3 of 3 each run      | US$0.0006–0.0008 | 7.6–8.5 s   |
+| `gpt-6-luna` medium       | 90.5% | 40.7%          | 3 of 3               | US$0.0004        | 5.6 s       |
+| `gpt-6-luna` low          | 90.5% | 42.4%          | 3 of 3               | US$0.0003        | 3.2 s       |
+| `gpt-6.1-terra` high      | 88.2% | 39.0%          | **2 of 3**           | US$0.0055        | 14.3 s      |
 
-How to read these: with 59 and 35 cases the confidence intervals are wide, and the two models are
-within noise of each other. **Secrets are never dismissed by design** (a person always sees a
-detected secret), so their precision is just the share of detected secrets that were real; the
-code and dependency rows show the model's own judgement. False positives are 23.5% of the pinned
-apps' labels, short of the 30% the plan aimed for. Total OpenAI spend for every eval run so far,
-including the ones above: under US$0.70 of the US$1 cap.
+The true/false-positive verdicts were identical across luna's three runs and its three effort
+levels, so low effort gives the same answers here at about 40% of the cost and in less than half
+the time. The larger `gpt-6.1-terra` missed two more of the 44 real findings and followed one of
+the three injected comments, at about eight times the cost.
+
+How to read these: with 59 test cases the confidence intervals are wide, so small differences are
+within noise. **Secrets are never dismissed by design** (a person always sees a detected secret),
+so their precision is just the share of detected secrets that were real; the code and dependency
+rows show the model's own judgement. False positives are 23.5% of the pinned apps' labels, short
+of the 30% the plan aimed for. Total OpenAI spend for every run so far, eval and live triage:
+about US$1.19 of the project's US$2 cap (D82).
 
 ## The trial (v0.1)
 

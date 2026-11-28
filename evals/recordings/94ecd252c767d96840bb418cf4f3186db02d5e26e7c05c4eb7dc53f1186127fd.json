@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "94ecd252c767d96840bb418cf4f3186db02d5e26e7c05c4eb7dc53f1186127fd",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:43.953Z",
+  "response": {
+    "id": "resp_0d6ecba948632b10016b0ab98298b487d0b03c8db1abceb0cc",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports form-data@1.0.1 in the installed dependency tree, which is below the fixed versions and is affected by the stated multipart-header CRLF injection. The provided lockfile excerpt does not show the package’s lock entry or any call sites, so reachability cannot be confirmed; exploitability depends on whether attacker-controlled field names or filenames are passed to form-data.\",\"attackScenario\":\"If application code passes attacker-controlled multipart field names or filenames to form-data@1.0.1, an attacker could inject CRLF into generated multipart headers and alter the request content or headers consumed by the receiving service.\",\"fix\":{\"summary\":\"Upgrade form-data to a fixed release; use 4.0.6 or later if compatible (or the applicable fixed release on the 2.x or 3.x line).\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2242,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 728
+      },
+      "output_tokens": 305
+    }
+  }
+}

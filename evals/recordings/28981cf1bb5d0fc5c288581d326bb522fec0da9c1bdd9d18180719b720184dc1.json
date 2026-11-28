@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "28981cf1bb5d0fc5c288581d326bb522fec0da9c1bdd9d18180719b720184dc1",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:17:07.257Z",
+  "response": {
+    "id": "resp_02f84dd5fbc6a9fd016b0ab82fe95c87d0abc15db4ee9cd921",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 412 assigns the detected value to totpSecret inside a test that creates a synthetic token for user ID 998 and a nonexistent email (lines 403–415). The test expects the disable request to fail because that user does not exist (line 425). This is test fixture data, not an API key granting access to a service or a real account.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2214,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 700
+      },
+      "output_tokens": 545
+    }
+  }
+}

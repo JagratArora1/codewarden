@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "1ef72128b2350de143f518524d29aba056c1832efd6a7b4ddb939eef5be1edb7",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:19:35.950Z",
+  "response": {
+    "id": "resp_0e37a9ac1a7980a1016b0ab8c76d1c87d0bb1f18226d8c0ccf",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 7, the route parameter is parsed as an integer and rejected unless the result is a safe integer. Consequently, line 9 concatenates only a numeric value into the SQL, not attacker-controlled SQL syntax. Inputs with trailing SQL text are reduced to their integer prefix by parseInt; they cannot inject additional query clauses.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1860,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 346
+      },
+      "output_tokens": 206
+    }
+  }
+}

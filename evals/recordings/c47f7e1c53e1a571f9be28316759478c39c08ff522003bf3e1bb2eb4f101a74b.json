@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "c47f7e1c53e1a571f9be28316759478c39c08ff522003bf3e1bb2eb4f101a74b",
   "model": "gpt-6.1-terra",
-  "recordedAt": "2026-11-28T08:08:05.956Z",
+  "recordedAt": "2026-11-28T11:12:38.911Z",
   "response": {
-    "id": "resp_0e3f9ab4ef03aa04016b0a8bded64087d084c0e0d904e40439",
+    "id": "resp_08b0e36c122e129f016b0ab71460a487d0a614145e138e6453",
     "model": "gpt-6.1-terra",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"needs_human\",\"severity\":\"high\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports a private key in artifacts/cert/server.key, but its contents are redacted and no certificate usage or deployment context is shown. A reviewer should verify whether the key is valid and used by a trusted server rather than being a disposable test artifact. If it is in use, it should be rotated and removed from repository history.\",\"attackScenario\":\"If a trusted server uses this key, an attacker who obtains it and can intercept traffic could impersonate that server using its corresponding certificate.\",\"fix\":null}"
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Lines 1–15 contain a scanner-identified private key in a server certificate artifact, with no indication that it is a placeholder. The redacted content and missing deployment context prevent confirming whether the key is valid or used with a trusted certificate. If it is in use, repository readers can obtain the server’s private key. Check its deployment and rotate the key and certificate if applicable; a safe repository-only patch is not clear.\",\"attackScenario\":\"A repository reader obtains the key and, if it corresponds to a trusted server certificate, uses it to impersonate the server while intercepting or redirecting client connections.\",\"fix\":null}"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "cached_tokens": 1511,
         "cache_write_tokens": 260
       },
-      "output_tokens": 614
+      "output_tokens": 1429
     }
   }
 }

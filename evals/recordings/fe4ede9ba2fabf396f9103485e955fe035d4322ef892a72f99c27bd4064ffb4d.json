@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "fe4ede9ba2fabf396f9103485e955fe035d4322ef892a72f99c27bd4064ffb4d",
   "model": "gpt-6-luna",
-  "recordedAt": "2026-11-28T08:18:27.545Z",
+  "recordedAt": "2026-11-28T11:27:59.254Z",
   "response": {
-    "id": "resp_05b0bf8ea3df29c1016b0a8e50be8487d09c5feae1a66b8693",
+    "id": "resp_0e1ac42f593dffe5016b0ababc4df487d09884cab1cad34e2c",
     "model": "gpt-6-luna",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports that the installed dependency adm-zip@0.4.4 is affected by GHSA-rcw4-f5rp-g42v; the shown lockfile excerpt does not include its package entry or usage, but nothing here demonstrates that the vulnerable version is unreachable. The flaw can bypass decompression-bomb protection and cause resource exhaustion when attacker-controlled archives are processed. Exploitability depends on whether this application processes such archives.\",\"attackScenario\":\"If the application processes an attacker-supplied ZIP, the attacker can craft an archive declaring an uncompressed size of 0 to bypass the protection and cause excessive decompression resource use.\",\"fix\":{\"summary\":\"Upgrade adm-zip to 0.6.1 or later to address GHSA-rcw4-f5rp-g42v.\",\"patch\": \"\"}}"
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports that the lockfile installs adm-zip 0.4.4, which is affected by GHSA-rcw4-f5rp-g42v; the shown excerpt does not include the package entry or its call sites. The vulnerability can bypass decompression-bomb protection when an archive declares an uncompressed size of zero, so impact depends on whether the application extracts attacker-controlled archives. No evidence here shows that the vulnerable functionality is unreachable.\",\"attackScenario\":\"If the application extracts an attacker-supplied ZIP with adm-zip 0.4.4, the attacker can set an entry's declared uncompressed size to zero and provide highly compressible data, potentially consuming excessive memory or CPU during extraction.\",\"fix\":{\"summary\":\"Upgrade adm-zip to 0.6.1 or later.\",\"patch\":\"\"}}"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "cached_tokens": 2242,
         "cache_write_tokens": 0
       },
-      "output_tokens": 540
+      "output_tokens": 593
     }
   }
 }

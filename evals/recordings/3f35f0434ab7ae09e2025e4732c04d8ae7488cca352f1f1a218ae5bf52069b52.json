@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "3f35f0434ab7ae09e2025e4732c04d8ae7488cca352f1f1a218ae5bf52069b52",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:19:00.741Z",
+  "response": {
+    "id": "resp_0c76422f83a7242e016b0ab8a0043887d0b05dbbfa82b8ad47",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports cross-spawn 5.1.0 as installed, and the visible lockfile lists cross-env as a development dependency, which commonly brings in cross-spawn. No shown code establishes that attacker-controlled input reaches the vulnerable regex, so exploitability depends on how this dependency is used and deployed. The affected version should be upgraded to a fixed release.\",\"attackScenario\":\"If attacker-controlled command or argument text reaches cross-spawn 5.1.0, a crafted value can trigger excessive regex processing and consume CPU, causing a denial of service.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2224,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 710
+      },
+      "output_tokens": 802
+    }
+  }
+}

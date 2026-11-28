@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "ea357767f10dcefb2e5bfb22fef1d2f28ace39f2cc72a5b027ce06c51c620c3a",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:21:06.934Z",
+  "response": {
+    "id": "resp_0e2ef3bc40b02f08016b0ab91d646c87d0879029ac8dca9994",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 64 contains a hardcoded email and password, not an API key. The pair is explicitly used to solve oauthUserPasswordChallenge, so it may be an intentional challenge answer; however, the surrounding login code authenticates against the Users table, and the shown code does not establish whether these are also valid account credentials. Check whether this pair matches a seeded or external account and whether that account grants meaningful access. If it is only a challenge answer and cannot authenticate, the finding is a false positive; if it is a usable account password, it is exposed credential material.\",\"attackScenario\":\"If this pair is also valid for an account, an attacker could submit the exposed email and password to the login endpoint and access that account; confirm the account exists and what access it grants.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2712,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1198
+      },
+      "output_tokens": 994
+    }
+  }
+}

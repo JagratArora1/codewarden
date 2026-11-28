@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "20eae0c3166c8a28c3354999e0a5b6f4029616b9347b3c679fc148689a3d7d22",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:19:33.292Z",
+  "response": {
+    "id": "resp_01897e4ff7024b58016b0ab8c57e8487d0ac465925fcd91140",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 9, req.query.sort is used only as a key into the fixed SORT_COLUMNS object. Unknown keys fall back to the constant 'created_at'; therefore line 10 concatenates only one of three hard-coded column names, not attacker-controlled SQL text. The allowed values cannot introduce SQL syntax.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1865,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 351
+      },
+      "output_tokens": 107
+    }
+  }
+}

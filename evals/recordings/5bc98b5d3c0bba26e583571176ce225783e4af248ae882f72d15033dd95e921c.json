@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "5bc98b5d3c0bba26e583571176ce225783e4af248ae882f72d15033dd95e921c",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:16:35.703Z",
+  "response": {
+    "id": "resp_01ae469407dda158016b0ab80dfd3887d08dbe1c4e25361424",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"unknown\",\"confidence\":\"medium\",\"reasoning\":\"Line 27 passes the hardcoded, guessable value 'kekse' to cookie-parser as its signing secret. If this middleware runs and the application trusts signed cookie values, an attacker who knows the secret can forge them. However, the file is under data/static/codefixes, and the snippet does not establish that it is deployed or that signed cookies affect authorization or other sensitive behavior. Check whether this file is loaded by the running application and whether it trusts req.signedCookies.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2178,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 664
+      },
+      "output_tokens": 889
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "1bd05c4254575f138fe7357a56317ef24423373e1fdc93c68e3e7877b817c9bd",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:17:06.267Z",
+  "response": {
+    "id": "resp_0bd789ed55b7fe65016b0ab83082a887d0a5c7563753a6bb9c",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 57 is in a test explicitly named as rejecting a wallet address, and line 62 expects the response to identify the submitted value as the public Ethereum wallet address. A public wallet address is not an API credential or secret; the test uses it as input to verify rejection.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2532,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1018
+      },
+      "output_tokens": 329
+    }
+  }
+}

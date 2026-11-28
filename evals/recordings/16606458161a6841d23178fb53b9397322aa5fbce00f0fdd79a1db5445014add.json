@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "16606458161a6841d23178fb53b9397322aa5fbce00f0fdd79a1db5445014add",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:22:46.677Z",
+  "response": {
+    "id": "resp_0e91b7b17c9e8dcb016b0ab9861aa487d0b025fd9a3f908952",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The finding identifies helmet-csp@1.2.2 as installed in package-lock.json and affected by GHSA-c3m8-x3cg-qm2c; the shown excerpt does not include its lock entry or usage, so reachability and impact cannot be confirmed. Treat the vulnerable installed dependency as a real, conditionally exploitable issue unless review confirms the CSP middleware is unused. Update helmet-csp to 2.9.1 or later and verify the lockfile resolves the fixed version.\",\"attackScenario\":\"If the application uses helmet-csp to configure its Content Security Policy, an attacker may exploit its configuration-override flaw to weaken or override the policy, potentially enabling script injection or other content attacks.\",\"fix\":{\"summary\":\"Upgrade helmet-csp to 2.9.1 or later and regenerate the lockfile; the manifest and lock entry are not shown, so a safe in-file patch cannot be provided.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2166,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 652
+      },
+      "output_tokens": 224
+    }
+  }
+}

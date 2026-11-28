@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "32b1b68632d59d8909069060c7ad061f7902d0cac052c731ce845fddb22e85fb",
   "model": "gpt-6.1-terra",
-  "recordedAt": "2026-11-28T08:09:14.717Z",
+  "recordedAt": "2026-11-28T11:13:37.257Z",
   "response": {
-    "id": "resp_076e3dfc27ad5f56016b0a8c1f96e887d0ab7e77e691f4c4d1",
+    "id": "resp_07af9867005d8a89016b0ab754d64487d0ac2004fd655c1404",
     "model": "gpt-6.1-terra",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner reports installed form-data 1.0.1, which is affected by multipart CRLF injection. Exploitation depends on whether the application passes attacker-controlled field names or filenames to form-data; the provided code does not show its call sites or dependency chain. A reviewer should check those uses and upgrade the dependency chain to a fixed version, such as 2.5.6, 3.0.5, or 4.0.6.\",\"attackScenario\":\"An attacker supplies a field name or filename containing CRLF characters. If it is used in an outgoing multipart request, injected headers can alter how the receiving service interprets the request.\",\"fix\":null}"
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner identifies form-data 1.0.1 in the lockfile, below the fixed versions. The shown dependencies at lines 11-27 do not establish how it is used. If attacker-controlled multipart field names or filenames reach the vulnerable library, CRLF can inject part headers. Impact depends on the application and receiving server. Upgrade the parent dependency or use a compatible fixed form-data release such as 2.5.6, 3.0.5, or 4.0.6, then regenerate the lockfile.\",\"attackScenario\":\"An attacker supplies a filename containing CRLF characters that the application forwards in a multipart request, injecting part headers that change how the receiving server interprets the upload.\",\"fix\":null}"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "cached_tokens": 1511,
         "cache_write_tokens": 728
       },
-      "output_tokens": 983
+      "output_tokens": 1108
     }
   }
 }

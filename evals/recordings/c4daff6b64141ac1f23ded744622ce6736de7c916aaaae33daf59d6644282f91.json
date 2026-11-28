@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "c4daff6b64141ac1f23ded744622ce6736de7c916aaaae33daf59d6644282f91",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:21:07.338Z",
+  "response": {
+    "id": "resp_04dc23685c258641016b0ab922c1f887d08fe7b1c850638431",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 57 is in a test explicitly named “POST wallet address in request body gets rejected as such”; the request is expected to return 401 with a message identifying the value as the wallet’s public address (line 62). A public Ethereum address is not an API credential, and this test fixture does not indicate exposure of a usable secret.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2532,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1018
+      },
+      "output_tokens": 242
+    }
+  }
+}

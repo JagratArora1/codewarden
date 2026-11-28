@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "cf1d3daa07617ca12aed5f4489f85549ce6da8c8810e1e6818e0e72683c5ffde",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:19:03.850Z",
+  "response": {
+    "id": "resp_04edde3dd9303273016b0ab8a6243487d088ad8570779b0b6d",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports decode-uri-component@0.2.0 as installed, and that version is affected by the DoS advisory; the shown lockfile excerpt does not establish whether attacker-controlled input reaches it, so exploitability depends on the application’s use of the dependency. Upgrade it to 0.2.1 or later.\",\"attackScenario\":\"If a request path or other attacker-controlled URI reaches the affected decoder, an attacker can submit crafted input that triggers excessive processing and denies service.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2203,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 689
+      },
+      "output_tokens": 381
+    }
+  }
+}

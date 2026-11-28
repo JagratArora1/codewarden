@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "75fbeebd88f9bee20eb6659bb87d05484e462b96cfa96d9f50d19e2215748e82",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:18:46.239Z",
+  "response": {
+    "id": "resp_08b413ccae0e9602016b0ab890957c87d0ac44138ad785c9d4",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"Line 6 contains a configured ZAP API key, not an evident placeholder; the adjacent comment says it is set in ZAP Options. Committing it exposes the credential to repository readers. Exploitation depends on a ZAP instance using this key being reachable, and the configured host at line 3 is a private development address, limiting likely impact. Rotate the exposed key and provide its replacement outside the repository.\",\"attackScenario\":\"If a reachable development ZAP instance is configured with this key, a repository reader can authenticate to its API and invoke operations available to that key.\",\"fix\":{\"summary\":\"Read the ZAP API key from the environment and rotate the exposed key; configure ZAP_API_KEY in the development environment.\",\"patch\":\"--- a/config/env/development.js\\n+++ b/config/env/development.js\\n@@ -3,7 +3,7 @@\\n    zapHostName: \\\"192.168.56.20\\\",\\n    zapPort: \\\"8080\\\",\\n    // Required from Zap 2.4.1. This key is set in Zap Options -> API _Api Key.\\n-   zapApiKey: \\\"[REDACTED:secret-assignment:5b33c1]\\\",\\n+   zapApiKey: process.env.ZAP_API_KEY,\\n    // Required if debugging security regression tests.\\n    zapApiFeedbackSpeed: 5000, // Milliseconds.\\n    environmentalScripts: [\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1932,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 418
+      },
+      "output_tokens": 921
+    }
+  }
+}

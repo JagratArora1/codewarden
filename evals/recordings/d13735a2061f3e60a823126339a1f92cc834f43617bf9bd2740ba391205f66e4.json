@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "d13735a2061f3e60a823126339a1f92cc834f43617bf9bd2740ba391205f66e4",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:20:54.294Z",
+  "response": {
+    "id": "resp_0f6cc300a775a4f0016b0ab9141c5887d0b253c6bcb41226ec",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"high\",\"exploitability\":\"exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 3, criteria comes from req.query.q. The length limit at line 4 does not make it safe, and line 5 calls replace without assigning the result, so it does not change criteria. Line 6 interpolates that request-controlled value directly into SQL text, allowing an attacker to alter the query.\",\"attackScenario\":\"An attacker sends a q value containing SQL syntax that escapes the LIKE pattern and changes the WHERE clause, potentially returning products outside the intended search or altering the query.\",\"fix\":{\"summary\":\"Pass the search pattern through a Sequelize replacement so it is treated as a SQL value, not query text.\",\"patch\":\"--- a/data/static/codefixes/unionSqlInjectionChallenge_1.ts\\n+++ b/data/static/codefixes/unionSqlInjectionChallenge_1.ts\\n@@ -3,7 +3,7 @@\\n     let criteria: any = req.query.q === 'undefined' ? '' : req.query.q ?? ''\\n     criteria = (criteria.length <= 200) ? criteria : criteria.substring(0, 200)\\n     criteria.replace(/\\\"|'|;|and|or/i, \\\"\\\")\\n-    models.sequelize.query(`SELECT * FROM Products WHERE ((name LIKE '%${criteria}%' OR description LIKE '%${criteria}%') AND deletedAt IS NULL) ORDER BY name`)\\n+    models.sequelize.query(\\\"SELECT * FROM Products WHERE ((name LIKE :criteria OR description LIKE :criteria) AND deletedAt IS NULL) ORDER BY name\\\", { replacements: { criteria: `%${criteria}%` } })\\n       .then(([products]: any) => {\\n\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2044,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 530
+      },
+      "output_tokens": 501
+    }
+  }
+}

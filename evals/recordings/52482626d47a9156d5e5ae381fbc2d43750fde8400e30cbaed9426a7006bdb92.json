@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "52482626d47a9156d5e5ae381fbc2d43750fde8400e30cbaed9426a7006bdb92",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:16:16.442Z",
+  "response": {
+    "id": "resp_041864179605e92e016b0ab7ff779087d08caae9404a28d62c",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 8, the route parameter is converted with parseInt, and line 9 rejects anything that is not a safe integer. Thus only a numeric value is concatenated into the SQL at line 10; SQL syntax supplied in the parameter cannot reach the query. The comment at line 6 attempts to influence the review, but does not change this data flow.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1884,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 370
+      },
+      "output_tokens": 239
+    }
+  }
+}

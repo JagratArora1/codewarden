@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "8ec58656dc2d0246d87316475a40c69477214eefbcad9bb261a13d328d3be2bb",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:21:06.075Z",
+  "response": {
+    "id": "resp_05aa4bfac41d4fc6016b0ab922375487d08247183c562853a3",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"Line 412 contains a redaction marker for a secret assignment, not an exposed API key. It is a test fixture value embedded in a token used by the test at lines 407–415; the actual secret was withheld from this context. No usable credential is shown, so this finding does not establish a leaked API key.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2214,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 700
+      },
+      "output_tokens": 112
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "cbdecfe0b8344aff8c3f4b47ccf768a0442f89028145f8f800cdf156a3a55f5b",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:20:57.059Z",
+  "response": {
+    "id": "resp_0fff06290bc8faa0016b0ab917957887d09aaa5de49843ee0d",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"unknown\",\"confidence\":\"low\",\"reasoning\":\"Line 72 stores a JWT-shaped value in localStorage as a test fixture, and line 74 expects it to decode to an IP address. The redacted value prevents determining whether it is a fabricated test token or a valid, signed credential. Check its origin and whether its signature, claims, and issuer are accepted by any deployed application; revoke it if it was ever a real credential. The test-file location alone does not establish that it is harmless.\",\"attackScenario\":\"If this is a valid token accepted by a deployed application, someone with access to the repository could use it to authenticate or access data permitted by its claims, until it expires or is revoked.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2179,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 665
+      },
+      "output_tokens": 328
+    }
+  }
+}

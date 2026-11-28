@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "f7d153c61f13f26fe904656d4fed6a2b8da3411d4fbb7a14555e3afd42d76aa3",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:21:09.553Z",
+  "response": {
+    "id": "resp_0cecc6433f51ccaa016b0ab92427b887d099c2e2e92367fffc",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"needs_human\",\"severity\":\"medium\",\"exploitability\":\"unknown\",\"confidence\":\"medium\",\"reasoning\":\"The finding’s reported secret is redacted, so its validity cannot be assessed. Line 280 places a redacted JWT in a test explicitly exercising an expired-auth-token path, which suggests a test fixture, but the finding identifies a generic API key and its redaction marker differs from the JWT marker shown in the code. Confirm the underlying value is a non-production, expired test token and was never valid for a real service; revoke it if it was.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2563,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 1049
+      },
+      "output_tokens": 354
+    }
+  }
+}

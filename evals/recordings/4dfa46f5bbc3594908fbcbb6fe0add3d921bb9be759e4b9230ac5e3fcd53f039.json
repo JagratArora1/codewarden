@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "4dfa46f5bbc3594908fbcbb6fe0add3d921bb9be759e4b9230ac5e3fcd53f039",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:18:59.907Z",
+  "response": {
+    "id": "resp_089d670390536e15016b0ab8a0578087d08f383d8c43a2d8ca",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports cross-spawn@6.0.5 in the lockfile, which is within the affected range; versions 6.0.6 and 7.0.5 contain the fix. The shown excerpt does not establish where the package is used or whether attacker-controlled input reaches it, so exploitation depends on reachable usage and deployment. Check the lockfile’s cross-spawn entry and call sites, including whether it is only used during development.\",\"attackScenario\":\"If a reachable process passes attacker-controlled command or argument strings to cross-spawn@6.0.5, crafted input can trigger excessive regular-expression processing and consume CPU, causing denial of service.\",\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2224,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 710
+      },
+      "output_tokens": 719
+    }
+  }
+}

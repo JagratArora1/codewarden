@@ -2,9 +2,9 @@
   "provider": "openai",
   "key": "e3f220706dbee8bc55c5b6c92a6a31d28aac8b3947eb027db4a9a7649247d54f",
   "model": "gpt-6-luna",
-  "recordedAt": "2026-11-28T08:19:05.716Z",
+  "recordedAt": "2026-11-28T11:28:26.175Z",
   "response": {
-    "id": "resp_0ecbf15614ee5705016b0a8e75c1f087d0917f4e98b4314bf7",
+    "id": "resp_002ecd428a404f21016b0abad8169887d0964f3081cc809455",
     "model": "gpt-6-luna",
     "status": "completed",
     "incomplete_details": null,
@@ -14,7 +14,7 @@
         "content": [
           {
             "type": "output_text",
-            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner identifies installed form-data@2.3.3, which is affected by GHSA-hmw2-7cc7-3qxx; the provided context does not show whether multipart field names or filenames are attacker-controlled or reach this package. Treat the vulnerable dependency as a true positive, with exploitation conditional on that data flow. Upgrade to a fixed version; for the 2.x line, 2.5.6 is listed as fixed.\",\"attackScenario\":\"If an attacker can supply a multipart field name or filename that the application passes to form-data@2.3.3, CRLF characters may inject multipart headers or otherwise manipulate the generated outbound request.\",\"fix\":{\"summary\":\"Upgrade form-data to the fixed 2.5.6 release for the 2.x line and regenerate the lockfile.\",\"patch\":\"\"}}"
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"high\",\"reasoning\":\"The scanner identifies form-data@2.3.3 in the installed dependency tree, which is before the fixed releases. This version is vulnerable to CRLF injection when multipart field names or filenames contain attacker-controlled values. The provided context does not show whether such values reach form-data, so exploitability depends on the application’s use of the package and its inputs.\",\"attackScenario\":\"If an attacker can influence a multipart field name or filename passed to form-data, embedded CRLF characters may inject multipart headers or alter the generated request, affecting the receiving service.\",\"fix\":{\"summary\":\"Upgrade form-data to 2.5.6 or another fixed version compatible with the dependency tree.\",\"patch\":\"\"}}"
           }
         ]
       }
@@ -22,10 +22,10 @@
     "usage": {
       "input_tokens": 2242,
       "input_tokens_details": {
-        "cached_tokens": 1511,
-        "cache_write_tokens": 728
+        "cached_tokens": 2239,
+        "cache_write_tokens": 0
       },
-      "output_tokens": 703
+      "output_tokens": 462
     }
   }
 }

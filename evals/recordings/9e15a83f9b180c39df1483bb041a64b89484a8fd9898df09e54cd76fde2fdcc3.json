@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "9e15a83f9b180c39df1483bb041a64b89484a8fd9898df09e54cd76fde2fdcc3",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:15:22.109Z",
+  "response": {
+    "id": "resp_01d3de4b6d4e1d22016b0ab7c8f62487d08e8e3432a53694df",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"false_positive\",\"severity\":\"info\",\"exploitability\":\"not_exploitable\",\"confidence\":\"high\",\"reasoning\":\"At line 7, the route parameter is converted to a JavaScript number, and line 8 rejects values that are not safe integers. Line 9 concatenates only that numeric value into the SQL, so attacker-controlled SQL syntax cannot reach the query. Parameterization is still preferable for consistency, but this finding is not an exploitable SQL injection.\",\"attackScenario\":null,\"fix\":null}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 1860,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 346
+      },
+      "output_tokens": 247
+    }
+  }
+}

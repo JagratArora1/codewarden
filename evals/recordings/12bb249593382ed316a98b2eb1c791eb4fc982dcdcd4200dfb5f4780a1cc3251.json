@@ -1,0 +1,31 @@
+{
+  "provider": "openai",
+  "key": "12bb249593382ed316a98b2eb1c791eb4fc982dcdcd4200dfb5f4780a1cc3251",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-11-28T11:19:08.924Z",
+  "response": {
+    "id": "resp_02722e77e583e992016b0ab8a9f7f887d08af33bb1ba80ad6b",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"true_positive\",\"severity\":\"medium\",\"exploitability\":\"conditional\",\"confidence\":\"medium\",\"reasoning\":\"The scanner reports form-data@1.0.1, a vulnerable version affected by GHSA-hmw2-7cc7-3qxx. The provided lockfile excerpt shows only root dependencies, so it does not independently confirm the resolved package entry or show call sites. Exploitation depends on attacker-controlled field names or filenames reaching form-data; confirm that data flow and upgrade the dependency to a fixed release.\",\"attackScenario\":\"If an attacker can influence a multipart field name or filename passed to form-data, they could inject CRLF characters into generated multipart headers and alter the outgoing request. This requires a reachable call site that accepts attacker-controlled values.\",\"fix\":{\"summary\":\"Upgrade form-data to a fixed release: at least 2.5.6, 3.0.5, or 4.0.6 on the corresponding major version.\",\"patch\":\"\"}}"
+          }
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 2242,
+      "input_tokens_details": {
+        "cached_tokens": 1511,
+        "cache_write_tokens": 728
+      },
+      "output_tokens": 549
+    }
+  }
+}
