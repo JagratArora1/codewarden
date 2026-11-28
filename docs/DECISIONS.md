@@ -2016,3 +2016,14 @@ info`.
   whenever `DATABASE_URL` is set (it would reset the PC worker's cap on the unseeded compose DB).
 - **Verify on the first hosted run:** GHCR pull access for `review.yml`, the run time per review,
   Neon from a Vercel function through the pooler.
+
+## D81. The memory-limit test proves the limit with a control run, not Docker's OOMKilled flag
+
+- **Date:** 2026-11-28
+- **Decision:** `sandbox-isolation.test.ts` runs the same 512 MB allocation twice: under a 128 MB
+  limit it must be killed (exit 137, no output); under 1 GB it must finish and print the length.
+  Docker's `State.OOMKilled` is no longer asserted.
+- **Why:** on GitHub's runners (cgroup v2) the flag stayed `false` after a kernel OOM kill, even
+  when polled for 10 s (CI on 2026-11-26 and 2026-11-28); the 11-28 failure also skipped the new
+  image-publishing job. The control run proves the property the test is about, that the memory
+  limit and nothing else stopped the process, on any host.

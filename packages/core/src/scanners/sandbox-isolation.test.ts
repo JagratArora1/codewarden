@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,7 +7,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   createDockerRunner,
   DEFAULT_SANDBOX_LIMITS,
-  sandboxCreateArgs,
   SANDBOX_SCAN_ROOT,
   ScannerRunError,
   type DockerRunnerOptions,
@@ -171,40 +170,22 @@ if /tmp/busybox true 2>/dev/null; then echo "EXEC /tmp"; else echo "NOEXEC /tmp"
     ]);
   });
 
-  it('kills a scanner that exceeds the memory limit', { timeout: 120_000 }, async () => {
-    const hog = python('s = "x" * (512 * 1024 * 1024); print(len(s))');
-    const result = await probe(hog, { limits: { memory: '128m' } });
-    expect(result.exitCode).toBe(137);
-    expect(result.stdout).toBe('');
-
-    // The same container, kept after exit, says why: the kernel's OOM killer.
-    const name = `${prefix}-oom`;
-    const args = sandboxCreateArgs({
-      image,
-      name,
-      command: [hog.command, ...(hog.prefixArgs ?? [])],
-      workdir: SANDBOX_SCAN_ROOT,
-      env: {},
-      limits: { ...DEFAULT_SANDBOX_LIMITS, memory: '128m' },
-      mounts: [{ source: checkout, target: SANDBOX_SCAN_ROOT }],
-      autoRemove: false,
-    });
-    try {
-      docker(...args);
-      const started = spawnSync('docker', ['start', '--attach', name], { timeout: 60_000 });
-      expect(started.status).toBe(137);
-      // Docker records OOMKilled from a separate OOM event, which on cgroup v2 can land just
-      // after the exit, so a single read right away is racy (CI failed once that way).
-      let oomKilled = '';
-      for (let attempt = 0; attempt < 40 && oomKilled !== 'true'; attempt += 1) {
-        if (attempt > 0) await new Promise((done) => setTimeout(done, 250));
-        oomKilled = docker('inspect', '--format', '{{.State.OOMKilled}}', name);
-      }
-      expect(oomKilled).toBe('true');
-    } finally {
-      spawnSync('docker', ['rm', '--force', name]);
-    }
-  });
+  it(
+    'kills a scanner that exceeds the memory limit, and only because of it',
+    { timeout: 180_000 },
+    async () => {
+      const hog = python('s = "x" * (512 * 1024 * 1024); print(len(s))');
+      const limited = await probe(hog, { limits: { memory: '128m' } });
+      expect(limited.exitCode).toBe(137);
+      expect(limited.stdout).toBe('');
+      // The control: the same program with room to spare finishes, so the SIGKILL above came from
+      // the memory limit. Docker's OOMKilled flag isn't used: on some cgroup v2 hosts, GitHub's
+      // runners included, it stays false after a kernel OOM kill (CI 2026-11-26 and 11-28; D81).
+      const roomy = await probe(hog, { limits: { memory: '1g' } });
+      expect(roomy.exitCode).toBe(0);
+      expect(roomy.stdout.trim()).toBe(String(512 * 1024 * 1024));
+    },
+  );
 
   it('stops a fork bomb at the PID limit', { timeout: 120_000 }, async () => {
     const result = await probe(
