@@ -141,11 +141,11 @@ Claude triage is built and tested offline (see "Not in this release").
   Docker (D74), the receiver retrying a namespace that isn't ready yet (D75), and
   `npm run trial:run` to start the trial's processes hidden (D76).
 - This security policy ([SECURITY.md](SECURITY.md)) and this changelog.
-- The trial from 2026-11-27 on two of Jagrat's repositories: Claude Code opens the PRs (genuine
-  fixes on both, planted-issue drafts only on the private one, closed after review), because no
-  other development was planned there (D73). On 2026-11-27: 16 PRs reviewed; the 12 genuine
-  changes had no findings, and each of the 4 planted issues was found where planted (37 findings
-  in all). Final counts at release.
+- The trial from 2026-11-27 to 2026-11-30 on two of Jagrat's repositories: Claude Code opened
+  the PRs (genuine fixes on both, planted-issue drafts only on the private one, closed after
+  review), because no other development was planned there (D73). 24 PRs and 25 reviews: the 20
+  genuine changes had no findings, and each of the 4 planted issues was found where planted (37
+  findings in all, no false positive). The trial reviews were scan-only, so they cost no triage (D86).
 
 **Hosted mode and limits on who spends the API key (M8)**
 

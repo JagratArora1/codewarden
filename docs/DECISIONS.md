@@ -2119,3 +2119,24 @@ info`.
 - **Consequences:** a collaborator who opens a PR from a fork gets a scan-only review too (they
   can push a branch instead). The scan itself still runs for forks: it costs runner minutes, not
   API spend, and the hourly review limit (`CODEWARDEN_REVIEWS_PER_HOUR`) bounds it.
+
+## D86. The trial closes on 2026-11-30 with its final counts
+
+- **Date:** 2026-11-30
+- **Context:** task 8.3 ran the trial until 12-01 (D35, D73). The last trial PRs were opened on
+  11-28; nothing was open on the trial repositories after that, and Jagrat asked on 11-30 to
+  finish the work.
+- **Decision:** the counts are final as of 11-30, taken from GitHub's check runs with a script
+  that prints names, numbers and costs only: 24 PRs and 25 reviews on `meetai` and
+  `ai-saas-platform`. The 20 genuine changes had no findings and were merged. The 4 planted
+  issues were each found where planted (37 findings, 34 of them axios advisories), and those
+  PRs were closed. Every trial review ran on the PC with triage off, so the trial measured no
+  triage verdicts and cost no API spend. Reviews took a median 12.6 minutes on 11-28; on 11-27 a
+  burst of 13 PRs queued for up to about 6 hours (D74).
+- **Feedback:** no `/codewarden` replies came in during the trial. On 11-30 one `tp` reply on
+  codewarden-e2e PR #1 went through the hosted path (receiver 202, `feedback.yml` green, a
+  `finding_feedback` row, an acknowledgement); it is real feedback on a real SQL injection
+  finding, not a placeholder.
+- **Stated limits:** the PRs were written by Claude Code, not other people, so the trial shows
+  the pipeline on real repositories, not a detection rate; the README, CHANGELOG and blog say so.
+  The App stays installed and reviewing after the trial.

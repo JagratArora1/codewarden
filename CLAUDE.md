@@ -281,6 +281,8 @@ Windows (typed linting dominates).
   `export PATH="$HOME/.cargo/bin:$HOME/sdk/go/bin:$HOME/go/bin:$PATH"` (needed for
   `go install` of gitleaks and OSV-Scanner).
 - `.gitattributes` forces LF; don't commit CRLF files (Prettier would fail).
+- Git Bash rewrites an argument that starts with `/` into a Windows path (`/codewarden tp` became
+  `C:/Program Files/Git/codewarden tp`). Prefix such commands with `MSYS_NO_PATHCONV=1`.
 
 ### When Docker is needed
 

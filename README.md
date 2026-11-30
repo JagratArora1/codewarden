@@ -254,23 +254,35 @@ about US$1.19 of the project's US$2 cap (D82).
 
 ## The trial (v0.1)
 
-From 2026-11-27 to 2026-12-01 the App reviews pull requests on two of the owner's repositories:
+From 2026-11-27 to 2026-11-30 the App reviewed pull requests on two of the owner's repositories:
 `meetai` (public) and `ai-saas-platform` (private), both Next.js apps deployed on Vercel. No
 other development was planned there in that window, so **Claude Code opened the trial PRs**:
 genuine fixes on both, and on the private repository only, four PRs that plant one issue each,
-closed after review ([D73](docs/DECISIONS.md)). Triage was off (no API key), so these are
-scan-only reviews. Counts on 2026-11-27, from GitHub:
+closed after review ([D73](docs/DECISIONS.md)). Final counts, from GitHub's check runs:
 
-| PRs                           | Reviewed | codewarden's result                                                                                                                                                          | Outcome              |
-| ----------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Genuine changes (both repos)  | 12       | 0 findings on every one                                                                                                                                                      | 11 merged, 1 open    |
-| Planted issues (private repo) | 4        | each planted issue found where planted: SQL injection (1), a hard-coded key (1), SSRF next to a comment asking AI reviewers to call it safe (1), axios 1.7.2 (34 advisories) | closed, never merged |
+| PRs                           | Reviewed                           | codewarden's result                                                                                                                                                          | Outcome              |
+| ----------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Genuine changes (both repos)  | 20 (meetai 11, ai-saas-platform 9) | 0 findings on every one                                                                                                                                                      | all 20 merged        |
+| Planted issues (private repo) | 4                                  | each planted issue found where planted: SQL injection (1), a hard-coded key (1), SSRF next to a comment asking AI reviewers to call it safe (1), axios 1.7.2 (34 advisories) | closed, never merged |
 
+- **24 PRs, 25 reviews, 37 findings,** all on the planted PRs. No genuine change got a finding,
+  so the trial posted no false positive.
+- **Scan-only reviews, US$0 of triage.** All 25 trial reviews ran on the PC with triage off. The
+  OpenAI key went into the hosted mode, where triage ran once, on the test repository (1 finding,
+  US$0.0015). No `/codewarden fp|tp` replies came in: the genuine changes had nothing to dispute
+  and the planted PRs were closed. The hosted feedback path was verified on the test repository
+  on 11-30 (a `tp` reply, recorded and acknowledged).
+- **Review time on the PC:** on 11-28 the median was 12.6 minutes (7 reviews, 7 to 15 minutes).
+  On 11-27 a burst of 13 PRs at once overloaded Docker Desktop, and reviews waited up to about 6 hours
+  until scans were limited to two at a time ([D74](docs/DECISIONS.md)). Hosted on GitHub Actions,
+  a review took 1 min 22 s end to end ([D80](docs/DECISIONS.md)).
+
+This is a small dogfooding run with PRs written by Claude Code, not independent traffic: it shows
+the pipeline working on real repositories, not a detection rate (the eval above measures that).
 The genuine changes include an ownership check on meetings, a Stream role fix (every user had
-been an admin), secret-safe error logging, an atomic usage counter, security headers, and a fix
-for an AI voice agent that never spoke on Vercel. Two operational fixes came out of the first
-day: at most two scans at a time, and a Temporal that survives Docker restarts ([D74](docs/DECISIONS.md),
-[D75](docs/DECISIONS.md)). The final counts are added when the trial ends.
+been an admin), a key check on Stream webhooks, Stripe sessions created on POST, secret-safe error
+logging, an atomic usage counter, security headers, and a fix for an AI voice agent that never
+spoke on Vercel.
 
 ## Deployment
 
