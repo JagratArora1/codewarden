@@ -420,7 +420,7 @@ appears in argv, the terminal or shell history (Git Bash: `/dev/clipboard`).
   ```
 
 - Only if hosted triage will use OpenAI: copy this PC's lifetime spend into Neon once, so the
-  US$1 cap continues from it (D77). It inserts each ledger entry once, so running it again is
+  lifetime cap (US$2, D82) continues from it (D77). It inserts each ledger entry once, so running it again is
   harmless and picks up later PC spend; until it has run, hosted triage refuses paid calls.
 
   ```bash
@@ -509,7 +509,8 @@ reviews, so it soon finds nothing; to stop it,
 ### Limits
 
 - **Run time and minutes:** each review installs dependencies, pulls a 1.9 GB image and scans;
-  **measure** the first runs. A private repository on GitHub Free has a monthly quota (an included
+  **measure** the first runs. Since 2026-11-30 the codewarden repository is public, where
+  standard GitHub-hosted runners are free (D87). While it was private, GitHub Free had a monthly quota (an included
   amount of US$12 a month on the current plan, about 2,000 Linux minutes at US$0.006 a minute;
   **verify** on the billing page). GitHub rounds each job up to a whole minute, so the reaction
   poll (every 6 hours) costs at least 4 minutes a day (about 120 a month) even when it finds

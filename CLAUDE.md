@@ -266,7 +266,8 @@ Windows (typed linting dominates).
    and Jagrat's projects deploy through it.
 3. **Never commit secrets.** `.env*` is gitignored except `.env.example`, which holds names and
    comments only.
-4. **Keep the repo private.** Don't change visibility, create releases, deploy or sign up for
+4. **The repo is public since 2026-11-30** (Jagrat's go-ahead, D87): never commit anything that
+   mustn't be public. Don't change visibility, create releases, deploy or sign up for
    services without Jagrat's go-ahead. Jagrat approved deploying `apps/github-app` to Vercel
    through CI (DECISIONS D21); other hosts and services still need a go-ahead.
 5. **Don't force-push.** Commit to `main`.

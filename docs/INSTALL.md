@@ -24,8 +24,6 @@ are called out.
 
 ## 1. Get codewarden
 
-The repository is private for now: ask the owner for access first.
-
 ```bash
 git clone https://github.com/JagratArora1/codewarden.git
 cd codewarden

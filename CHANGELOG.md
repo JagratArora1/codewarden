@@ -142,7 +142,7 @@ Claude triage is built and tested offline (see "Not in this release").
   `npm run trial:run` to start the trial's processes hidden (D76).
 - This security policy ([SECURITY.md](SECURITY.md)) and this changelog.
 - The trial from 2026-11-27 to 2026-11-30 on two of Jagrat's repositories: Claude Code opened
-  the PRs (genuine fixes on both, planted-issue drafts only on the private one, closed after
+  the PRs (genuine fixes on both, planted-issue drafts only on the one that was private, closed after
   review), because no other development was planned there (D73). 24 PRs and 25 reviews: the 20
   genuine changes had no findings, and each of the 4 planted issues was found where planted (37
   findings in all, no false positive). The trial reviews were scan-only, so they cost no triage (D86).

@@ -4,7 +4,7 @@ This lists everything you need to set up again to work on codewarden on a new co
 
 ## Already set up (lives on GitHub or Vercel)
 
-- **Code, history, docs and CI:** the private repo `JagratArora1/codewarden` on GitHub.
+- **Code, history, docs and CI:** the public repo `JagratArora1/codewarden` on GitHub (private until 2026-11-30, D87).
 - **Deploy settings:** the `VERCEL_TOKEN` secret and the `VERCEL_ORG_ID` / `VERCEL_PROJECT_ID` variables are stored in the GitHub repo, so pushes to `main` keep deploying without any local setup.
 - **The Vercel project:** `codewarden` (scope `jagrat-aroras-projects`), with production at https://codewarden-theta.vercel.app.
 - **Context for Claude:** CLAUDE.md and `docs/` (STATUS, PLAN, ARCHITECTURE, DECISIONS). Claude Code's own memory stays on the old machine, so anything a session needs to know must be in these files.

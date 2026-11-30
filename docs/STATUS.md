@@ -4,7 +4,7 @@
 
 **Current milestone:** M8 (v0.1 release): every v0.1 task is done. M0, M1, M4, M5, M6 and M7 (7.1 to 7.4) are built; M2 and M3 are done for v0.1 with OpenAI numbers (D77, D78, D84); the trial is closed (8.3, D86). v0.1.0 is tagged and released (2026-11-30, Jagrat's go-ahead). Deferred past v0.1: 3.3b (more false-positive labels), 3.8 (batch API), the rest of 3.9 (Claude models, a prompt variant; no Anthropic key, D38) and 7.5 (dashboard).
 
-**Live (hosted, D80, D83):** the App `codewarden-review` reviews PRs on `meetai` (public), `ai-saas-platform` and `codewarden-e2e` (private) without Jagrat's PC: GitHub → the Vercel receiver (https://codewarden.jagratarora.com/webhooks) → one GitHub Actions run (`review.yml`) per review, Docker sandbox from GHCR, OpenAI triage under the lifetime cap, Neon Postgres. `/codewarden fp|tp` replies from owners, members and collaborators run `feedback.yml` (verified live on 11-30); `reactions.yml` polls every 6 hours. PRs from forks are scanned only, never triaged (D85). Rollback: the smee URL plus `npm run trial:run`.
+**Live (hosted, D80, D83):** the App `codewarden-review` reviews PRs on `meetai`, `ai-saas-platform` (both public) and `codewarden-e2e` (private) without Jagrat's PC: GitHub → the Vercel receiver (https://codewarden.jagratarora.com/webhooks) → one GitHub Actions run (`review.yml`) per review, Docker sandbox from GHCR, OpenAI triage under the lifetime cap, Neon Postgres. `/codewarden fp|tp` replies from owners, members and collaborators run `feedback.yml` (verified live on 11-30); `reactions.yml` polls every 6 hours. PRs from forks are scanned only, never triaged (D85). Rollback: the smee URL plus `npm run trial:run`.
 
 ## Last sessions (2026-11-28 to 11-30): eval extras, fork rule, trial closed
 
@@ -12,6 +12,7 @@
 - Fork PRs are scanned only (D85); the README, INSTALL, MCP guide and `.env.example` tell users to bring their own API key. The CHANGELOG covers hosted mode.
 - The trial's final counts (D86): 24 PRs, 25 reviews; 20 genuine changes with no findings, all merged; 4 planted issues found where planted (37 findings); scan-only, so no triage spend. In the README, CHANGELOG and the blog post (updated and pushed to the portfolio).
 - Hosted feedback verified: a `tp` reply on codewarden-e2e PR #1 was recorded in Neon and acknowledged. Git Bash rewrites a leading `/` in arguments: use `MSYS_NO_PATHCONV=1` (CLAUDE.md, Windows notes).
+- v0.1.0 tagged and released (CHANGELOG dated 2026-11-30). codewarden and ai-saas-platform made public after a full-history gitleaks scan (D87); the portfolio links every personal project's live site and repository.
 
 ## Next task
 

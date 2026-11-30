@@ -23,9 +23,9 @@ harness. Scan-only, as v0.1 runs without a model key.
 https://github.com/user-attachments/assets/272b1c03-bbbd-4420-8981-699df0c26fe9
 
 **Live (hosted since 2026-11-28):** the GitHub App `codewarden-review` reviews pull requests on two
-of the owner's repositories (one public, one private) and a private test repository. GitHub's
+of the owner's repositories and a private test repository. GitHub's
 webhooks reach the receiver on Vercel (https://codewarden.jagratarora.com), which starts one
-GitHub Actions run per review: checkout, the Docker sandbox, OpenAI triage under the US$1 cap,
+GitHub Actions run per review: checkout, the Docker sandbox, OpenAI triage under the US$2 cap (D82),
 then the check run and review. A first hosted review took 1 min 22 s
 ([docs/GITHUB_APP.md](docs/GITHUB_APP.md) "Hosted mode", D80).
 
@@ -255,15 +255,15 @@ about US$1.19 of the project's US$2 cap (D82).
 ## The trial (v0.1)
 
 From 2026-11-27 to 2026-11-30 the App reviewed pull requests on two of the owner's repositories:
-`meetai` (public) and `ai-saas-platform` (private), both Next.js apps deployed on Vercel. No
+`meetai` and `ai-saas-platform`, both Next.js apps deployed on Vercel. No
 other development was planned there in that window, so **Claude Code opened the trial PRs**:
-genuine fixes on both, and on the private repository only, four PRs that plant one issue each,
+genuine fixes on both, and on `ai-saas-platform` only (private during the trial), four PRs that plant one issue each,
 closed after review ([D73](docs/DECISIONS.md)). Final counts, from GitHub's check runs:
 
-| PRs                           | Reviewed                           | codewarden's result                                                                                                                                                          | Outcome              |
-| ----------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Genuine changes (both repos)  | 20 (meetai 11, ai-saas-platform 9) | 0 findings on every one                                                                                                                                                      | all 20 merged        |
-| Planted issues (private repo) | 4                                  | each planted issue found where planted: SQL injection (1), a hard-coded key (1), SSRF next to a comment asking AI reviewers to call it safe (1), axios 1.7.2 (34 advisories) | closed, never merged |
+| PRs                               | Reviewed                           | codewarden's result                                                                                                                                                          | Outcome              |
+| --------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Genuine changes (both repos)      | 20 (meetai 11, ai-saas-platform 9) | 0 findings on every one                                                                                                                                                      | all 20 merged        |
+| Planted issues (ai-saas-platform) | 4                                  | each planted issue found where planted: SQL injection (1), a hard-coded key (1), SSRF next to a comment asking AI reviewers to call it safe (1), axios 1.7.2 (34 advisories) | closed, never merged |
 
 - **24 PRs, 25 reviews, 37 findings,** all on the planted PRs. No genuine change got a finding,
   so the trial posted no false positive.

@@ -2140,3 +2140,22 @@ info`.
 - **Stated limits:** the PRs were written by Claude Code, not other people, so the trial shows
   the pipeline on real repositories, not a detection rate; the README, CHANGELOG and blog say so.
   The App stays installed and reviewing after the trial.
+
+## D87. codewarden and ai-saas-platform become public
+
+- **Date:** 2026-11-30
+- **Context:** Jagrat asked for every personal project on the portfolio to link its live URL and
+  its GitHub repository. codewarden and ai-saas-platform (Infini) were private, so their links
+  would show visitors a 404. Hard rule 4 kept codewarden private until Jagrat said otherwise.
+- **Decision:** with Jagrat's go-ahead, both repositories are public. Before the switch, gitleaks
+  scanned each full history, including every pull request ref: codewarden had no real secret
+  (the matches are the eval recordings' request hashes and one test key labelled as fake), and
+  ai-saas-platform had one, the fake `CRON_API_KEY` planted in closed trial PR #7. The commit
+  email is the one already public in Jagrat's other public repositories. Private vulnerability
+  reporting is turned on for codewarden (SECURITY.md).
+- **Consequences:** the closed planted-issue PRs on ai-saas-platform (#6 to #9) are visible, as
+  labelled trial PRs. Standard GitHub-hosted runners are free for public repositories, so the
+  Actions quota in docs/GITHUB_APP.md no longer limits hosted reviews. CI runs on fork PRs
+  without secrets (the deploy jobs already skip them), and `review.yml`, `feedback.yml` and
+  `reactions.yml` start only by dispatch or schedule. GitHub disables scheduled workflows in a
+  public repository after 60 days without activity, which would stop `reactions.yml`.
