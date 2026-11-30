@@ -5,7 +5,7 @@ All notable changes to codewarden. The format follows
 [Semantic Versioning](https://semver.org/). Design decisions are numbered `Dnn` in
 [docs/DECISIONS.md](docs/DECISIONS.md); tasks are numbered as in [docs/PLAN.md](docs/PLAN.md).
 
-## 0.1.0 - unreleased (target 2026-12-01, D35)
+## 0.1.0 - 2026-11-30
 
 The first version: scanner findings normalised into one model, Claude triage built and tested
 offline, a GitHub App that reviews pull requests through a durable workflow, a hardened scanner

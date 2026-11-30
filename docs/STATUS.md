@@ -2,7 +2,7 @@
 
 **Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). Dogfooding shortened (trial 11-27 to 11-30, D86), eval dataset full size; M7 built early.
 
-**Current milestone:** M8 (v0.1 release): every v0.1 task is done. M0, M1, M4, M5, M6 and M7 (7.1 to 7.4) are built; M2 and M3 are done for v0.1 with OpenAI numbers (D77, D78, D84); the trial is closed (8.3, D86). Left: tagging v0.1.0 (needs Jagrat's go-ahead, hard rule 4). Deferred past v0.1: 3.3b (more false-positive labels), 3.8 (batch API), the rest of 3.9 (Claude models, a prompt variant; no Anthropic key, D38) and 7.5 (dashboard).
+**Current milestone:** M8 (v0.1 release): every v0.1 task is done. M0, M1, M4, M5, M6 and M7 (7.1 to 7.4) are built; M2 and M3 are done for v0.1 with OpenAI numbers (D77, D78, D84); the trial is closed (8.3, D86). v0.1.0 is tagged and released (2026-11-30, Jagrat's go-ahead). Deferred past v0.1: 3.3b (more false-positive labels), 3.8 (batch API), the rest of 3.9 (Claude models, a prompt variant; no Anthropic key, D38) and 7.5 (dashboard).
 
 **Live (hosted, D80, D83):** the App `codewarden-review` reviews PRs on `meetai` (public), `ai-saas-platform` and `codewarden-e2e` (private) without Jagrat's PC: GitHub → the Vercel receiver (https://codewarden.jagratarora.com/webhooks) → one GitHub Actions run (`review.yml`) per review, Docker sandbox from GHCR, OpenAI triage under the lifetime cap, Neon Postgres. `/codewarden fp|tp` replies from owners, members and collaborators run `feedback.yml` (verified live on 11-30); `reactions.yml` polls every 6 hours. PRs from forks are scanned only, never triaged (D85). Rollback: the smee URL plus `npm run trial:run`.
 
@@ -15,7 +15,7 @@
 
 ## Next task
 
-On 12-01 (typescript-eslint 8.73.0 passes the 14-day rule at 17:07 UTC on 11-30): upgrade eslint to >= 10.15.0 and typescript-eslint to >= 8.73.0 with `--before`, remove the `minimatch` override (D15), run `npm run check`. Then, with Jagrat's go-ahead, tag v0.1.0 and date the CHANGELOG.
+On 12-01 (typescript-eslint 8.73.0 passes the 14-day rule at 17:07 UTC on 11-30): upgrade eslint to >= 10.15.0 and typescript-eslint to >= 8.73.0 with `--before`, remove the `minimatch` override (D15), run `npm run check`. Then the post-v0.1 items as Jagrat chooses.
 
 ## Open issues and blockers
 
@@ -28,7 +28,6 @@ On 12-01 (typescript-eslint 8.73.0 passes the 14-day rule at 17:07 UTC on 11-30)
 
 ## Jagrat must do
 
-- **Say whether to tag v0.1.0** (a git tag and a GitHub release on the private repo).
 - **After 12-01:** delete `codewarden-e2e` (its demo PR #3 is in the video).
 - **Optional:** label more false-positive candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (3.3b, D72); renew the dispatch token before its 90 days end (docs/GITHUB_APP.md "Hosted mode").
 
