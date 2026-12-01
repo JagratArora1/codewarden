@@ -8,7 +8,7 @@
 
 - Trial closed (D86), v0.1.0 released, both repos public (D87), hosted feedback verified live (a `tp` and an `fp` reply recorded in Neon and acknowledged).
 - eslint 10.15.0 and typescript-eslint 8.73.0 (`--before=2026-11-17`); the `minimatch` override is gone (D15), `npm audit` is clean. The new rule `no-unsafe-class-instance-assignment` needed one typed `it.each` table in `client.test.ts`.
-- CLAUDE.md's OpenAI rule now says US$2 (D82). Outside this repo: meetai and ai-saas-platform got a new UI and subdomains (meetai.jagratarora.com, infini.jagratarora.com); the portfolio links every project.
+- https://codewarden.jagratarora.com now serves a project page (D88): fixed HTML, no script, a hash-based CSP. CLAUDE.md's OpenAI rule now says US$2 (D82). Outside this repo: meetai and ai-saas-platform got a new UI and subdomains (meetai.jagratarora.com, infini.jagratarora.com); the portfolio links every project.
 
 ## Next task
 
@@ -30,5 +30,5 @@ None for v0.1. If work resumes, pick from the deferred items above (3.9 and 3.8 
 
 ## Last verified commands (2026-12-01, Windows 11, Node 24.22.1, npm 12.2.1)
 
-- `npm run check`: pass (980 tests, 43 skipped).
+- `npm run check`: pass (981 tests, 43 skipped).
 - `npm audit`: 0 vulnerabilities.

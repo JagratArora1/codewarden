@@ -3,6 +3,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { createLogger, loadCoreConfig } from '@codewarden/core';
 import { ActionsDispatchError } from './actions-dispatch.js';
 import { createLogAuditSink, type AuditSink } from './audit.js';
+import { LANDING_HEADERS, LANDING_HTML } from './landing.js';
 import type { ReceiverConfig } from './config.js';
 import { createMemoryDeliveryStore, type DeliveryStore } from './deliveries.js';
 import { createMemoryReviewLimiter, type ReviewLimiter } from './limiter.js';
@@ -32,12 +33,6 @@ export const MAX_WEBHOOK_BODY_BYTES = 25 * 1024 * 1024;
 /** GitHub's delivery GUID and event names; anything else is not used, logged or audited. */
 const DELIVERY_ID = /^[A-Za-z0-9-]{1,64}$/u;
 const EVENT_NAME = /^[a-z_]{1,64}$/u;
-
-const ABOUT =
-  'codewarden: an AI security reviewer for pull requests. This is its GitHub App webhook ' +
-  'receiver; GitHub delivers pull request events to /webhooks and a review runs for each. ' +
-  'Health check: /healthz. About the project: ' +
-  'https://www.jagratarora.com/blog/codewarden-ai-security-reviewer\n';
 
 export interface ReceiverDeps {
   /** Default: in-process memory (see `createMemoryDeliveryStore`). */
@@ -81,7 +76,7 @@ const failureFields = (error: unknown) => ({
  * The webhook receiver's HTTP routes. Responses carry fixed messages only: never configuration
  * values, environment values, request contents or error details.
  *
- * - `GET /`: what this service is.
+ * - `GET /`: the project's page (fixed HTML from `landing.ts`, with its own CSP).
  * - `GET /healthz`: liveness, plus whether webhooks are configured. Needs no secrets.
  * - `POST /webhooks`: 503 until the App credentials are set. Then, in order: bodies over the cap
  *   get 413; a missing or wrong `X-Hub-Signature-256` over the raw body gets 401 (audited); a
@@ -105,7 +100,7 @@ export function createReceiver(config: ReceiverConfig, deps: ReceiverDeps = {}):
     deps.limiter ?? createMemoryReviewLimiter(loadCoreConfig({}).limits.reviewsPerHour);
   const app = new Hono();
 
-  app.get('/', (c) => c.text(ABOUT));
+  app.get('/', (c) => c.html(LANDING_HTML, 200, { ...LANDING_HEADERS }));
 
   app.get('/healthz', (c) =>
     c.json({

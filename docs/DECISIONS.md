@@ -2161,3 +2161,20 @@ info`.
   without secrets (the deploy jobs already skip them), and `review.yml`, `feedback.yml` and
   `reactions.yml` start only by dispatch or schedule. GitHub disables scheduled workflows in a
   public repository after 60 days without activity, which would stop `reactions.yml`.
+
+## D88. The receiver's root page becomes the project's page
+
+- **Date:** 2026-12-01
+- **Context:** https://codewarden.jagratarora.com showed one line of plain text. Jagrat asked for
+  a page that explains the project, how to use it and where to read more, in a modern design.
+- **Decision:** `GET /` serves fixed HTML from `apps/github-app/src/landing.ts`: what codewarden
+  does, how a review runs, the measured results (D78, D84, D86), the three ways to use it, the
+  bring-your-own-key note (D85) and links to the repository, docs, release, results, blog and
+  `/healthz`. No script, no external file and no `style` attribute; the response's
+  Content-Security-Policy is `default-src 'none'` plus the stylesheet's SHA-256 hash and
+  `img-src data:` (the favicon), with `frame-ancestors 'none'`. A test recomputes the hash from
+  the served page, so an edited stylesheet can't ship with a stale policy. Nothing from the
+  request, configuration or environment is written into the page, so the receiver's rule of
+  fixed responses (no values, no request content) still holds.
+- **Alternatives:** a separate static site would need another deployment; a page on the
+  portfolio already exists (the blog post) but doesn't answer at the App's own domain.

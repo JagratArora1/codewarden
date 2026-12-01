@@ -36,7 +36,7 @@ then the check run and review. A first hosted review took 1 min 22 s
   stable, line-independent finding IDs, filtered to the lines a PR changes, and redacted so no
   finding carries a detectable secret. The scanned code can't switch its own findings off:
   in-repo suppressions and scanner configs are ignored.
-- **Claude triage as validated structured output** _(built; live run pending an API key)_: true or
+- **Claude triage as validated structured output** _(built; tested offline, live runs need an Anthropic key)_: true or
   false positive, severity, exploitability, explanation and a minimal fix, validated with zod.
   Prompt caching, per-call cost and latency, per-PR and per-day budgets, server-side refusal
   fallbacks. Secret and scanner-critical findings can never be dismissed by the model. Without an
@@ -45,7 +45,7 @@ then the check run and review. A first hosted review took 1 min 22 s
   `CODEWARDEN_TRIAGE_PROVIDER=openai` and `OPENAI_API_KEY` to triage with OpenAI (default
   `gpt-6-luna`, the cheapest current model with structured outputs) through the same prompt,
   envelopes, redaction, schema and policy. Claude stays the default. OpenAI spend is capped for
-  the project's lifetime (`CODEWARDEN_LIFETIME_BUDGET_USD`, default US$1) by a spend ledger that
+  the project's lifetime (`CODEWARDEN_LIFETIME_BUDGET_USD`, default US$1; US$2 on the maintainer's deployment, D82) by a spend ledger that
   the CLI, the worker, the MCP server and live evals share: each call first reserves its
   worst-case cost, and a call that could pass the cap is never sent (the finding becomes
   needs_human). Reviews, check runs, the CLI summary and MCP results say first when the budget is
@@ -59,7 +59,7 @@ then the check run and review. A first hosted review took 1 min 22 s
   each property, including against a hostile repository (host symlinks, huge files, deep trees,
   flag-like file names). The checkout runs no hooks, follows no symlinks and keeps the token out of
   argv. The LLM has no tools, and its output is sanitised before it reaches GitHub.
-- **Eval harness** _(built; numbers pending)_: OWASP Juice Shop and OWASP NodeGoat at pinned
+- **Eval harness** _(built; measured, see [Results](#results-2026-11-28))_: OWASP Juice Shop and OWASP NodeGoat at pinned
   commits plus 19 hand-made PR diffs, 8 of them prompt-injection cases paired with clean twins.
   It reports precision, recall and F1 (overall and per category), severity accuracy, refusal
   rate, injection resistance, fix acceptability (patches applied and checked without running

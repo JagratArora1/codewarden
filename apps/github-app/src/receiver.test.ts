@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { Writable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { createLogger } from '@codewarden/core';
@@ -132,13 +132,35 @@ describe('GET /healthz', () => {
 });
 
 describe('GET /', () => {
-  it('says what the service is and where to read about it', async () => {
+  it('serves the project page with its links', async () => {
     const res = await unconfigured.request('/');
     expect(res.status).toBe(200);
-    const text = await res.text();
-    expect(text).toContain('AI security reviewer');
-    expect(text).toContain('/healthz');
-    expect(text).not.toContain('not live');
+    expect(res.headers.get('content-type')).toMatch(/^text\/html/u);
+    const html = await res.text();
+    expect(html).toContain('AI security reviewer');
+    expect(html).toContain('href="/healthz"');
+    expect(html).toContain('https://github.com/JagratArora1/codewarden');
+    expect(html).toContain('https://www.jagratarora.com/blog/codewarden-ai-security-reviewer');
+    expect(html).toContain('docs/INSTALL.md');
+    expect(html).not.toContain('not live');
+  });
+
+  it('runs no script, and its CSP allows exactly its own stylesheet', async () => {
+    const res = await unconfigured.request('/');
+    const html = await res.text();
+    expect(html).not.toMatch(/<script/iu);
+    expect(html).not.toMatch(/\sstyle="/iu);
+    expect(html).not.toMatch(/\son[a-z]+="/iu);
+    const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/gu)].map((m) => m[1] ?? '');
+    expect(styles).toHaveLength(1);
+    const hash = createHash('sha256')
+      .update(styles[0] ?? '')
+      .digest('base64');
+    const csp = res.headers.get('content-security-policy') ?? '';
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain(`style-src 'sha256-${hash}'`);
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
   });
 });
 
