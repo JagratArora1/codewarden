@@ -227,7 +227,8 @@ describe('callTriage', () => {
 
 describe('callTriage errors', () => {
   const headers = new Headers();
-  it.each([
+  // Typed as the common base class: otherwise TypeScript infers one error subclass for every row.
+  it.each<[string, InstanceType<typeof Anthropic.APIError>, boolean, number | undefined]>([
     [
       'rate limiting',
       new Anthropic.RateLimitError(429, undefined, 'rate limited', headers),

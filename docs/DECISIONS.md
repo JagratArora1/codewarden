@@ -171,7 +171,9 @@ supersedes it.
   pins `minimatch@11.0.5`, because eslint 10.14.0 and typescript-eslint 8.72.1 pull
   `minimatch@10.2.6`, which is affected by GHSA-g3hv-75wg-m249 (DoS, fixed in 11.0.1). The
   upstream fixes (eslint 10.15.0, typescript-eslint 8.73.0) are newer than 14 days. Remove the
-  override once those versions are allowed.
+  override once those versions are allowed. (Done 2026-12-01: eslint 10.15.0 and typescript-eslint
+  8.73.0 installed with `--before=2026-11-17`; they resolve `minimatch@11.0.5` on their own, so the
+  override is gone and `npm audit` reports no vulnerability.)
 - **Why:** A security reviewer must not be the weak link. No current dependency needs an install
   script (esbuild and rolldown ship platform binaries as optional dependencies).
 

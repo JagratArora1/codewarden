@@ -5,6 +5,13 @@ All notable changes to codewarden. The format follows
 [Semantic Versioning](https://semver.org/). Design decisions are numbered `Dnn` in
 [docs/DECISIONS.md](docs/DECISIONS.md); tasks are numbered as in [docs/PLAN.md](docs/PLAN.md).
 
+## Unreleased
+
+### Changed
+
+- eslint 10.15.0 and typescript-eslint 8.73.0, which bring a fixed `minimatch` themselves; the
+  `minimatch` override for GHSA-g3hv-75wg-m249 is removed (D15).
+
 ## 0.1.0 - 2026-11-30
 
 The first version: scanner findings normalised into one model, Claude triage built and tested

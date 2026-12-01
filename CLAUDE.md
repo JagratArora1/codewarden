@@ -217,10 +217,11 @@ Windows (typed linting dominates).
   conventions above stay as they are for Anthropic. Select it with `CODEWARDEN_TRIAGE_PROVIDER=openai`
   plus `OPENAI_API_KEY`; code in `packages/core/src/triage/openai-client.ts` (official `openai` SDK,
   Responses API, `zodTextFormat`, `store: false`, `maxRetries: 0`, no tools).
-- Hard rule: at most US$1 of OpenAI spend for the whole project, ever. Every entry point builds its
+- Hard rule: at most US$2 of OpenAI spend for the whole project, ever (raised from US$1 by Jagrat on
+  2026-11-28, D82). Every entry point builds its
   client with `createTriageClient`, which wraps OpenAI in the lifetime cap (spend ledger at
   `~/.codewarden/spend-ledger.jsonl`). Never call the OpenAI SDK outside it, never raise
-  `CODEWARDEN_LIFETIME_BUDGET_USD` above 1 or delete the ledger without Jagrat's go-ahead.
+  `CODEWARDEN_LIFETIME_BUDGET_USD` above 2 or delete the ledger without Jagrat's go-ahead.
 
 ### Testing requirements per layer
 

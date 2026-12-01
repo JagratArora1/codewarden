@@ -1,38 +1,34 @@
 # Status
 
-**Target:** v0.1 by **2026-12-01** (D35; day-by-day table in PLAN.md "Schedule"). Dogfooding shortened (trial 11-27 to 11-30, D86), eval dataset full size; M7 built early.
+**Project state: v0.1 complete (2026-12-01).** v0.1.0 is tagged and released (2026-11-30), the repository is public (D87), and every v0.1 task in PLAN.md is ticked. M0 to M8 are done for v0.1: M2 and M3 with OpenAI numbers (D77, D78, D84), the trial closed with its final counts (8.3, D86). Deferred past v0.1, none of them blocking: 3.3b (more false-positive labels), 3.8 (batch API), the rest of 3.9 (Claude models and a prompt variant; no Anthropic key, D38) and 7.5 (dashboard).
 
-**Current milestone:** M8 (v0.1 release): every v0.1 task is done. M0, M1, M4, M5, M6 and M7 (7.1 to 7.4) are built; M2 and M3 are done for v0.1 with OpenAI numbers (D77, D78, D84); the trial is closed (8.3, D86). v0.1.0 is tagged and released (2026-11-30, Jagrat's go-ahead). Deferred past v0.1: 3.3b (more false-positive labels), 3.8 (batch API), the rest of 3.9 (Claude models, a prompt variant; no Anthropic key, D38) and 7.5 (dashboard).
+**Live (hosted, D80, D83):** the App `codewarden-review` reviews PRs on `meetai`, `ai-saas-platform` (both public) and `codewarden-e2e` (private) without Jagrat's PC: GitHub → the Vercel receiver (https://codewarden.jagratarora.com/webhooks) → one GitHub Actions run (`review.yml`) per review, Docker sandbox from GHCR, OpenAI triage under the US$2 lifetime cap, Neon Postgres. `/codewarden fp|tp` replies from owners, members and collaborators run `feedback.yml`; `reactions.yml` polls every 6 hours. PRs from forks are scanned only, never triaged (D85). Rollback: the smee URL plus `npm run trial:run`.
 
-**Live (hosted, D80, D83):** the App `codewarden-review` reviews PRs on `meetai`, `ai-saas-platform` (both public) and `codewarden-e2e` (private) without Jagrat's PC: GitHub → the Vercel receiver (https://codewarden.jagratarora.com/webhooks) → one GitHub Actions run (`review.yml`) per review, Docker sandbox from GHCR, OpenAI triage under the lifetime cap, Neon Postgres. `/codewarden fp|tp` replies from owners, members and collaborators run `feedback.yml` (verified live on 11-30); `reactions.yml` polls every 6 hours. PRs from forks are scanned only, never triaged (D85). Rollback: the smee URL plus `npm run trial:run`.
+## Last session (2026-11-30 to 12-01): release and close-out
 
-## Last sessions (2026-11-28 to 11-30): eval extras, fork rule, trial closed
-
-- Eval extras (D84): `gpt-6-luna` k = 3 and low/medium effort (identical verdicts, F1 90.5%), `gpt-6.1-terra` on all 59 (F1 88.2%). README "Results"; files in `evals/results/published/2026-11-28/`.
-- Fork PRs are scanned only (D85); the README, INSTALL, MCP guide and `.env.example` tell users to bring their own API key. The CHANGELOG covers hosted mode.
-- The trial's final counts (D86): 24 PRs, 25 reviews; 20 genuine changes with no findings, all merged; 4 planted issues found where planted (37 findings); scan-only, so no triage spend. In the README, CHANGELOG and the blog post (updated and pushed to the portfolio).
-- Hosted feedback verified: a `tp` reply on codewarden-e2e PR #1 was recorded in Neon and acknowledged. Git Bash rewrites a leading `/` in arguments: use `MSYS_NO_PATHCONV=1` (CLAUDE.md, Windows notes).
-- v0.1.0 tagged and released (CHANGELOG dated 2026-11-30). codewarden and ai-saas-platform made public after a full-history gitleaks scan (D87); the portfolio links every personal project's live site and repository.
+- Trial closed (D86), v0.1.0 released, both repos public (D87), hosted feedback verified live (a `tp` and an `fp` reply recorded in Neon and acknowledged).
+- eslint 10.15.0 and typescript-eslint 8.73.0 (`--before=2026-11-17`); the `minimatch` override is gone (D15), `npm audit` is clean. The new rule `no-unsafe-class-instance-assignment` needed one typed `it.each` table in `client.test.ts`.
+- CLAUDE.md's OpenAI rule now says US$2 (D82). Outside this repo: meetai and ai-saas-platform got a new UI and subdomains (meetai.jagratarora.com, infini.jagratarora.com); the portfolio links every project.
 
 ## Next task
 
-On 12-01 (typescript-eslint 8.73.0 passes the 14-day rule at 17:07 UTC on 11-30): upgrade eslint to >= 10.15.0 and typescript-eslint to >= 8.73.0 with `--before`, remove the `minimatch` override (D15), run `npm run check`. Then the post-v0.1 items as Jagrat chooses.
+None for v0.1. If work resumes, pick from the deferred items above (3.9 and 3.8 need an Anthropic key; 3.3b needs Jagrat's labels).
 
 ## Open issues and blockers
 
 - Budget: about US$0.81 of the US$2 cap is left (Neon ledger; sync PC runs with `npm run ledger:import-file`). False positives are 23.5% of pinned-app labels (target 30%, 3.3b).
-- Refresh the PC's OSV database weekly if the PC stack is used again (`npm run osv-db:refresh -- .codewarden/osv-db npm`); hosted runs cache theirs per week.
-- Verify on a fork PR that the compare API's merge base resolves (D53). Scan reports pass between activities through the workspace, so one review runs on one worker (D52).
-- MCP (D66, D69, verify): whether Claude Code passes `ANTHROPIC_API_KEY` to stdio servers and sends progress tokens; Cursor untried.
-- gitleaks flags each eval recording's `"key"` field (the SHA-256 request hash that names the file) as `generic-api-key`; checked 2026-11-28, all 321 matches are that hash.
-- When an Anthropic key exists (2.9, 3.9): Claude runs and fallback usage sums (D36).
+- GitHub disables scheduled workflows in a public repository after 60 days without activity: re-enable `reactions.yml` in the Actions tab if GitHub emails about it (D87).
+- The dispatch token expires about 2027-02-26 (90 days from 2026-11-28); renewal in docs/GITHUB_APP.md "Hosted mode".
+- Verify on a fork PR that the compare API's merge base resolves (D53). MCP (D66, D69, verify): whether Claude Code passes `ANTHROPIC_API_KEY` to stdio servers and sends progress tokens; Cursor untried.
+- gitleaks flags each eval recording's `"key"` field (the SHA-256 request hash that names the file) as `generic-api-key`; all matches are that hash (checked 2026-11-28 and 11-30).
+- Local leftovers on Jagrat's PC, kept on purpose: branch `track/m4` (one commit renumbering D41, the rest landed under other commits) and the `codewarden-tracks/m6` worktree with uncommitted changes.
 
 ## Jagrat must do
 
-- **After 12-01:** delete `codewarden-e2e` (its demo PR #3 is in the video).
-- **Optional:** label more false-positive candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (3.3b, D72); renew the dispatch token before its 90 days end (docs/GITHUB_APP.md "Hosted mode").
+- **Now (12-01 or later):** delete `codewarden-e2e` (its demo PR #3 is in the video).
+- **Optional:** label more false-positive candidates with `npm run eval:label -- --labeller "Jagrat Arora"` (3.3b, D72).
 
-## Last verified commands (2026-11-30, Windows 11, Node 24.22.1, npm 12.2.1)
+## Last verified commands (2026-12-01, Windows 11, Node 24.22.1, npm 12.2.1)
 
 - `npm run check`: pass (980 tests, 43 skipped).
-- Hosted feedback: receiver "feedback started", `feedback.yml` run 46363808240 green, one `finding_feedback` row.
+- `npm audit`: 0 vulnerabilities.
