@@ -1,5 +1,7 @@
 # codewarden
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/jagratarora1-codewarden-my8nkz?v=1468cd5705d4f993425fff98d7d91a94)](https://m8ven.ai/mcp/jagratarora1-codewarden-my8nkz?s=readme)
+
 **An AI security reviewer for pull requests that triages scanner findings with Claude and proves
 its accuracy with an eval harness.**
 
